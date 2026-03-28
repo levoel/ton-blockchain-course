@@ -1,0 +1,108 @@
+{
+  "lessonSlug": "10-security/03-integer-pitfalls",
+  "moduleId": "10-security",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m10-03",
+    "description": "Use IDs: ton-m10-03-q1, ton-m10-03-q2, ... for MC/TF; ton-m10-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m10-03-q1",
+      "type": "multiple-choice",
+      "question": "Почему тип Int в Tact (257-битное знаковое целое) создаёт уникальные уязвимости, отсутствующие в Solidity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Int в Tact медленнее при вычислениях"
+        },
+        {
+          "id": "b",
+          "text": "Int в Tact не поддерживает деление"
+        },
+        {
+          "id": "c",
+          "text": "Int может быть отрицательным; без явной проверки amount > 0 и balance >= amount атакующий может передать больше ресурсов, чем имеет, создавая отрицательный баланс и генерируя ресурсы из ниоткуда"
+        },
+        {
+          "id": "d",
+          "text": "Int в Tact ограничен максимальным значением 256"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "В Solidity uint256 не может быть отрицательным -- underflow вызывает revert (с SafeMath). В Tact Int -- знаковое 257-битное число, допускающее отрицательные значения. Без проверок require(amount > 0) и require(balance >= amount) атакующий может: (1) отправить amount > balance, создав отрицательный баланс, (2) передать отрицательный amount, увеличив свой баланс.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-03-q2",
+      "type": "code-challenge",
+      "question": "Исправьте уязвимую функцию transferVotes: добавьте проверки (1) amount > 0 и (2) fromVotes >= amount ПЕРЕД арифметикой. Используйте assert().",
+      "language": "tolk",
+      "starterCode": "// УЯЗВИМЫЙ КОД -- нет проверки отрицательных значений\nvar votes_alice: int = 10;\nvar votes_bob: int = 0;\n\nfun transferVotes(amount: int) {\n    // TODO: добавьте assert(amount > 0, 100)\n    // TODO: добавьте assert(votes_alice >= amount, 101)\n    \n    votes_alice -= amount;\n    votes_bob += amount;\n}\n\n// Тест 1: легитимный перевод\ntransferVotes(5);\nassert(votes_alice == 5, 201);\nassert(votes_bob == 5, 202);\n\n// Тест 2: попытка перевести больше чем есть -- должен упасть\nvar failed = false;\ntry { transferVotes(100); } catch { failed = true; }\nassert(failed, 203);\nassert(votes_alice == 5, 204);",
+      "solutionCode": "var votes_alice: int = 10;\nvar votes_bob: int = 0;\n\nfun transferVotes(amount: int) {\n    assert(amount > 0, 100);\n    assert(votes_alice >= amount, 101);\n    votes_alice -= amount;\n    votes_bob += amount;\n}\n\ntransferVotes(5);\nassert(votes_alice == 5, 201);\nassert(votes_bob == 5, 202);\n\nvar failed = false;\ntry { transferVotes(100); } catch { failed = true; }\nassert(failed, 203);\nassert(votes_alice == 5, 204);",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Компиляция и выполнение с проверками",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        }
+      ],
+      "explanation": "Две обязательные проверки для операций с балансами в Tact/Tolk: (1) amount > 0 -- предотвращает передачу отрицательного значения (что увеличит баланс отправителя), (2) fromVotes >= amount -- предотвращает отрицательный баланс (создание ресурсов из ниоткуда). Проверки ДО арифметики -- ключевой принцип безопасности.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    },
+    {
+      "id": "tonbc-ton-m10-03-q3",
+      "type": "multiple-choice",
+      "question": "Атакующий имеет 10 голосов и вызывает transferVotes(amount: 1000). Что произойдёт в уязвимом контракте без проверок?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Транзакция откатится автоматически"
+        },
+        {
+          "id": "b",
+          "text": "Система заблокирует аккаунт атакующего"
+        },
+        {
+          "id": "c",
+          "text": "Баланс атакующего обнулится"
+        },
+        {
+          "id": "d",
+          "text": "Баланс атакующего станет -990 (отрицательным), баланс сообщника станет 1000 -- в системе 'появятся' 990 голосов из ниоткуда"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Без проверки: fromVotes (10) - amount (1000) = -990. В Tact Int допускает отрицательные значения, поэтому баланс станет -990 без ошибки. Сообщник получит 1000 голосов. Итого: 10 + 0 = 10 исходных голосов, но теперь -990 + 1000 = 10. Атакующий создал 990 дополнительных голосов -- эквивалент бесконечного минтинга.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-03-q4",
+      "type": "multiple-choice",
+      "question": "Какой паттерн рекомендуется для безопасной работы с Int в Tact при хранении балансов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Использовать Int as uint для serialization (не допускает отрицательные значения при хранении) + проверки require(amount > 0) и require(balance >= amount) перед каждой арифметической операцией"
+        },
+        {
+          "id": "b",
+          "text": "Использовать Float вместо Int"
+        },
+        {
+          "id": "c",
+          "text": "Хранить балансы в строковом формате"
+        },
+        {
+          "id": "d",
+          "text": "Использовать mapping вместо отдельных переменных"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Два уровня защиты: (1) Serialization: 'balance: Int as uint64' -- при записи в хранилище отрицательное значение вызовет ошибку. (2) Runtime: require(amount > 0) + require(balance >= amount) ДО арифметики -- предотвращает отрицательные значения в памяти. Комбинация обоих уровней обеспечивает надёжную защиту.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

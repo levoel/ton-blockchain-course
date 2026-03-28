@@ -1,0 +1,636 @@
+{
+  "title": "Troubleshooting TON",
+  "description": "База знаний типичных ошибок при разработке в экосистеме TON -- от компиляции Tact/Tolk до настройки Blueprint, работы с TON Connect и развёртывания смарт-контрактов. Используйте фильтры или Cmd+K для поиска.",
+  "filters": {
+    "primary": {
+      "label": "Фильтр по модулю",
+      "field": "module",
+      "options": [
+        { "id": "architecture", "label": "Архитектура", "icon": "cube", "color": "blue" },
+        { "id": "tvm", "label": "TVM", "icon": "cpu", "color": "purple" },
+        { "id": "tact", "label": "Tact", "icon": "code", "color": "green" },
+        { "id": "func-tolk", "label": "FunC/Tolk", "icon": "code", "color": "teal" },
+        { "id": "tokens", "label": "Токены", "icon": "stack", "color": "orange" },
+        { "id": "ton-connect", "label": "TON Connect", "icon": "link", "color": "cyan" },
+        { "id": "mini-apps", "label": "Mini Apps", "icon": "phone", "color": "indigo" },
+        { "id": "security", "label": "Безопасность", "icon": "shield", "color": "red" },
+        { "id": "common", "label": "Общие", "icon": "gear", "color": "gray" }
+      ]
+    },
+    "secondary": {
+      "label": "Фильтр по категории",
+      "field": "category",
+      "options": [
+        { "id": "compilation", "label": "Компиляция", "icon": "code", "color": "red" },
+        { "id": "runtime", "label": "Ошибки выполнения", "icon": "lightning", "color": "amber" },
+        { "id": "setup", "label": "Настройка окружения", "icon": "wrench", "color": "gray" },
+        { "id": "testing", "label": "Тестирование", "icon": "check", "color": "green" },
+        { "id": "deployment", "label": "Развёртывание", "icon": "rocket", "color": "blue" },
+        { "id": "integration", "label": "Интеграция", "icon": "link", "color": "cyan" },
+        { "id": "gas-fees", "label": "Газ и комиссии", "icon": "fire", "color": "orange" }
+      ]
+    }
+  },
+  "entries": [
+    {
+      "errorMessage": "Exit code 128: Contract not initialized",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Контракт деплоится, но при первом вызове возвращает exit code 128",
+        "В Sandbox тест падает сразу после деплоя при отправке первого сообщения",
+        "Транзакция на testnet завершается с exit code 128 в compute phase"
+      ],
+      "cause": "Контракт не был корректно инициализирован. В Tact каждый контракт должен иметь функцию `init()`, которая задаёт начальное состояние. Если `init()` отсутствует или StateInit не передан при деплое, контракт останется неинициализированным.",
+      "solution": [
+        "Убедитесь, что контракт имеет функцию `init()`: `contract MyContract { init() { ... } }`",
+        "При деплое обязательно передавайте StateInit: `contractProvider.internal(via, { value: toNano('0.05'), body: beginCell().endCell() })`",
+        "В Blueprint убедитесь, что wrapper корректно формирует StateInit через `MyContract.fromInit(...)` перед деплоем"
+      ],
+      "relatedLessons": [
+        { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" },
+        { "title": "Деплой на testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 129: Invalid incoming message",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Контракт отклоняет входящее сообщение с exit code 129",
+        "Сообщение отправлено, но контракт не выполняет ожидаемый receiver",
+        "В логах Sandbox видно, что opcode сообщения не совпадает с ожидаемым"
+      ],
+      "cause": "Контракт получил сообщение с opcode, для которого нет подходящего receiver. Это может быть вызвано несовпадением имени сообщения между отправителем и получателем, либо коллизией opcode при использовании пользовательских типов сообщений.",
+      "solution": [
+        "Проверьте, что имя сообщения в `send()` точно совпадает с `receive()` в контракте: `receive(msg: MyMessage)` ожидает `MyMessage{...}`",
+        "Убедитесь, что оба контракта (отправитель и получатель) используют одну и ту же версию .tact файла с определением сообщения",
+        "Проверьте opcode в сгенерированном коде: `npx blueprint build` и осмотрите ABI файл на предмет коллизий"
+      ],
+      "relatedLessons": [
+        { "title": "Сообщения и bouncing", "slug": "03-smart-contracts-tact/05-messages-bouncing" },
+        { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 130: Invalid incoming message (wrong bounce flag)",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Сообщение доставлено, но контракт отвергает его с exit code 130",
+        "Отправка на контракт работает из одного кошелька, но не из другого",
+        "В Sandbox тест проходит, но на testnet сообщение отклоняется"
+      ],
+      "cause": "Контракт ожидает bounceable-сообщение, но получил non-bounceable (или наоборот). Адреса с префиксом EQ (bounceable) и UQ (non-bounceable) определяют поведение bounce-флага. Некоторые контракты строго проверяют этот флаг.",
+      "solution": [
+        "Используйте правильный формат адреса: EQ-адрес для контрактов (bounceable), UQ-адрес для кошельков (non-bounceable)",
+        "При отправке из кода явно укажите bounce-флаг: `send(SendParameters{ bounce: true, to: contractAddress, ... })`",
+        "В тестах Sandbox проверьте формат адреса: `address.toString({ bounceable: true })` для контрактов"
+      ],
+      "relatedLessons": [
+        { "title": "Сообщения и bouncing", "slug": "03-smart-contracts-tact/05-messages-bouncing" },
+        { "title": "Обработка bounced-сообщений", "slug": "10-security/01-bounced-messages" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 132: Access denied",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Вызов функции контракта возвращает exit code 132",
+        "Только определённые операции завершаются с ошибкой, остальные работают",
+        "Ошибка возникает при попытке административных действий (withdraw, transfer ownership)"
+      ],
+      "cause": "Контракт проверяет права доступа через `require(sender() == self.owner, \"Access denied\")` или `self.requireOwner()`. Вызывающий адрес не совпадает с owner-адресом, записанным в состоянии контракта при инициализации.",
+      "solution": [
+        "Убедитесь, что отправляете транзакцию с того же адреса, который указан как owner при деплое контракта",
+        "Проверьте owner через get-метод: `const owner = await contract.getOwner()`",
+        "В тестах Sandbox используйте правильный wallet: `const owner = await blockchain.treasury('owner')` и отправляйте от его имени"
+      ],
+      "relatedLessons": [
+        { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" },
+        { "title": "Get-методы", "slug": "03-smart-contracts-tact/06-get-methods" }
+      ]
+    },
+    {
+      "errorMessage": "Type mismatch: expected 'Int as uint32' but got 'Int'",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Компиляция Tact контракта завершается с ошибкой несовпадения типов",
+        "Поля структуры принимаются как Int, но ожидается сериализованный тип",
+        "Ошибка появляется при использовании struct в message body"
+      ],
+      "cause": "В Tact поля структур и сообщений требуют явных аннотаций сериализации для определения формата хранения в Cell. Без аннотации компилятор использует полный 257-bit Int, что может конфликтовать с ожиданиями на стороне получателя.",
+      "solution": [
+        "Добавьте аннотацию сериализации к полям: `amount: Int as coins` вместо `amount: Int`",
+        "Для целых чисел используйте конкретные размеры: `id: Int as uint32`, `timestamp: Int as uint64`",
+        "Проверьте, что структура на стороне отправителя и получателя имеет идентичные аннотации",
+        "Список доступных аннотаций: `uint8`, `uint16`, `uint32`, `uint64`, `uint128`, `uint256`, `int8`...`int257`, `coins`"
+      ],
+      "relatedLessons": [
+        { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" },
+        { "title": "Ячейки и BoC", "slug": "01-ton-architecture/04-cells-boc" }
+      ]
+    },
+    {
+      "errorMessage": "Cannot find declaration 'send'",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Компилятор Tact не находит функцию send()",
+        "Код скопирован из примера на FunC, но не компилируется в Tact",
+        "Ошибка при попытке отправить сообщение из контракта"
+      ],
+      "cause": "В Tact нет глобальной функции `send()` в стиле FunC. Для отправки сообщений используются методы контракта: `self.reply()`, `self.forward()`, `self.notify()` или глобальная `send(SendParameters{...})` с явной структурой параметров.",
+      "solution": [
+        "Для ответа отправителю используйте: `self.reply(\"Response\".asComment())`",
+        "Для пересылки другому контракту: `send(SendParameters{ to: address, value: ton(\"0.05\"), body: MyMessage{...}.toCell() })`",
+        "Для уведомления (без body): `self.notify(\"Done\".asComment())`",
+        "Не копируйте FunC-паттерны напрямую -- Tact имеет собственный API для отправки сообщений"
+      ],
+      "relatedLessons": [
+        { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" },
+        { "title": "Сообщения и bouncing", "slug": "03-smart-contracts-tact/05-messages-bouncing" }
+      ]
+    },
+    {
+      "errorMessage": "Error: Contract has no receivers for message 'Deploy'",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Blueprint не может задеплоить контракт -- ошибка при сборке wrapper",
+        "Контракт компилируется, но деплой через Blueprint падает",
+        "В wrapper-файле вызывается Deploy, но контракт его не принимает"
+      ],
+      "cause": "Blueprint по умолчанию отправляет сообщение Deploy при деплое контракта. Если контракт не импортирует trait Deployable или не имеет receiver для сообщения Deploy, деплой завершится ошибкой.",
+      "solution": [
+        "Добавьте trait Deployable в контракт: `contract MyContract with Deployable { ... }`",
+        "Или добавьте явный receiver: `receive(msg: Deploy) { self.notify(\"deployed\".asComment()) }`",
+        "Не забудьте импорт: `import \"@stdlib/deploy\"`"
+      ],
+      "relatedLessons": [
+        { "title": "Инструментарий Blueprint", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" },
+        { "title": "Деплой на testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 4: Integer overflow",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "Арифметическая операция в контракте завершается с exit code 4",
+        "Умножение или сложение больших чисел приводит к краху контракта",
+        "Ошибка появляется при работе с балансами в nanoTON (10^9 порядки)"
+      ],
+      "cause": "TVM использует 257-битные знаковые целые числа. Exit code 4 возникает при переполнении диапазона (-2^256 до 2^256-1) или при делении на ноль. В контексте Tact это часто происходит при перемножении больших значений (например, price * amount) без промежуточной проверки.",
+      "solution": [
+        "Добавьте проверки перед арифметикой: `require(a <= MAX_SAFE_VALUE, \"Value too large\")`",
+        "Для финансовых расчётов используйте nanoTON (Int) и проверяйте границы: `require(amount > 0 && amount <= ton(\"1000000\"), \"Invalid amount\")`",
+        "Избегайте деления на ноль: `require(divisor != 0, \"Division by zero\")`",
+        "Тестируйте граничные значения в Sandbox: `toNano('1000000000')` для проверки переполнения"
+      ],
+      "relatedLessons": [
+        { "title": "Целочисленные подводные камни", "slug": "10-security/03-integer-pitfalls" },
+        { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" }
+      ]
+    },
+    {
+      "errorMessage": "Error: Cannot find module '@ton/blueprint'",
+      "module": "common",
+      "category": "setup",
+      "symptoms": [
+        "Команда npx blueprint build падает с ошибкой Cannot find module",
+        "Проект создан через npm create ton@latest, но зависимости не найдены",
+        "Node.js запускается, но пакеты TON не резолвятся"
+      ],
+      "cause": "Зависимости проекта не установлены или используется устаревшая версия Node.js (ниже 18). Blueprint требует Node.js >= 18 и корректной установки всех зависимостей через npm install.",
+      "solution": [
+        "Проверьте версию Node.js: `node -v` (должна быть >= 18)",
+        "Установите зависимости: `npm install` в корне проекта",
+        "Если проблема сохраняется, удалите node_modules и package-lock.json: `rm -rf node_modules package-lock.json && npm install`"
+      ],
+      "relatedLessons": [
+        { "title": "Инструментарий Blueprint", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" }
+      ]
+    },
+    {
+      "errorMessage": "Sandbox timeout: Test exceeded 5000ms",
+      "module": "tact",
+      "category": "testing",
+      "symptoms": [
+        "Jest тест завершается по таймауту при работе с контрактом",
+        "Тест с цепочкой сообщений между контрактами не успевает завершиться",
+        "Первый тест проходит, но сложные сценарии падают по timeout"
+      ],
+      "cause": "По умолчанию Jest даёт 5 секунд на тест. Сложные сценарии с несколькими контрактами, цепочками сообщений или большими данными могут превысить этот лимит в Sandbox.",
+      "solution": [
+        "Увеличьте таймаут для конкретного теста: `it('complex test', async () => { ... }, 30000)`",
+        "Или глобально в jest.config.ts: `testTimeout: 30000`",
+        "Оптимизируйте тест: деплойте контракты в `beforeAll()`, а не в каждом `it()`"
+      ],
+      "relatedLessons": [
+        { "title": "Тестирование в Sandbox", "slug": "03-smart-contracts-tact/04-sandbox-testing" }
+      ]
+    },
+    {
+      "errorMessage": "Error: Contract wrapper mismatch",
+      "module": "tact",
+      "category": "testing",
+      "symptoms": [
+        "Тест проходил раньше, но после изменения контракта начал падать",
+        "Hash кода контракта в wrapper не совпадает с скомпилированным",
+        "Sandbox создаёт контракт со старой версией кода"
+      ],
+      "cause": "После изменения .tact файла необходимо перекомпилировать контракт. Wrapper использует скомпилированный code cell (hex), который кешируется после `npx blueprint build`. Без пересборки wrapper ссылается на устаревший код.",
+      "solution": [
+        "Перекомпилируйте контракт: `npx blueprint build`",
+        "Убедитесь, что wrapper обновлён: проверьте файл `build/MyContract/tact_MyContract.code.boc`",
+        "В CI/CD добавьте build перед тестами: `npx blueprint build && npx jest`"
+      ],
+      "relatedLessons": [
+        { "title": "Инструментарий Blueprint", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" },
+        { "title": "Тестирование в Sandbox", "slug": "03-smart-contracts-tact/04-sandbox-testing" }
+      ]
+    },
+    {
+      "errorMessage": "EADDRINUSE: Port 3000 already in use",
+      "module": "common",
+      "category": "setup",
+      "symptoms": [
+        "Dev-сервер не запускается -- порт уже занят",
+        "После некорректного завершения предыдущего процесса порт заблокирован",
+        "Несколько проектов конфликтуют по порту"
+      ],
+      "cause": "Другой процесс уже слушает порт 3000. Это может быть незавершённый dev-сервер, другой проект или системный процесс.",
+      "solution": [
+        "Найдите процесс на порту: `lsof -i :3000` (macOS/Linux) или `netstat -ano | findstr :3000` (Windows)",
+        "Завершите процесс: `kill -9 <PID>`",
+        "Или запустите на другом порту: измените `PORT=3001` в конфигурации или используйте `--port 3001`"
+      ],
+      "relatedLessons": [
+        { "title": "Инструментарий Blueprint", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" }
+      ]
+    },
+    {
+      "errorMessage": "Error: jest.config.ts: preset 'ts-jest' not found",
+      "module": "common",
+      "category": "setup",
+      "symptoms": [
+        "Команда npx jest падает с ошибкой preset not found",
+        "Проект Blueprint создан, но тесты не запускаются",
+        "TypeScript тесты не компилируются через Jest"
+      ],
+      "cause": "Пакет ts-jest не установлен в проекте. Blueprint-проекты используют TypeScript для тестов, и ts-jest необходим как preset для Jest для компиляции .ts файлов.",
+      "solution": [
+        "Установите ts-jest: `npm install --save-dev ts-jest`",
+        "Убедитесь, что jest.config.ts содержит: `preset: 'ts-jest'`",
+        "Проверьте совместимость версий: ts-jest должен соответствовать версии Jest (обычно jest@29 + ts-jest@29)"
+      ],
+      "relatedLessons": [
+        { "title": "Инструментарий Blueprint", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" },
+        { "title": "Тестирование в Sandbox", "slug": "03-smart-contracts-tact/04-sandbox-testing" }
+      ]
+    },
+    {
+      "errorMessage": "Error: Compilation failed: tact compiler not found",
+      "module": "tact",
+      "category": "compilation",
+      "symptoms": [
+        "npx blueprint build не может найти компилятор Tact",
+        "Ошибка после обновления зависимостей проекта",
+        "Новый проект компилировался, но после npm update перестал"
+      ],
+      "cause": "Пакет @tact-lang/compiler не установлен или установлена несовместимая версия. Blueprint ищет компилятор Tact в node_modules, и при отсутствии пакета или конфликте версий сборка невозможна.",
+      "solution": [
+        "Установите компилятор: `npm install @tact-lang/compiler`",
+        "Проверьте версию в package.json: `\"@tact-lang/compiler\": \"^1.x.x\"`",
+        "При конфликте версий: `npm ls @tact-lang/compiler` для диагностики, затем `npm dedupe`"
+      ],
+      "relatedLessons": [
+        { "title": "Инструментарий Blueprint", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 13: Out of gas error",
+      "module": "tvm",
+      "category": "gas-fees",
+      "symptoms": [
+        "Транзакция завершается с exit code 13 в compute phase",
+        "Контракт не выполняет все операции, несмотря на корректный код",
+        "В Sandbox тест проходит, но на testnet транзакция падает"
+      ],
+      "cause": "Контракту не хватает газа для завершения вычислений. В Sandbox лимиты газа могут отличаться от реальной сети. Каждая операция TVM потребляет газ: хранение данных, отправка сообщений, итерации по map -- всё это суммируется.",
+      "solution": [
+        "Проверьте msg_value входящего сообщения: для простых операций достаточно 0.05 TON, для сложных (с пересылкой) -- 0.1-0.5 TON",
+        "В Sandbox включите логирование газа: `blockchain.verbosity = { vmLogs: 'vm_logs_full' }`",
+        "Оптимизируйте контракт: избегайте циклов по всему map, используйте пагинацию для больших коллекций",
+        "Убедитесь, что отправляете достаточно TON с сообщением: `send(SendParameters{ value: ton(\"0.1\"), ... })`"
+      ],
+      "relatedLessons": [
+        { "title": "Газ и комиссии", "slug": "02-tvm-execution/04-gas-fees" },
+        { "title": "Управление газом", "slug": "10-security/02-gas-management" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 8: Cell overflow",
+      "module": "tvm",
+      "category": "runtime",
+      "symptoms": [
+        "Попытка записать данные в Cell завершается с exit code 8",
+        "Контракт падает при сохранении большого объёма данных в storage",
+        "Сериализация структуры с множеством полей вызывает ошибку"
+      ],
+      "cause": "Одна Cell в TON может хранить максимум 1023 бита данных и 4 ссылки на другие Cell. При попытке записать больше данных или добавить более 4 ссылок TVM выбрасывает exit code 8.",
+      "solution": [
+        "Разделите данные на несколько Cell: используйте ссылки (refs) для больших структур",
+        "Проверьте размер данных: `builder.bits` не должен превышать 1023, `builder.refs` не более 4",
+        "В Tact используйте map для коллекций данных вместо хранения всего в одной Cell",
+        "Для строк используйте `String` тип в Tact -- он автоматически разбивается на snake-cells"
+      ],
+      "relatedLessons": [
+        { "title": "Ячейки и BoC", "slug": "01-ton-architecture/04-cells-boc" },
+        { "title": "TVM как стековая машина", "slug": "02-tvm-execution/05-tvm-stack-machine" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 9: Cell underflow",
+      "module": "tvm",
+      "category": "runtime",
+      "symptoms": [
+        "Чтение данных из Cell завершается с exit code 9",
+        "Get-метод контракта падает при попытке десериализации",
+        "Контракт работал, но после обновления формата данных начал падать"
+      ],
+      "cause": "Попытка прочитать больше бит или ссылок, чем содержится в Slice. Это часто происходит при изменении формата хранения контракта без миграции данных -- новый код пытается читать поля, которых нет в старом формате.",
+      "solution": [
+        "Проверьте порядок чтения полей: он должен точно соответствовать порядку записи",
+        "При обновлении контракта убедитесь, что формат данных совместим или реализуйте миграцию",
+        "Используйте `slice.remainingBits` и `slice.remainingRefs` для проверки перед чтением"
+      ],
+      "relatedLessons": [
+        { "title": "Ячейки и BoC", "slug": "01-ton-architecture/04-cells-boc" },
+        { "title": "TVM как стековая машина", "slug": "02-tvm-execution/05-tvm-stack-machine" }
+      ]
+    },
+    {
+      "errorMessage": "Bounced message with exit code 0xFFFF",
+      "module": "tvm",
+      "category": "runtime",
+      "symptoms": [
+        "Сообщение отправлено, но вернулось обратно (bounced) без обработки",
+        "Средства вернулись за вычетом комиссии, но целевое действие не выполнено",
+        "В explorer транзакция отмечена как bounced"
+      ],
+      "cause": "Контракт-получатель отклонил сообщение (вернул ненулевой exit code), и так как сообщение было отправлено с bounce: true, оно было возвращено отправителю. Если отправитель не обрабатывает bounced-сообщения, средства могут быть потеряны.",
+      "solution": [
+        "Реализуйте обработку bounced-сообщений: `bounced(msg: bounced<MyMessage>) { ... }`",
+        "Проверьте причину отклонения на стороне получателя через explorer (tonscan.org или tonviewer.com)",
+        "Для некритичных уведомлений используйте `bounce: false` в SendParameters",
+        "Учитывайте, что bounced-сообщение содержит только первые 224 бита тела оригинального сообщения"
+      ],
+      "relatedLessons": [
+        { "title": "Обработка bounced-сообщений", "slug": "10-security/01-bounced-messages" },
+        { "title": "Сообщения и bouncing", "slug": "03-smart-contracts-tact/05-messages-bouncing" }
+      ]
+    },
+    {
+      "errorMessage": "Exit code 11: Unknown opcode",
+      "module": "tvm",
+      "category": "runtime",
+      "symptoms": [
+        "TVM останавливается с exit code 11 при выполнении контракта",
+        "Контракт задеплоен, но любой вызов завершается этой ошибкой",
+        "Ошибка появляется после деплоя с неправильным code cell"
+      ],
+      "cause": "TVM встретил невалидную инструкцию. Это обычно означает повреждённый code cell, деплой с неправильной версией скомпилированного кода или попытку выполнить данные как код.",
+      "solution": [
+        "Перекомпилируйте контракт: `npx blueprint build` и убедитесь, что используете свежий .boc файл",
+        "Проверьте, что code cell в StateInit соответствует ожидаемому контракту",
+        "Убедитесь, что версия компилятора совместима с версией TVM на целевой сети"
+      ],
+      "relatedLessons": [
+        { "title": "TVM как стековая машина", "slug": "02-tvm-execution/05-tvm-stack-machine" },
+        { "title": "Continuations", "slug": "02-tvm-execution/06-continuations" }
+      ]
+    },
+    {
+      "errorMessage": "UserRejectsError: Operation aborted by user",
+      "module": "ton-connect",
+      "category": "integration",
+      "symptoms": [
+        "Пользователь начинает подписание транзакции, но приложение получает ошибку",
+        "После открытия кошелька и нажатия 'Отмена' приложение падает",
+        "Необработанное исключение при закрытии модального окна кошелька"
+      ],
+      "cause": "Пользователь отклонил транзакцию в кошельке (нажал 'Cancel' или закрыл приложение). TON Connect SDK выбрасывает UserRejectsError, которое необходимо обработать в UI.",
+      "solution": [
+        "Оберните вызов sendTransaction в try/catch: `try { await tonConnectUI.sendTransaction(tx) } catch (e) { if (e instanceof UserRejectsError) { /* показать сообщение */ } }`",
+        "Покажите пользователю дружелюбное сообщение: 'Транзакция отменена' вместо стектрейса",
+        "Не блокируйте UI при ожидании подписания -- добавьте кнопку 'Отмена' в вашем интерфейсе"
+      ],
+      "relatedLessons": [
+        { "title": "Отправка транзакций", "slug": "07-ton-connect/03-sending-transactions" },
+        { "title": "TON Connect React SDK", "slug": "07-ton-connect/05-tonconnect-react-sdk" }
+      ]
+    },
+    {
+      "errorMessage": "CORS error loading tonconnect-manifest.json",
+      "module": "ton-connect",
+      "category": "integration",
+      "symptoms": [
+        "Кошелёк не подключается -- в консоли браузера CORS ошибка",
+        "Manifest.json доступен по URL, но TON Connect не может его загрузить",
+        "Подключение работает локально, но не на продакшене"
+      ],
+      "cause": "Файл tonconnect-manifest.json должен быть доступен по публичному URL с корректными CORS-заголовками. Кошельки загружают его напрямую, и если сервер не отдаёт Access-Control-Allow-Origin, запрос блокируется.",
+      "solution": [
+        "Разместите manifest.json в публичной директории (public/) и убедитесь, что сервер отдаёт CORS-заголовки",
+        "Для Vercel/Netlify добавьте в конфиг: `{ \"headers\": [{ \"source\": \"/tonconnect-manifest.json\", \"headers\": [{ \"key\": \"Access-Control-Allow-Origin\", \"value\": \"*\" }] }] }`",
+        "Проверьте URL в конфигурации TonConnect: `manifestUrl` должен быть абсолютным HTTPS-URL"
+      ],
+      "relatedLessons": [
+        { "title": "Протокол TON Connect", "slug": "07-ton-connect/01-ton-connect-protocol" },
+        { "title": "Интеграция кошелька", "slug": "07-ton-connect/02-wallet-integration" }
+      ]
+    },
+    {
+      "errorMessage": "Wrong network: expected testnet but got mainnet",
+      "module": "ton-connect",
+      "category": "integration",
+      "symptoms": [
+        "Кошелёк подключён, но транзакции отправляются в неправильную сеть",
+        "Баланс контракта не меняется после отправки транзакции",
+        "Адрес контракта существует в testnet, но кошелёк работает в mainnet"
+      ],
+      "cause": "Кошелёк пользователя подключён к другой сети (mainnet вместо testnet или наоборот). TON Connect не переключает сеть автоматически -- dApp должен проверять network при подключении.",
+      "solution": [
+        "Проверяйте network после подключения: `const wallet = tonConnectUI.wallet; if (wallet.account.chain !== CHAIN.TESTNET) { /* предупреждение */ }`",
+        "Покажите пользователю инструкцию по переключению сети в настройках кошелька",
+        "В Tonkeeper: Настройки > Разработка > переключить testnet/mainnet"
+      ],
+      "relatedLessons": [
+        { "title": "Интеграция кошелька", "slug": "07-ton-connect/02-wallet-integration" },
+        { "title": "Аутентификация dApp", "slug": "07-ton-connect/04-dapp-authentication" }
+      ]
+    },
+    {
+      "errorMessage": "Transaction sent but no confirmation received",
+      "module": "ton-connect",
+      "category": "integration",
+      "symptoms": [
+        "sendTransaction() завершился успешно, но состояние контракта не изменилось",
+        "UI показывает 'транзакция отправлена', но результата нет",
+        "Нет callback или события о подтверждении транзакции"
+      ],
+      "cause": "sendTransaction() в TON Connect возвращает boc (bag of cells) отправленного сообщения, но не ждёт подтверждения в блокчейне. Необходимо самостоятельно отслеживать статус транзакции через API.",
+      "solution": [
+        "После sendTransaction() извлеките hash из boc: `const hash = Cell.fromBase64(result.boc).hash().toString('hex')`",
+        "Отслеживайте транзакцию через TonCenter API: `GET /api/v2/getTransactions?address=...&hash=...`",
+        "Реализуйте polling с экспоненциальной задержкой: проверяйте каждые 3-5 секунд в течение 60 секунд"
+      ],
+      "relatedLessons": [
+        { "title": "Отправка транзакций", "slug": "07-ton-connect/03-sending-transactions" },
+        { "title": "TON Connect React SDK", "slug": "07-ton-connect/05-tonconnect-react-sdk" }
+      ]
+    },
+    {
+      "errorMessage": "Jetton transfer partial execution: only master updated",
+      "module": "tokens",
+      "category": "runtime",
+      "symptoms": [
+        "Перевод Jetton инициирован, но получатель не получил токены",
+        "Баланс отправителя уменьшился, но баланс получателя не увеличился",
+        "В explorer видно, что часть цепочки сообщений не выполнилась"
+      ],
+      "cause": "Jetton-перевод в TON -- это цепочка из минимум 3 сообщений: (1) владелец -> jetton-wallet отправителя, (2) wallet отправителя -> wallet получателя (internal_transfer), (3) wallet получателя -> получатель (transfer_notification). Если на каком-то этапе не хватает TON для газа, цепочка прерывается.",
+      "solution": [
+        "Убедитесь, что forward_ton_amount достаточен для всей цепочки: минимум 0.05 TON",
+        "Проверьте все сообщения в цепочке через explorer: каждый шаг должен завершиться успешно",
+        "Для тестирования в Sandbox проверяйте balanceOf для обоих wallet-контрактов после трансфера"
+      ],
+      "relatedLessons": [
+        { "title": "Архитектура Jetton", "slug": "05-token-standards/01-jetton-architecture" },
+        { "title": "Flow перевода Jetton", "slug": "05-token-standards/02-jetton-transfer-flow" }
+      ]
+    },
+    {
+      "errorMessage": "Jetton wallet balance shows 0 after mint",
+      "module": "tokens",
+      "category": "runtime",
+      "symptoms": [
+        "После успешного mint баланс показывает 0",
+        "get_wallet_data возвращает 0, хотя mint-транзакция прошла",
+        "Запрос баланса по адресу master-контракта возвращает ошибку"
+      ],
+      "cause": "Баланс Jetton хранится не в master-контракте, а в индивидуальном wallet-контракте каждого владельца. Адрес wallet вычисляется детерминистически из адреса владельца + адреса master. Запрос баланса по неправильному адресу возвращает 0.",
+      "solution": [
+        "Получите адрес jetton-wallet через master-контракт: `const walletAddress = await jettonMaster.getWalletAddress(ownerAddress)`",
+        "Запрашивайте баланс у wallet-контракта, а не у master: `const data = await jettonWallet.getJettonData()`",
+        "В Sandbox: `const walletContract = blockchain.openContract(JettonWallet.fromAddress(walletAddress))`"
+      ],
+      "relatedLessons": [
+        { "title": "Архитектура Jetton", "slug": "05-token-standards/01-jetton-architecture" },
+        { "title": "Деплой Jetton в Tact", "slug": "05-token-standards/03-jetton-deploy-tact" }
+      ]
+    },
+    {
+      "errorMessage": "NFT collection deploy failed: exit code 132",
+      "module": "tokens",
+      "category": "deployment",
+      "symptoms": [
+        "Деплой NFT-коллекции завершается с exit code 132",
+        "Контракт коллекции задеплоен, но mint нового NFT падает",
+        "Административные операции (mint, change_owner) не работают"
+      ],
+      "cause": "Exit code 132 означает отказ в доступе. При деплое NFT-коллекции необходимо корректно задать owner в initial data. Если owner не совпадает с адресом, с которого отправляются административные операции, контракт отклоняет запросы.",
+      "solution": [
+        "Убедитесь, что owner в StateInit совпадает с адресом деплоера: `NftCollection.fromInit({ owner: deployer.address, ... })`",
+        "Проверьте, что metadata (collection_content) корректно сериализована в Cell формате",
+        "Для mint укажите корректный next_item_index: начните с 0 для новой коллекции"
+      ],
+      "relatedLessons": [
+        { "title": "NFT-коллекции", "slug": "05-token-standards/04-nft-collections" },
+        { "title": "Деплой на testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+      ]
+    },
+    {
+      "errorMessage": "SBT transfer attempt rejected",
+      "module": "tokens",
+      "category": "runtime",
+      "symptoms": [
+        "Попытка перевести SBT другому пользователю завершается ошибкой",
+        "Транзакция transfer для SBT отклоняется контрактом",
+        "В отличие от обычного NFT, transfer не работает"
+      ],
+      "cause": "Soulbound Token (SBT) по стандарту TEP-85 является непередаваемым. Контракт SBT намеренно отклоняет все операции transfer. Только authority (выпустивший SBT) может отозвать (revoke) или уничтожить (destroy) токен.",
+      "solution": [
+        "SBT нельзя передать -- это ожидаемое поведение по дизайну стандарта TEP-85",
+        "Для выпуска нового SBT другому пользователю: mint новый SBT с нужным owner адресом",
+        "Для отзыва: вызовите revoke() от имени authority-адреса, указанного при деплое коллекции"
+      ],
+      "relatedLessons": [
+        { "title": "SBT-сертификаты", "slug": "05-token-standards/05-sbt-credentials" }
+      ]
+    },
+    {
+      "errorMessage": "ECONNREFUSED 127.0.0.1:8081",
+      "module": "common",
+      "category": "setup",
+      "symptoms": [
+        "Приложение не может подключиться к TON API",
+        "Локальная нода TON не отвечает на запросы",
+        "Скрипт деплоя или тестирования падает с ошибкой подключения"
+      ],
+      "cause": "Локальный эндпоинт TON API (MyLocalTon, tonlib) не запущен или Docker-контейнер с нодой не активен. Если проект настроен на локальную ноду, а она не запущена, все сетевые запросы завершатся с ECONNREFUSED.",
+      "solution": [
+        "Проверьте, запущен ли Docker-контейнер: `docker ps | grep ton`",
+        "Переключитесь на публичный testnet RPC: замените endpoint на `https://testnet.toncenter.com/api/v2/jsonRPC`",
+        "Для Sandbox тестов используйте `blockchain = await Blockchain.create()` -- он не требует внешнего подключения"
+      ],
+      "relatedLessons": [
+        { "title": "Инструментарий Blueprint", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" }
+      ]
+    },
+    {
+      "errorMessage": "Error: Too many requests (faucet rate limit)",
+      "module": "common",
+      "category": "setup",
+      "symptoms": [
+        "Запрос тестовых TON из faucet возвращает ошибку rate limit",
+        "Бот @testgiver_ton_bot не отвечает или отказывает в выдаче",
+        "Невозможно получить тестовые TON для деплоя на testnet"
+      ],
+      "cause": "Testnet faucet имеет ограничение на частоту запросов для предотвращения злоупотреблений. Обычно лимит составляет 1 запрос в 1-2 минуты на один адрес.",
+      "solution": [
+        "Подождите 1-2 минуты между запросами к faucet",
+        "Используйте альтернативный faucet: бот @testgiver_ton_bot в Telegram",
+        "Для множественных деплоев: запросите больше TON за раз и распределите между кошельками"
+      ],
+      "relatedLessons": [
+        { "title": "Деплой на testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+      ]
+    },
+    {
+      "errorMessage": "Address format confusion: EQ vs UQ prefix",
+      "module": "architecture",
+      "category": "runtime",
+      "symptoms": [
+        "Сообщение отправлено на неправильный адрес (bounceable вместо non-bounceable)",
+        "Контракт получает bounced-сообщения неожиданно",
+        "Адрес из explorer не совпадает с адресом в коде"
+      ],
+      "cause": "В TON существуют два формата friendly-адресов: EQ-адрес (bounceable, для контрактов) и UQ-адрес (non-bounceable, для кошельков). Это один и тот же адрес, но с разным bounce-флагом. Путаница приводит к неожиданным bounced-сообщениям или их отсутствию.",
+      "solution": [
+        "Используйте EQ-адрес (bounceable) при отправке на смарт-контракты -- если контракт откажет, TON вернёт средства",
+        "Используйте UQ-адрес (non-bounceable) при отправке на кошельки -- средства не вернутся при ошибке",
+        "Для конвертации: `address.toString({ bounceable: true })` для EQ, `address.toString({ bounceable: false })` для UQ",
+        "Raw-адрес (0:abc...) не содержит bounce-флага -- он устанавливается при отправке сообщения"
+      ],
+      "relatedLessons": [
+        { "title": "Адреса и аккаунты", "slug": "01-ton-architecture/05-addresses-accounts" },
+        { "title": "Обработка bounced-сообщений", "slug": "10-security/01-bounced-messages" }
+      ]
+    }
+  ]
+}

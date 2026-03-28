@@ -1,0 +1,358 @@
+{
+  "lessonSlug": "11-production-infrastructure/_exam",
+  "moduleId": "11-production-infrastructure",
+  "_meta": {
+    "idPrefix": "tonbc-ton-exam-m11",
+    "description": "Use IDs: ton-exam-m11-q1, ton-exam-m11-q2, ... (12 analytical questions)"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-exam-m11-q1",
+      "type": "multiple-choice",
+      "question": "Стартап строит платёжный сервис на TON. Архитектор предлагает использовать только TonAPI для мониторинга Jetton-депозитов. Какой риск несёт эта архитектура и как его устранить?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Риска нет -- TonAPI полностью надёжен"
+        },
+        {
+          "id": "b",
+          "text": "TonAPI не поддерживает Jetton-мониторинг"
+        },
+        {
+          "id": "c",
+          "text": "TonAPI слишком медленный для финансовых сервисов"
+        },
+        {
+          "id": "d",
+          "text": "Single point of failure: если TonAPI недоступен, сервис перестаёт получать депозиты. Решение: webhooks TonAPI для real-time + polling TON Center как fallback для пропущенных событий"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Зависимость от одного API-провайдера -- single point of failure. Если TonAPI недоступен, сервис не узнает о депозитах. Рекомендация: комбинация webhooks TonAPI (real-time, < 1 сек задержки) + polling TON Center (fallback). Для критических финансовых сервисов также рекомендуется self-hosted TON Center.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните сравнительную таблицу подходов к индексированию и рекомендацию по комбинации подходов.",
+      "lessonSlug": "11-production-infrastructure/01-ton-apis-sdk",
+      "studyHint": "Повторите урок 1: TON API и SDK — раздел «Комбинация подходов к индексированию»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q2",
+      "type": "multiple-choice",
+      "question": "Разработчик использует @ton/core для конструирования транзакций и @ton-api/client для чтения данных. Какую роль играет каждый пакет и почему они не взаимозаменяемы?",
+      "options": [
+        {
+          "id": "a",
+          "text": "@ton/core -- низкоуровневый SDK для примитивов (Cell, Address, Builder); @ton-api/client -- клиент для TonAPI с обогащёнными данными. Первый работает с данными локально, второй -- с API-провайдером"
+        },
+        {
+          "id": "b",
+          "text": "Оба пакета выполняют одну и ту же функцию -- можно использовать любой"
+        },
+        {
+          "id": "c",
+          "text": "@ton/core заменяет API-провайдера полностью"
+        },
+        {
+          "id": "d",
+          "text": "@ton-api/client включает @ton/core и заменяет его"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "@ton/core предоставляет примитивы (Cell, Slice, Builder, Address) для конструирования и парсинга данных TON -- работает локально, без сетевых запросов. @ton-api/client -- SDK для TonAPI, отправляет запросы к API и получает обогащённые ответы с метаданными. Они дополняют друг друга: @ton/core для конструирования + API-клиент для отправки/получения.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните таблицу абстракций @ton/core и различие между SDK для примитивов и SDK для API.",
+      "lessonSlug": "11-production-infrastructure/01-ton-apis-sdk",
+      "studyHint": "Повторите урок 1: TON API и SDK — раздел «Сравнение SDK: @ton/core vs @ton-api/client»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q3",
+      "type": "multiple-choice",
+      "question": "Компания получила API-ключ TON Center (Free tier, 10 запросов/сек) для production-приложения с 1000 активных пользователей. Почему это может быть недостаточно и какие есть альтернативы?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 запросов/сек достаточно для любого масштаба"
+        },
+        {
+          "id": "b",
+          "text": "При 1000 пользователей поток запросов может превышать 10/сек (polling, баланс, транзакции); решения: Advanced tier (до 100/сек), self-hosted TON Center (без лимитов), TonAPI с webhooks (push вместо polling)"
+        },
+        {
+          "id": "c",
+          "text": "Нужно создать 100 аккаунтов с Free tier"
+        },
+        {
+          "id": "d",
+          "text": "Free tier не поддерживает mainnet"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "1000 пользователей генерируют поток запросов: проверка балансов, отслеживание транзакций, отправка. При polling каждые 10 сек = 100 запросов/сек, что превышает Free tier. Решения: (1) Advanced tier до 100/сек, (2) self-hosted TON Center без лимитов, (3) TonAPI webhooks для push-модели вместо polling.",
+      "bloomLevel": "analytical",
+      "hint": "Рассчитайте нагрузку при polling-подходе и сравните с тарифными планами TON Center.",
+      "lessonSlug": "11-production-infrastructure/01-ton-apis-sdk",
+      "studyHint": "Повторите урок 1: TON API и SDK — раздел «Тарифные планы и масштабирование»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q4",
+      "type": "multiple-choice",
+      "question": "Биржа обрабатывает Jetton-депозиты. Парсер ищет opcode 0xf8a7ea5 (transfer) во входящих сообщениях аккаунта. Почему депозиты не обнаруживаются?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Opcode неправильный -- нужно использовать десятичный формат"
+        },
+        {
+          "id": "b",
+          "text": "Jetton-депозиты не генерируют входящих сообщений"
+        },
+        {
+          "id": "c",
+          "text": "Контракт получателя получает transfer_notification (0x7362d09c), а не transfer (0xf8a7ea5); transfer отправляется на Jetton Wallet отправителя -- это первое сообщение в 3-message chain, а не третье"
+        },
+        {
+          "id": "d",
+          "text": "Нужно использовать TonAPI вместо парсинга opcodes"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "3-message chain: (1) transfer (0xf8a7ea5) идёт от отправителя к его Jetton Wallet, (2) internal_transfer (0x178d4519) между Jetton Wallet, (3) transfer_notification (0x7362d09c) от Jetton Wallet получателя к контракту получателя. Биржа должна слушать transfer_notification, а не transfer.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните 3-message chain и какой opcode получает именно контракт получателя.",
+      "lessonSlug": "11-production-infrastructure/02-asset-processing",
+      "studyHint": "Повторите урок 2: Обработка активов — раздел «Opcodes Jetton: transfer vs transfer_notification»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q5",
+      "type": "multiple-choice",
+      "question": "Сервис обрабатывает крупный Jetton-депозит (100,000 USDT). Транзакция уже видна в workchain. Можно ли сразу зачислить средства пользователю?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Да -- транзакция в workchain финальна"
+        },
+        {
+          "id": "b",
+          "text": "Зачисление возможно только через 24 часа"
+        },
+        {
+          "id": "c",
+          "text": "Нужно ждать 12 подтверждений как в Bitcoin"
+        },
+        {
+          "id": "d",
+          "text": "Нет -- для финансово критических операций необходимо дождаться подтверждения в masterchain, которое гарантирует необратимость; chain reorgs редки, но возможны до masterchain confirmation"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Транзакция в workchain подтверждается за 2-5 секунд, но не является окончательной до включения в masterchain block. Хотя chain reorgs в TON крайне редки, для крупных финансовых операций рекомендуется ждать masterchain confirmation -- это гарантирует необратимость.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните раздел о глубине подтверждения и различие между workchain и masterchain confirmation.",
+      "lessonSlug": "11-production-infrastructure/02-asset-processing",
+      "studyHint": "Повторите урок 2: Обработка активов — раздел «Глубина подтверждения: workchain vs masterchain»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q6",
+      "type": "multiple-choice",
+      "question": "Маркетплейс NFT использует polling для мониторинга передач NFT. При сбое polling-сервера на 5 минут были пропущены 3 транзакции. Как предотвратить потерю данных?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Использовать пару (lt, hash) как курсор: при возобновлении запросить все транзакции после последней обработанной по logical time; также добавить webhooks TonAPI как основной канал и polling как fallback"
+        },
+        {
+          "id": "b",
+          "text": "Увеличить частоту polling до 1 раза в секунду"
+        },
+        {
+          "id": "c",
+          "text": "Хранить все транзакции в localStorage браузера"
+        },
+        {
+          "id": "d",
+          "text": "Перезапустить весь мониторинг с нуля"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Logical time (lt) гарантирует строгий порядок транзакций аккаунта. Пара (lt, hash) используется как курсор: при возобновлении сервис запрашивает getTransactions с lt последней обработанной транзакции, получая все пропущенные. Webhooks + polling fallback обеспечивают надёжность.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните роль logical time (lt) как курсора и комбинацию подходов к индексированию.",
+      "lessonSlug": "11-production-infrastructure/02-asset-processing",
+      "studyHint": "Повторите урок 2: Обработка активов — раздел «Logical time (lt) как курсор восстановления»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q7",
+      "type": "multiple-choice",
+      "question": "Разработчик деплоит контракт с Blueprint, затем обновляет зависимость @stdlib с версии 1.2.0 до 1.3.0 и пытается верифицировать. Верификация проваливается, хотя собственный код не менялся. Почему?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blueprint не поддерживает верификацию с зависимостями"
+        },
+        {
+          "id": "b",
+          "text": "Обновление @stdlib изменяет код, используемый при компиляции (трейты, библиотечные функции), что меняет генерируемый байткод; code cell hash не совпадает с on-chain версией, скомпилированной со старым @stdlib"
+        },
+        {
+          "id": "c",
+          "text": "Нужно верифицировать каждую зависимость отдельно"
+        },
+        {
+          "id": "d",
+          "text": "verifier.ton.org кэшировал старую версию"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Верификация основана на детерминированной компиляции: одинаковый исходный код + одинаковые настройки + одинаковые зависимости = одинаковый байткод. Обновление @stdlib меняет генерируемый байткод (другие трейты, оптимизации). Для воспроизводимости нужно фиксировать версии ВСЕХ зависимостей в lock-файле.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните чек-лист верификации: версия компилятора, настройки И зависимости должны совпадать.",
+      "lessonSlug": "11-production-infrastructure/03-contract-verification",
+      "studyHint": "Повторите урок 3: Верификация контрактов — раздел «Зависимости и воспроизводимость компиляции»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q8",
+      "type": "multiple-choice",
+      "question": "Пользователь видит контракт на Tonviewer без значка Verified. Контракт утверждает, что управляет NFT-коллекцией. Как пользователю оценить риски взаимодействия?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Отсутствие Verified не влияет на безопасность"
+        },
+        {
+          "id": "b",
+          "text": "Нужно запросить исходный код у разработчика по email"
+        },
+        {
+          "id": "c",
+          "text": "Без верификации невозможно проверить, что on-chain байткод соответствует заявленной логике; контракт может содержать скрытые функции (вывод средств, backdoor); рекомендуется не взаимодействовать с неверифицированными контрактами, особенно для операций с активами"
+        },
+        {
+          "id": "d",
+          "text": "Verified значок -- только маркетинг, не влияет на безопасность"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Верификация -- единственный способ убедиться, что on-chain байткод соответствует опубликованному исходному коду. Без неё пользователь видит только скомпилированный bytecode TVM, который невозможно прочитать. Неверифицированный контракт может содержать скрытые функции -- drain, backdoor, fake approval.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните, что без верификации пользователь видит только скомпилированный байткод -- набор инструкций TVM.",
+      "lessonSlug": "11-production-infrastructure/03-contract-verification",
+      "studyHint": "Повторите урок 3: Верификация контрактов — раздел «Значение верификации для безопасности»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q9",
+      "type": "multiple-choice",
+      "question": "Команда деплоит контракт в mainnet и планирует верифицировать завтра. Разработчик случайно обновляет Tact до новой версии за ночь. Какой правильный post-deployment workflow предотвращает эту ситуацию?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Деплой и верификация должны быть в разных спринтах"
+        },
+        {
+          "id": "b",
+          "text": "Нужно верифицировать перед деплоем, не после"
+        },
+        {
+          "id": "c",
+          "text": "Версия компилятора не влияет на верификацию"
+        },
+        {
+          "id": "d",
+          "text": "Верификация выполняется сразу после деплоя (не откладывается) с фиксированными версиями компилятора и зависимостей в lock-файле; порядок: deploy testnet -> test -> deploy mainnet -> verify immediately -> check explorer"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Post-deployment workflow: (1) deploy to testnet, (2) test, (3) deploy to mainnet, (4) verify IMMEDIATELY -- пока версия компилятора и код точно совпадают, (5) check explorer. Фиксация версий в package.json + lock-файл предотвращает случайные обновления. Откладывание верификации -- риск.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните рекомендуемый порядок post-deployment workflow и чек-лист верификации.",
+      "lessonSlug": "11-production-infrastructure/03-contract-verification",
+      "studyHint": "Повторите урок 3: Верификация контрактов — раздел «Post-deployment workflow и фиксация версий»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q10",
+      "type": "multiple-choice",
+      "question": "DeFi-протокол на TON хочет интегрировать кросс-чейн ликвидность через мост. Какой анализ рисков необходим перед интеграцией?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Оценить модель доверия (сколько валидаторов, как достигается консенсус), проверить историю аудитов, оценить depeg risk wrapped активов, начать с малых сумм, мониторить привязку wrapped токенов к оригиналам"
+        },
+        {
+          "id": "b",
+          "text": "Достаточно проверить, что мост работает"
+        },
+        {
+          "id": "c",
+          "text": "Использовать только CEX вместо мостов"
+        },
+        {
+          "id": "d",
+          "text": "Проверить только комиссии и скорость"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Мосты -- высокорисковая инфраструктура. Анализ: (1) модель доверия -- количество и независимость валидаторов, (2) публичные аудиты от известных компаний, (3) depeg risk -- если мост скомпрометирован, wrapped токены теряют обеспечение, (4) начать с малых сумм, (5) мониторить привязку -- депег > 1-2% = сигнал тревоги.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните основные векторы атак на мосты и стратегии снижения рисков.",
+      "lessonSlug": "11-production-infrastructure/04-bridges-crosschain",
+      "studyHint": "Повторите урок 4: Мосты и кросс-чейн — раздел «Анализ рисков мостов: доверие, аудит, depeg»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q11",
+      "type": "multiple-choice",
+      "question": "Проект запускает Wrapped Token на Ethereum через собственный мост с 3 оракулами. Какие два ключевых архитектурных недостатка делают это решение рискованным по сравнению с опытом TON Bridge (9 оракулов)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3 оракула -- достаточно для любого моста"
+        },
+        {
+          "id": "b",
+          "text": "Малое количество оракулов (3): компрометация 2 из 3 даёт контроль (мультиподпись 2/3), что значительно проще, чем 5 из 9; централизация увеличивает risk of collusion и single point of failure"
+        },
+        {
+          "id": "c",
+          "text": "Wrapped токены на Ethereum запрещены"
+        },
+        {
+          "id": "d",
+          "text": "3 оракула слишком дорого содержать"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "TON Bridge использовал 9 оракулов и 0 эксплойтов за 4 года. Ronin Bridge с 9 валидаторами был взломан при компрометации 5. С 3 оракулами достаточно скомпрометировать 2 (или 1-2 при 2/3 multisig). Малое количество: (1) ниже порог компрометации, (2) выше risk of collusion (меньше независимых участников).",
+      "bloomLevel": "analytical",
+      "hint": "Сравните порог компрометации: 5/9 vs 2/3 и связь количества валидаторов с безопасностью.",
+      "lessonSlug": "11-production-infrastructure/04-bridges-crosschain",
+      "studyHint": "Повторите урок 4: Мосты и кросс-чейн — раздел «Модель доверия оракулов и порог компрометации»"
+    },
+    {
+      "id": "tonbc-ton-exam-m11-q12",
+      "type": "multiple-choice",
+      "question": "После закрытия TON Bridge разработчик ищет способ программатически перевести TON в Ethereum для DeFi-стратегии. CEX не подходит из-за KYC. Какой современный инструмент использовать и какие trade-offs учесть?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Перевод TON в Ethereum невозможен без официального TON Bridge"
+        },
+        {
+          "id": "b",
+          "text": "Только P2P-обмен через Telegram"
+        },
+        {
+          "id": "c",
+          "text": "Сторонние мосты (LayerZero/Stargate, Symbiosis): программатический вызов smart contract без KYC, DeFi-композитность wrapped токенов; trade-offs: зависимость от безопасности стороннего моста, depeg risk, изменчивый ландшафт (мосты появляются и закрываются)"
+        },
+        {
+          "id": "d",
+          "text": "Подождать перезапуска TON Bridge"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Современные решения: LayerZero/Stargate (generic messaging + liquidity layer), Symbiosis (cross-chain liquidity). Преимущества: программный вызов smart contract, без KYC, DeFi-композитность. Trade-offs: безопасность зависит от стороннего протокола, depeg risk wrapped активов, ландшафт быстро меняется -- проверяйте актуальный статус перед использованием.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните таблицу современных мостов и критерии выбора мост vs CEX.",
+      "lessonSlug": "11-production-infrastructure/04-bridges-crosschain",
+      "studyHint": "Повторите урок 4: Мосты и кросс-чейн — раздел «Сторонние мосты: LayerZero, Symbiosis»"
+    }
+  ]
+}

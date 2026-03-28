@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "10-security/05-production-contracts",
+  "moduleId": "10-security",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m10-05",
+    "description": "Use IDs: ton-m10-05-q1, ton-m10-05-q2, ... for MC/TF; ton-m10-05-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m10-05-q1",
+      "type": "multiple-choice",
+      "question": "Какой паттерн безопасности использует Jetton 2.0 для предотвращения потери токенов при bounce?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Jetton 2.0 не отправляет bounced-сообщения"
+        },
+        {
+          "id": "b",
+          "text": "Jetton Wallet реализует bounced-handler, который восстанавливает баланс отправителя при bounce InternalTransfer -- паттерн из урока 01 (bounced messages)"
+        },
+        {
+          "id": "c",
+          "text": "Jetton Master автоматически перераспределяет потерянные токены"
+        },
+        {
+          "id": "d",
+          "text": "Jetton 2.0 использует off-chain восстановление через оракул"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Jetton 2.0 Reference Implementation включает bounced-handler в Jetton Wallet: при bounce от InternalTransfer (получатель не смог обработать) handler пропускает op (32 бита) и query_id (64 бита), читает amount и восстанавливает balance += amount. Это предотвращает 'сгорание' токенов при любых ошибках получателя.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m10-05-q2",
+      "type": "multiple-choice",
+      "question": "Как Jetton Wallet верифицирует, что входящий InternalTransfer пришёл от легитимного Jetton Wallet, а не от злоумышленника?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Проверяет подпись отправителя через Ed25519"
+        },
+        {
+          "id": "b",
+          "text": "Запрашивает подтверждение у Jetton Master"
+        },
+        {
+          "id": "c",
+          "text": "Вычисляет ожидаемый адрес Jetton Wallet отправителя из owner address + wallet code (state_init) и сравнивает с sender(); если не совпадает -- отклоняет"
+        },
+        {
+          "id": "d",
+          "text": "Проверяет whitelist разрешённых адресов"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Jetton Wallet использует детерминистическую верификацию: адрес любого Jetton Wallet вычисляется из state_init = код wallet + данные (owner, master, code). Получатель вычисляет ожидаемый адрес Jetton Wallet отправителя и сравнивает с sender(). Если адрес не совпадает -- сообщение от поддельного контракта, и его нужно отклонить.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-05-q3",
+      "type": "multiple-choice",
+      "question": "Какие паттерны безопасности из уроков 01-04 применяются в продакшен-контракте Getgems NFT Marketplace?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только bounced-handler"
+        },
+        {
+          "id": "b",
+          "text": "Только msg_value валидация"
+        },
+        {
+          "id": "c",
+          "text": "NFT маркетплейсы не нуждаются в security patterns"
+        },
+        {
+          "id": "d",
+          "text": "Все четыре: bounced-handler для восстановления при ошибках, msg_value валидация для каждого handler, проверка sender через state_init (защита от поддельных сообщений), seqno для защиты от replay"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Продакшен-контракты применяют все изученные паттерны: (1) bounced-handler -- восстановление при ошибках передачи NFT, (2) msg_value >= MIN_GAS -- проверка газа в начале каждого handler, (3) sender verification через state_init -- защита от поддельных NFT item контрактов, (4) seqno -- для внешних сообщений (операции оффлайн-подписи).",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-05-q4",
+      "type": "multiple-choice",
+      "question": "Почему в TON DNS Domain NFT реализован и стандарт TEP-62 (NFT), и DNS-резолвер одновременно?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Совмещение ролей позволяет: (1) торговать доменами на маркетплейсах как NFT, (2) хранить DNS-записи (wallet, ADNL, storage) в том же контракте, (3) использовать ownership transfer для продажи домена"
+        },
+        {
+          "id": "b",
+          "text": "Это требование протокола TON -- все контракты должны быть NFT"
+        },
+        {
+          "id": "c",
+          "text": "Для экономии газа при развёртывании"
+        },
+        {
+          "id": "d",
+          "text": "TEP-62 и DNS-резолвер -- разные контракты, а не один"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Dual-role паттерн: Domain NFT одновременно (1) NFT item (TEP-62) -- торгуется на маркетплейсах, имеет owner, поддерживает transfer/sale, (2) DNS-резолвер -- хранит DNS-записи (wallet address, ADNL, Storage Bag ID, next resolver). Это элегантно: покупка домена = покупка NFT, а DNS-функциональность встроена в тот же контракт.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

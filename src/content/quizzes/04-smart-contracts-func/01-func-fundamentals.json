@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "04-smart-contracts-func/01-func-fundamentals",
+  "moduleId": "04-smart-contracts-func",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m04-01",
+    "description": "Use IDs: ton-m04-01-q1, ton-m04-01-q2, ... for MC/TF; ton-m04-01-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m04-01-q1",
+      "type": "multiple-choice",
+      "question": "Зачем разработчику TON изучать FunC, если Tact предоставляет высокоуровневый синтаксис?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FunC быстрее Tact по производительности"
+        },
+        {
+          "id": "b",
+          "text": "Для чтения существующих контрактов (стандарты, аудиты), так как большинство TON-контрактов написаны на FunC"
+        },
+        {
+          "id": "c",
+          "text": "Tact не поддерживает все функции TVM"
+        },
+        {
+          "id": "d",
+          "text": "FunC обязателен для деплоя в mainnet"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "FunC -- исторически первый язык для TON. Стандарты токенов (TEP-74, TEP-62), системные контракты и большинство аудитов написаны на FunC. Умение читать FunC-код критически важно для понимания экосистемы, даже если новый код пишется на Tact или Tolk.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-01-q2",
+      "type": "true-false",
+      "question": "В FunC ключевое слово `impure` означает, что функция может изменять состояние контракта или отправлять сообщения.",
+      "correctAnswer": true,
+      "explanation": "В FunC `impure` -- аннотация, указывающая, что функция имеет побочные эффекты (изменение storage, отправка сообщений). Без impure компилятор может оптимизировать (удалить) вызов функции, если её возвращаемое значение не используется.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m04-01-q3",
+      "type": "multiple-choice",
+      "question": "Какой синтаксис использует FunC для объявления главной функции обработки internal сообщений?",
+      "options": [
+        {
+          "id": "a",
+          "text": "fun onInternalMessage(...) { }"
+        },
+        {
+          "id": "b",
+          "text": "function handleMessage(...) { }"
+        },
+        {
+          "id": "c",
+          "text": "() recv_internal(int my_balance, int msg_value, cell in_msg_full, slice in_msg_body) impure { }"
+        },
+        {
+          "id": "d",
+          "text": "receive(msg: Internal) { }"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "FunC использует C-подобный синтаксис: тип возврата перед именем, обязательный impure, параметры с явными типами. recv_internal -- зарезервированное имя для обработки internal сообщений. Tolk использует fun onInternalMessage, а Tact -- receive().",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-01-q4",
+      "type": "multiple-choice",
+      "question": "В FunC тильда-вызов `cs~load_uint(32)` отличается от точечного вызова `cs.load_uint(32)`. Какая разница?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Точечный вызов создаёт копию cs, тильда модифицирует оригинал"
+        },
+        {
+          "id": "b",
+          "text": "Разницы нет -- это синонимы"
+        },
+        {
+          "id": "c",
+          "text": "Тильда-вызов быстрее, точечный безопаснее"
+        },
+        {
+          "id": "d",
+          "text": "Тильда-вызов возвращает значение и модифицирует cs (сдвигает курсор), а точечный -- только возвращает значение"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "В FunC тильда-вызов (~) -- это 'modifying method': возвращает значение И модифицирует первый аргумент (cs сдвигается на 32 бита). Точечный вызов (.) -- 'non-modifying method': возвращает значение без изменения cs. Это частый источник багов.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

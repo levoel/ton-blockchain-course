@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/07-deployment-production",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-07",
+    "description": "Use IDs: ton-m08-07-q1, ton-m08-07-q2, ... for MC/TF; ton-m08-07-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-07-q1",
+      "type": "multiple-choice",
+      "question": "Какое обязательное требование к URL Mini App для работы в Telegram?",
+      "options": [
+        {
+          "id": "a",
+          "text": "URL должен использовать порт 443"
+        },
+        {
+          "id": "b",
+          "text": "URL может быть HTTP, если Mini App не обрабатывает платежи"
+        },
+        {
+          "id": "c",
+          "text": "URL должен быть на домене telegram.org"
+        },
+        {
+          "id": "d",
+          "text": "URL обязан использовать HTTPS -- Telegram не откроет HTTP-ссылку; для локальной разработки используйте ngrok или Cloudflare Tunnel"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "HTTPS обязателен без исключений. Для локальной разработки: ngrok http 5173 создаёт HTTPS-туннель к локальному серверу (бесплатного плана достаточно). Для staging: Let's Encrypt на VPS. Для production: CDN с автоматическим SSL (Vercel, Cloudflare Pages).",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m08-07-q2",
+      "type": "multiple-choice",
+      "question": "Какова рекомендуемая цель для метрики Time to ready() и почему?",
+      "options": [
+        {
+          "id": "a",
+          "text": "< 2 секунды -- Telegram показывает ошибку при > 3 секунд; пользователь на мобильной сети видит только спиннер и может закрыть Mini App"
+        },
+        {
+          "id": "b",
+          "text": "< 10 секунд -- стандартное время загрузки веб-приложения"
+        },
+        {
+          "id": "c",
+          "text": "< 500ms -- требование App Store"
+        },
+        {
+          "id": "d",
+          "text": "Время не критично -- Telegram ждёт неограниченно"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Time to ready() -- критическая метрика: Telegram показывает спиннер загрузки до вызова ready(), и может показать ошибку при задержке > 3 секунд. Цель < 2 секунды. Стратегии: минимизировать бандл (< 500 KB gzipped), вызывать ready() до загрузки всех данных, lazy-loading для тяжёлых компонентов.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-07-q3",
+      "type": "multiple-choice",
+      "question": "Через какой инструмент настраиваются параметры Mini App (URL, название, иконка, short name)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Через API Telegram напрямую"
+        },
+        {
+          "id": "b",
+          "text": "Через BotFather: /mybots -> Bot Settings -> Menu Button для конфигурации URL и кнопки; /newapp для создания отдельного приложения"
+        },
+        {
+          "id": "c",
+          "text": "Через файл конфигурации в корне проекта"
+        },
+        {
+          "id": "d",
+          "text": "Через Telegram Desktop Settings"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "BotFather -- единственный способ настройки Mini App: (1) /mybots -> Bot Settings -> Menu Button для URL и текста кнопки, (2) /newapp для отдельного приложения с Title, Description, Photo (640x360px), Web App URL и Short Name для direct links (t.me/bot/short_name).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-07-q4",
+      "type": "multiple-choice",
+      "question": "Какие три критические метрики производительности нужно отслеживать для Mini App в продакшене?",
+      "options": [
+        {
+          "id": "a",
+          "text": "FPS, memory usage, CPU load"
+        },
+        {
+          "id": "b",
+          "text": "Database queries, API latency, error rate"
+        },
+        {
+          "id": "c",
+          "text": "Time to ready() < 2с (Telegram показывает ошибку при > 3с), Bundle size < 500 KB gzipped (мобильные 3G сети), First paint < 1с (UX-ощущение скорости)"
+        },
+        {
+          "id": "d",
+          "text": "Lighthouse score, Core Web Vitals, SEO"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Три метрики специфичны для Mini App: (1) Time to ready() < 2с -- Telegram показывает ошибку при > 3с, (2) Bundle size < 500 KB (gzipped) -- многие пользователи на мобильных сетях, особенно 3G, (3) First paint < 1с -- UX-ощущение скорости. Стратегии оптимизации: code splitting, lazy loading, минимизация зависимостей.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

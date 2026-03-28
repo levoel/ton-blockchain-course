@@ -1,0 +1,300 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/_exam",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-exam-m08",
+    "description": "Use IDs: ton-exam-m08-q1, ton-exam-m08-q2, ... (8-12 analytical questions)"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-exam-m08-q1",
+      "type": "multiple-choice",
+      "question": "Mini App отображает кнопку 'Оплатить 10 TON', но после нажатия ничего не происходит. Telegram WebView блокирует всплывающие окна. Какова причина и решение?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON Connect не работает в WebView -- нужно использовать только Stars"
+        },
+        {
+          "id": "b",
+          "text": "Telegram блокирует все транзакции больше 5 TON"
+        },
+        {
+          "id": "c",
+          "text": "Нужно добавить allow-popups в iframe"
+        },
+        {
+          "id": "d",
+          "text": "tonConnectUI.sendTransaction() открывает popup кошелька, но WebView блокирует window.open(); решение: использовать injected bridge (Tonkeeper внутри Telegram) или HTTP bridge с Universal Link вместо popup"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "В Telegram WebView window.open() заблокирован. TON Connect SDK в Mini App должен использовать injected bridge (если кошелёк встроен, например Tonkeeper внутри Telegram) или HTTP bridge с Universal Link/deeplink, который переключает пользователя в приложение кошелька без popup. Настройка: передать walletsListConfiguration в TonConnectUIProvider для приоритизации injected кошельков.",
+      "hint": "Вспомните три типа bridge в TON Connect и ограничения WebView по сравнению с обычным браузером.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/05-ton-connect-in-mini-apps",
+      "studyHint": "Повторите урок 5: TON Connect в Mini App — раздел «Bridge и ограничения WebView»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q2",
+      "type": "multiple-choice",
+      "question": "Разработчик проверяет initData на бэкенде через HMAC-SHA256, но валидация всегда возвращает false. InitData передаётся как JSON-объект. В чём ошибка?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HMAC подписывает URL-encoded строку (key=value&key=value, отсортированную по ключам), а не JSON; нужно использовать оригинальную query string, отсортировать пары, исключить hash, и подписать"
+        },
+        {
+          "id": "b",
+          "text": "HMAC-SHA256 не поддерживает кириллицу в данных"
+        },
+        {
+          "id": "c",
+          "text": "Нужно использовать SHA-512 вместо SHA-256"
+        },
+        {
+          "id": "d",
+          "text": "InitData нужно проверять на клиенте, не на бэкенде"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Telegram подписывает initData как URL-encoded строку: пары key=value сортируются по ключу, соединяются через \\n, поле hash исключается. HMAC-SHA256 вычисляется с ключом HMAC-SHA256('WebAppData', bot_token). Если разработчик парсит в JSON и пересериализует, порядок и формат нарушаются, и подпись не совпадает.",
+      "hint": "Вспомните точный алгоритм проверки initData: формат данных, порядок сортировки, исключение поля hash.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/06-bot-integration",
+      "studyHint": "Повторите урок 6: Интеграция с ботом — раздел «Алгоритм валидации initData через HMAC-SHA256»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q3",
+      "type": "multiple-choice",
+      "question": "Mini App использует MainButton для отправки формы. После нажатия данные уходят на сервер, но кнопка остаётся активной и пользователь нажимает повторно. Как правильно обработать?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Удалить обработчик onClick после первого нажатия"
+        },
+        {
+          "id": "b",
+          "text": "Паттерн: MainButton.showProgress() для блокировки повторных нажатий + disable, после ответа сервера -- MainButton.hideProgress(); при ошибке -- HapticFeedback.notificationOccurred('error') + повторная активация кнопки"
+        },
+        {
+          "id": "c",
+          "text": "Использовать BackButton вместо MainButton"
+        },
+        {
+          "id": "d",
+          "text": "Добавить debounce с таймаутом 5 секунд"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "MainButton.showProgress(leaveActive=false) блокирует кнопку визуально (спиннер) и функционально (повторные нажатия игнорируются). После получения ответа -- hideProgress(). При ошибке -- HapticFeedback.notificationOccurred('error') даёт тактильную обратную связь. Debounce не подходит: пользователь не видит состояния загрузки.",
+      "hint": "Вспомните методы MainButton для управления состоянием загрузки и роль HapticFeedback в UX.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/02-webapp-api-lifecycle",
+      "studyHint": "Повторите урок 2: WebApp API: жизненный цикл — раздел «MainButton: showProgress и HapticFeedback»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q4",
+      "type": "multiple-choice",
+      "question": "Дизайнер создал Mini App с фиксированными цветами (#FFFFFF фон, #000000 текст). В тёмной теме Telegram текст сливается. Какой архитектурный подход решает проблему?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Использовать CSS media query prefers-color-scheme"
+        },
+        {
+          "id": "b",
+          "text": "Определять тему через User-Agent браузера"
+        },
+        {
+          "id": "c",
+          "text": "Использовать CSS-переменные из themeParams (var(--tg-theme-bg-color), var(--tg-theme-text-color)); SDK автоматически обновляет их при смене темы через событие themeChanged"
+        },
+        {
+          "id": "d",
+          "text": "Всегда использовать светлую тему, игнорируя настройки Telegram"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Telegram передаёт themeParams (bg_color, text_color, button_color и др.) в Mini App. SDK устанавливает CSS-переменные --tg-theme-*. При смене темы пользователем Telegram отправляет событие themeChanged, SDK обновляет переменные. CSS prefers-color-scheme не подходит: тема Telegram может не совпадать с системной темой устройства.",
+      "hint": "Вспомните источник темы для Mini App и почему системная тема устройства не является надёжным индикатором.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/03-theming-ui-controls",
+      "studyHint": "Повторите урок 3: Тема и элементы управления — раздел «CSS-переменные themeParams и событие themeChanged»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q5",
+      "type": "multiple-choice",
+      "question": "Бизнес продаёт цифровые товары через Mini App. Telegram требует использовать Stars для цифровых товаров. Какой полный flow оплаты?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Пользователь отправляет TON напрямую на адрес продавца"
+        },
+        {
+          "id": "b",
+          "text": "Пользователь покупает Stars на бирже и переводит боту"
+        },
+        {
+          "id": "c",
+          "text": "Mini App интегрирует Stripe для приёма Stars"
+        },
+        {
+          "id": "d",
+          "text": "Mini App -> бот отправляет invoice через Bot API (createInvoiceLink) -> Telegram показывает нативный UI оплаты Stars -> пользователь подтверждает -> Telegram отправляет pre_checkout_query боту -> бот проверяет и отвечает answerPreCheckoutQuery(ok=true) -> Telegram списывает Stars -> бот получает successful_payment"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Stars payment flow: (1) бот создаёт invoice через createInvoiceLink с currency='XTR' (Stars), (2) Mini App открывает invoice через WebApp.openInvoice(url), (3) Telegram показывает нативный платёжный UI, (4) после подтверждения бот получает pre_checkout_query для финальной проверки, (5) бот отвечает answerPreCheckoutQuery(ok=true), (6) Telegram списывает Stars, (7) бот получает successful_payment webhook.",
+      "hint": "Вспомните полный webhook-цикл Telegram Payments: invoice -> pre_checkout_query -> successful_payment.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/04-ton-payments-stars",
+      "studyHint": "Повторите урок 4: Платежи и Telegram Stars — раздел «Telegram Stars payment flow»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q6",
+      "type": "multiple-choice",
+      "question": "Mini App запущен через inline-кнопку в группе. Как определить контекст запуска и адаптировать поведение?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Telegram.WebApp.initDataUnsafe содержит chat_type (private/group/supergroup/channel) и start_param; chat_type определяет UI (в группе -- упрощённый, без персональных данных), start_param передаёт deep link параметр для маршрутизации"
+        },
+        {
+          "id": "b",
+          "text": "Контекст запуска невозможно определить программно"
+        },
+        {
+          "id": "c",
+          "text": "Нужно запрашивать у пользователя тип чата через alert"
+        },
+        {
+          "id": "d",
+          "text": "Mini App всегда работает одинаково независимо от контекста"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "initDataUnsafe.chat_type показывает откуда запущен Mini App. В группе (group/supergroup) следует: ограничить персональные данные (другие участники могут видеть), упростить UI, не показывать приватную информацию. start_param из URL бота (?start=xyz) передаётся в initDataUnsafe.start_param для deep linking -- маршрутизация к конкретному товару/странице.",
+      "hint": "Вспомните поля initDataUnsafe и как chat_type влияет на приватность данных.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/01-mini-app-architecture",
+      "studyHint": "Повторите урок 1: Архитектура Mini App — раздел «Контекст запуска: chat_type и start_param»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q7",
+      "type": "multiple-choice",
+      "question": "Mini App загружается 8 секунд. Пользователи уходят до загрузки. Какие три конкретные оптимизации критичны для Mini App в Telegram?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Перейти на нативное приложение, CDN и HTTP/3"
+        },
+        {
+          "id": "b",
+          "text": "(1) Вызвать Telegram.WebApp.ready() сразу после рендера первого экрана (убирает splash screen), (2) Telegram.WebApp.expand() для полноэкранного режима, (3) code splitting + lazy loading тяжёлых модулей (TON Connect SDK загружать только при нажатии 'Подключить кошелёк')"
+        },
+        {
+          "id": "c",
+          "text": "Увеличить таймаут загрузки до 30 секунд"
+        },
+        {
+          "id": "d",
+          "text": "Показать alert('Пожалуйста, подождите') при загрузке"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Telegram.WebApp.ready() -- сигнал Telegram убрать splash и показать WebView; вызывать как можно раньше. expand() -- развернуть на полный экран (по умолчанию Mini App открывается в свёрнутом состоянии). Lazy loading: TON Connect SDK (~100KB), тяжёлые библиотеки загружать по требованию. Цель: Time-to-Interactive < 3 секунды.",
+      "hint": "Вспомните lifecycle методы Mini App SDK и рекомендуемые performance метрики.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/07-deployment-production",
+      "studyHint": "Повторите урок 7: Деплой и продакшен — раздел «Оптимизация загрузки: ready(), expand(), lazy loading»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q8",
+      "type": "multiple-choice",
+      "question": "Разработчик использует TON Connect в Mini App, но при подключении Tonkeeper открывается браузер вместо переключения в приложение. Как настроить корректное поведение?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Это баг Tonkeeper, нужно обновить кошелёк"
+        },
+        {
+          "id": "b",
+          "text": "Заменить TON Connect на прямой API кошелька"
+        },
+        {
+          "id": "c",
+          "text": "В Telegram WebView нужно использовать Telegram.WebApp.openTelegramLink() для Universal Links или настроить returnStrategy: 'back' в TON Connect; SDK определит контекст и использует deeplink вместо HTTP bridge URL"
+        },
+        {
+          "id": "d",
+          "text": "Использовать iframe для загрузки кошелька внутри Mini App"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "В Telegram WebView обычные ссылки открываются в встроенном браузере, а не в приложении кошелька. Решение: returnStrategy: 'back' указывает кошельку вернуть пользователя назад в Telegram после подписи. Для Universal Links использовать openTelegramLink() или openLink() с try_instant_view: false. SDK автоматически определяет Telegram-контекст через initData.",
+      "hint": "Вспомните returnStrategy и специфику навигации в Telegram WebView.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/05-ton-connect-in-mini-apps",
+      "studyHint": "Повторите урок 5: TON Connect в Mini App — раздел «returnStrategy и навигация в WebView»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q9",
+      "type": "multiple-choice",
+      "question": "Бот получает webhook с successful_payment, но Mini App не обновляет UI. Как синхронизировать состояние между ботом и Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mini App автоматически получает событие payment_success от Telegram"
+        },
+        {
+          "id": "b",
+          "text": "Бот отправляет сообщение в чат, Mini App читает историю чата"
+        },
+        {
+          "id": "c",
+          "text": "Нужно перезагрузить Mini App после оплаты"
+        },
+        {
+          "id": "d",
+          "text": "WebApp.openInvoice(url, callback) -- callback вызывается с status ('paid'/'cancelled'/'failed'); Mini App обновляет UI в callback, параллельно бот получает webhook и обновляет базу; для надёжности Mini App делает запрос к бэкенду для подтверждения"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Двойная синхронизация: (1) клиентская -- WebApp.openInvoice(url, callback) вызывает callback со статусом оплаты для немедленного обновления UI, (2) серверная -- бот получает webhook successful_payment и обновляет базу данных. Mini App после получения callback 'paid' должен запросить бэкенд для подтверждения (защита от подделки клиентского статуса).",
+      "hint": "Вспомните callback openInvoice() и почему клиентский статус недостаточен для подтверждения.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/04-ton-payments-stars",
+      "studyHint": "Повторите урок 4: Платежи и Telegram Stars — раздел «Синхронизация состояния оплаты: callback + webhook»"
+    },
+    {
+      "id": "tonbc-ton-exam-m08-q10",
+      "type": "multiple-choice",
+      "question": "При развёртывании Mini App на production домен HTTPS обязателен. Какие ещё требования Telegram предъявляет к production Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "HTTPS с валидным сертификатом (не self-signed), настройка через BotFather (menubutton/setWebAppUrl), Content-Security-Policy для защиты от XSS, корректные viewport meta-теги (width=device-width, viewport-fit=cover) для корректного отображения в WebView"
+        },
+        {
+          "id": "b",
+          "text": "Только HTTPS -- других требований нет"
+        },
+        {
+          "id": "c",
+          "text": "Нужна верификация домена через DNS TXT-запись"
+        },
+        {
+          "id": "d",
+          "text": "Telegram проводит ручную модерацию каждого Mini App"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Production требования: (1) HTTPS с валидным CA-сертификатом (Let's Encrypt подходит, self-signed -- нет), (2) настройка URL через BotFather, (3) CSP-заголовки для защиты от инъекций, (4) viewport meta для корректного рендеринга в WebView разных устройств. Дополнительно: обработка viewport-fit: cover для устройств с вырезом (notch).",
+      "hint": "Вспомните чеклист из урока о deployment: сертификат, BotFather, безопасность, viewport.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "08-telegram-mini-apps/07-deployment-production",
+      "studyHint": "Повторите урок 7: Деплой и продакшен — раздел «Чеклист production-деплоя»"
+    }
+  ]
+}

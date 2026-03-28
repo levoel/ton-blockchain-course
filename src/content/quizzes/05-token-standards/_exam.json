@@ -1,0 +1,300 @@
+{
+  "lessonSlug": "05-token-standards/_exam",
+  "moduleId": "05-token-standards",
+  "_meta": {
+    "idPrefix": "tonbc-ton-exam-m05",
+    "description": "Use IDs: ton-exam-m05-q1, ton-exam-m05-q2, ... (8-12 analytical questions)"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-exam-m05-q1",
+      "type": "multiple-choice",
+      "question": "В Ethereum ERC-20 баланс каждого пользователя хранится в mapping внутри одного контракта токена. В TON Jetton (TEP-74) баланс хранится в отдельном Jetton Wallet контракте. Какое преимущество даёт шардированная архитектура?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Меньше контрактов для деплоя"
+        },
+        {
+          "id": "b",
+          "text": "Jetton Wallet-контракты распределяются по шардам, устраняя bottleneck единого контракта и обеспечивая горизонтальную масштабируемость"
+        },
+        {
+          "id": "c",
+          "text": "Пользователи экономят на gas при переводах"
+        },
+        {
+          "id": "d",
+          "text": "Jetton Master может обновлять балансы всех пользователей атомарно"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "В ERC-20 все операции проходят через один контракт -- bottleneck при высокой нагрузке. В TEP-74 каждый пользователь имеет свой Jetton Wallet в потенциально разном шарде. Переводы между пользователями обрабатываются параллельно в разных шардах, масштабируясь линейно.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните архитектуру Jetton Master / Jetton Wallet из урока 1 и свойства шардирования TON",
+      "lessonSlug": "05-token-standards/01-jetton-architecture",
+      "studyHint": "Повторите урок 1: Архитектура Jetton 2.0 — раздел «Шардированная архитектура Jetton Master/Wallet»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q2",
+      "type": "multiple-choice",
+      "question": "Пользователь A переводит 100 USDT (Jetton) пользователю B. Сколько транзакций (on-chain сообщений) минимально необходимо для завершения перевода?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 транзакция -- прямой перевод"
+        },
+        {
+          "id": "b",
+          "text": "2 транзакции: списание у A и зачисление у B"
+        },
+        {
+          "id": "c",
+          "text": "4 транзакции: запрос перевода -> internal_transfer -> transfer_notification -> excesses (возврат газа)"
+        },
+        {
+          "id": "d",
+          "text": "3 транзакции: запрос -> подтверждение -> исполнение"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Jetton transfer = 4 шага: 1) A отправляет op::transfer в свой Jetton Wallet A. 2) Wallet A списывает баланс и отправляет internal_transfer в Wallet B. 3) Wallet B зачисляет баланс и шлёт transfer_notification получателю B. 4) Wallet B возвращает excesses (лишний gas) отправителю A.",
+      "bloomLevel": "applied",
+      "hint": "Вспомните 4-шаговый flow перевода Jetton из урока 2 и роль каждого сообщения",
+      "lessonSlug": "05-token-standards/02-jetton-transfer-flow",
+      "studyHint": "Повторите урок 2: Поток перевода Jetton — раздел «4-шаговый flow перевода Jetton»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q3",
+      "type": "multiple-choice",
+      "question": "При Jetton transfer пользователь A прикрепляет forward_ton_amount = 0.05 TON. Что произойдёт с этими TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Они будут сожжены как комиссия маркетплейса"
+        },
+        {
+          "id": "b",
+          "text": "Они останутся на Jetton Wallet B как комиссия"
+        },
+        {
+          "id": "c",
+          "text": "Они вернутся отправителю через excesses"
+        },
+        {
+          "id": "d",
+          "text": "0.05 TON будут прикреплены к transfer_notification, позволяя контракту-получателю выполнить on-chain логику (например, обменять токены)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "forward_ton_amount определяет, сколько TON прикрепить к transfer_notification. Это позволяет контракту-получателю (например, DEX) оплатить gas для обработки уведомления. Если forward_ton_amount = 0, notification отправляется без TON -- контракт-получатель не сможет выполнить сложную логику.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните роль forward_ton_amount и forward_payload в transfer из урока 2",
+      "lessonSlug": "05-token-standards/02-jetton-transfer-flow",
+      "studyHint": "Повторите урок 2: Поток перевода Jetton — раздел «forward_ton_amount и forward_payload»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q4",
+      "type": "multiple-choice",
+      "question": "Jetton Wallet B получает internal_transfer от неизвестного адреса. Как Wallet B проверяет, что сообщение легитимно (не попытка зачислить фальшивые токены)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Вычисляет ожидаемый адрес Jetton Wallet A из адреса sender + Jetton Master init code/data и сравнивает с фактическим отправителем"
+        },
+        {
+          "id": "b",
+          "text": "Проверяет цифровую подпись в теле сообщения"
+        },
+        {
+          "id": "c",
+          "text": "Запрашивает подтверждение у Jetton Master через дополнительное сообщение"
+        },
+        {
+          "id": "d",
+          "text": "Проверяет op-код сообщения -- подделать op невозможно"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Jetton Wallet B знает Jetton Master и код Wallet. При получении internal_transfer он вычисляет: hash(wallet_code + init_data(sender_owner, jetton_master)) и сравнивает с адресом отправителя. Если не совпадает -- сообщение от поддельного контракта, отклоняется. Нет запросов к Master -- всё вычисляется локально.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните детерминированные адреса TON (hash(code+data)) и как Wallet верифицирует отправителя из урока 1",
+      "lessonSlug": "05-token-standards/01-jetton-architecture",
+      "studyHint": "Повторите урок 1: Архитектура Jetton 2.0 — раздел «Верификация отправителя через детерминированный адрес»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q5",
+      "type": "multiple-choice",
+      "question": "NFT Collection контракт в TON хранит 10,000 NFT Item. Каждый Item -- отдельный контракт. Как Collection определяет адрес Item #7777 без хранения списка адресов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Collection хранит dictionary всех адресов Item"
+        },
+        {
+          "id": "b",
+          "text": "Адрес вычисляется детерминированно: hash(item_code + init_data(index=7777, collection_address)), без хранения mapping"
+        },
+        {
+          "id": "c",
+          "text": "Item #7777 регистрируется в Collection при деплое"
+        },
+        {
+          "id": "d",
+          "text": "Адрес генерируется случайно при минтинге"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "По аналогии с Jetton Wallet, адрес NFT Item = hash(item_code + init_data(index, collection_address)). Collection не хранит mapping -- адрес любого Item вычисляется on-demand. Это обеспечивает O(1) lookup без storage overhead для коллекций любого размера.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните паттерн детерминированных адресов из урока 4 и аналогию с Jetton Wallet из урока 1",
+      "lessonSlug": "05-token-standards/04-nft-collections",
+      "studyHint": "Повторите урок 4: NFT-коллекции на TON — раздел «Детерминированные адреса NFT Item»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q6",
+      "type": "multiple-choice",
+      "question": "SBT (Soulbound Token, TEP-85) отличается от обычного NFT одним ключевым свойством. Какое ограничение накладывает SBT-контракт?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SBT нельзя просмотреть -- он скрыт от внешних наблюдателей"
+        },
+        {
+          "id": "b",
+          "text": "SBT автоматически уничтожается через 30 дней"
+        },
+        {
+          "id": "c",
+          "text": "SBT запрещает transfer -- токен привязан к адресу владельца и может быть только отозван (revoke) authority"
+        },
+        {
+          "id": "d",
+          "text": "SBT может существовать только в masterchain"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "SBT (TEP-85) -- непередаваемый NFT. Контракт переопределяет transfer-логику, выбрасывая ошибку при попытке перевода. Только authority (выдающая сторона) может revoke (отозвать) SBT. Используется для дипломов, сертификатов, репутационных токенов.",
+      "bloomLevel": "applied",
+      "hint": "Вспомните определение Soulbound Token и отличие от обычного NFT из урока 5",
+      "lessonSlug": "05-token-standards/05-sbt-credentials",
+      "studyHint": "Повторите урок 5: SBT и цифровые удостоверения — раздел «Непередаваемость и revoke через authority»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q7",
+      "type": "multiple-choice",
+      "question": "DEX хочет принимать Jetton-переводы и автоматически выполнять swap. Какой механизм TEP-74 позволяет DEX-контракту узнать о полученных токенах и выполнить логику?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DEX подписывается на события (events) Jetton Master"
+        },
+        {
+          "id": "b",
+          "text": "Отправитель вызывает swap-метод DEX напрямую"
+        },
+        {
+          "id": "c",
+          "text": "DEX периодически проверяет баланс своего Jetton Wallet"
+        },
+        {
+          "id": "d",
+          "text": "transfer_notification с forward_payload: Jetton Wallet DEX уведомляет DEX-контракт, прикрепляя данные (например, минимальный output) в payload"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "При переводе Jetton на адрес DEX-контракта, Jetton Wallet DEX отправляет transfer_notification с forward_payload. DEX-контракт парсит payload (минимальный output, тип swap) и выполняет логику. forward_ton_amount оплачивает gas для обработки.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните роль transfer_notification и forward_payload в цепочке перевода из урока 2",
+      "lessonSlug": "05-token-standards/02-jetton-transfer-flow",
+      "studyHint": "Повторите урок 2: Поток перевода Jetton — раздел «transfer_notification для on-chain логики»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q8",
+      "type": "multiple-choice",
+      "question": "На маркетплейсе Getgems покупатель отправляет TON на Sale-контракт. Sale-контракт распределяет средства. Если royalty_destination -- замороженный контракт и сообщение bounced, что произойдёт?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bounced-часть (royalty) вернётся Sale-контракту. Без bounced receiver royalty будут потеряны на балансе Sale"
+        },
+        {
+          "id": "b",
+          "text": "Вся продажа откатится -- NFT вернётся продавцу"
+        },
+        {
+          "id": "c",
+          "text": "Покупатель получит NFT бесплатно"
+        },
+        {
+          "id": "d",
+          "text": "Маркетплейс автоматически перенаправит royalty"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Sale-контракт отправляет три сообщения параллельно (NFT transfer, royalty, marketplace fee, seller payment). Если royalty bounced -- средства вернутся Sale-контракту. Без bounced receiver они 'застрянут' на балансе Sale. Качественный Sale-контракт должен обрабатывать bounce для каждого исходящего платежа.",
+      "bloomLevel": "analytical",
+      "hint": "Соедините модель продажи из урока 6 с механизмом bounce сообщений из модуля 2",
+      "lessonSlug": "05-token-standards/06-getgems-marketplace",
+      "studyHint": "Повторите урок 6: Маркетплейс Getgems — раздел «Модель продажи и обработка bounce»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q9",
+      "type": "multiple-choice",
+      "question": "Университет выдаёт SBT-дипломы студентам. Через год университет закрывается, и контракт-authority уничтожается. Что произойдёт с SBT студентов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SBT автоматически уничтожатся вместе с authority"
+        },
+        {
+          "id": "b",
+          "text": "SBT останутся на адресах студентов навсегда, но revoke станет невозможным -- токены становятся неотзываемыми"
+        },
+        {
+          "id": "c",
+          "text": "SBT перейдут под управление TON Foundation"
+        },
+        {
+          "id": "d",
+          "text": "Студенты смогут начать переводить SBT как обычные NFT"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "SBT -- автономные контракты. Если authority (университет) уничтожен, revoke-сообщение некому отправить. SBT остаются у студентов навсегда, подтверждая получение диплома. Transfer по-прежнему запрещён -- логика контракта не изменилась. Это свойство может быть как плюсом (неотзываемость), так и минусом.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните роль authority в SBT из урока 5 и автономность контрактов в TON",
+      "lessonSlug": "05-token-standards/05-sbt-credentials",
+      "studyHint": "Повторите урок 5: SBT и цифровые удостоверения — раздел «Authority и автономность SBT-контрактов»"
+    },
+    {
+      "id": "tonbc-ton-exam-m05-q10",
+      "type": "multiple-choice",
+      "question": "Разработчик деплоит Jetton на Tact используя контракт JettonMaster с трейтом Jetton. Jetton Master хранит total_supply, owner, content и jetton_wallet_code. Зачем Master хранит код Wallet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Для обновления Wallet-контрактов при изменении логики"
+        },
+        {
+          "id": "b",
+          "text": "Для валидации входящих сообщений от Wallet"
+        },
+        {
+          "id": "c",
+          "text": "Для деплоя новых Jetton Wallet при первом переводе: Master передаёт wallet_code в StateInit нового Wallet, обеспечивая единый код для всех кошельков токена"
+        },
+        {
+          "id": "d",
+          "text": "Для подсчёта количества активных Wallet"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "При mint или первом переводе на новый адрес, Master/Wallet деплоит новый Jetton Wallet. StateInit = wallet_code + init_data(owner, jetton_master). Единый wallet_code гарантирует, что все Wallet токена имеют одинаковую логику и могут верифицировать друг друга через вычисление адресов.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните процесс деплоя Jetton из урока 3 и роль StateInit в создании новых контрактов",
+      "lessonSlug": "05-token-standards/03-jetton-deploy-tact",
+      "studyHint": "Повторите урок 3: Деплой Jetton в Tact — раздел «wallet_code и деплой новых Jetton Wallet»"
+    }
+  ]
+}

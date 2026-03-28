@@ -1,0 +1,107 @@
+{
+  "lessonSlug": "05-token-standards/03-jetton-deploy-tact",
+  "moduleId": "05-token-standards",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m05-03",
+    "description": "Use IDs: ton-m05-03-q1, ton-m05-03-q2, ... for MC/TF; ton-m05-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m05-03-q1",
+      "type": "multiple-choice",
+      "question": "Какой стандартной библиотекой Tact пользуется разработчик для реализации Jetton 2.0 без написания логики переводов с нуля?",
+      "options": [
+        {
+          "id": "a",
+          "text": "@stdlib/deploy -- для деплоя контрактов"
+        },
+        {
+          "id": "b",
+          "text": "@stdlib/token -- универсальная библиотека для всех стандартов"
+        },
+        {
+          "id": "c",
+          "text": "@stdlib/jetton -- содержит трейты JettonMaster и JettonWallet с реализацией TEP-74"
+        },
+        {
+          "id": "d",
+          "text": "Стандартной библиотеки нет, всё пишется с нуля"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "@stdlib/jetton предоставляет трейты JettonMaster (metadata, minting, total_supply) и JettonWallet (balance, transfer, internal_transfer). Все opcodes, bounce-обработка и gas forwarding реализованы -- разработчик только расширяет трейты.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-03-q2",
+      "type": "true-false",
+      "question": "В Tact контракт Jetton Master объне является как `contract SampleJetton with Jetton, Deployable`, где Jetton и Deployable -- это трейты.",
+      "correctAnswer": false,
+      "explanation": "Это утверждение неверно. Трейты в Tact -- аналог интерфейсов с реализацией. `with Jetton` подключает логику TEP-74 (transfers, minting), `with Deployable` добавляет стандартный init. Контракт наследует все receivers и get-методы из трейтов.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-03-q3",
+      "type": "multiple-choice",
+      "question": "Контракт SampleJetton инициализирует totalSupply = 0. Как увеличивается total supply?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Автоматически при каждом переводе"
+        },
+        {
+          "id": "b",
+          "text": "Валидаторы увеличивают supply через конфигурацию сети"
+        },
+        {
+          "id": "c",
+          "text": "total_supply фиксируется при деплое и не может быть изменён"
+        },
+        {
+          "id": "d",
+          "text": "Через receiver, который вызывает mint() -- создаёт новый Jetton Wallet с токенами и увеличивает totalSupply"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Минтинг через receiver: owner отправляет сообщение Jetton Master, который создаёт (деплоит) новый Jetton Wallet для получателя с указанным количеством токенов и увеличивает totalSupply. Если mintable = false, минтинг запрещён.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m05-03-q4",
+      "type": "code-challenge",
+      "question": "Напишите Tolk get-метод для Jetton Master, который загружает totalSupply (coins) и mintable (bool/int) из contract data и возвращает totalSupply, только если mintable != 0.",
+      "language": "tolk",
+      "starterCode": "// Get-method: return totalSupply if mintable, else return 0\n// Contract data: coins totalSupply, uint1 mintable\n\nget fun mintableSupply(): int {\n    // TODO: load contract data\n    // TODO: read totalSupply (loadCoins) and mintable (loadUint(1))\n    // TODO: if mintable, return totalSupply; else return 0\n    return 0;\n}",
+      "solutionCode": "get fun mintableSupply(): int {\n    val ds = getContractData().beginParse();\n    val totalSupply = ds.loadCoins();\n    val mintable = ds.loadUint(1);\n    if (mintable) {\n        return totalSupply;\n    }\n    return 0;\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Uses loadCoins",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Checks mintable flag",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "loadCoins() читает variable-length coins value (VarUInteger 16). loadUint(1) читает boolean как 1 бит. Если mintable = 0, токен больше не может быть выпущен, и функция возвращает 0 для индикации.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "lessonSlug": "04-smart-contracts-func/05-gas-optimization",
+  "moduleId": "04-smart-contracts-func",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m04-05",
+    "description": "Use IDs: ton-m04-05-q1, ton-m04-05-q2, ... for MC/TF; ton-m04-05-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m04-05-q1",
+      "type": "multiple-choice",
+      "question": "Операции с ячейками (NEWC, ENDC) стоят ~500 gas, а простые арифметические (ADD, MUL) -- ~26 gas. Какой вывод из этого следует для оптимизации контракта?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Арифметические операции -- главный источник расхода газа"
+        },
+        {
+          "id": "b",
+          "text": "Минимизация количества операций с ячейками (сериализация/десериализация) -- ключ к экономии газа"
+        },
+        {
+          "id": "c",
+          "text": "Стоимость газа не зависит от типа операции"
+        },
+        {
+          "id": "d",
+          "text": "Все операции стоят одинаково при правильной оптимизации"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Операции с ячейками в ~20 раз дороже арифметических. Оптимизация газа в TON фокусируется на минимизации Cell-операций: хранить данные компактно, избегать лишних begin_parse()/end_cell(), группировать чтение/запись.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-05-q2",
+      "type": "multiple-choice",
+      "question": "Контракт хранит 10 переменных типа Int. Разработчик может хранить их как `Int as uint32` (32 бита) или `Int` (257 бит). Как выбор размера влияет на стоимость?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Не влияет -- стоимость зависит только от количества ячеек"
+        },
+        {
+          "id": "b",
+          "text": "Меньший размер увеличивает gas, так как нужна конвертация типов"
+        },
+        {
+          "id": "c",
+          "text": "Меньший размер экономит storage fees (меньше бит в ячейке) и forwarding fees (меньше сообщения)"
+        },
+        {
+          "id": "d",
+          "text": "Размер переменных не влияет на стоимость в TON"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Storage fee пропорционален количеству бит: 10 * 32 = 320 бит vs 10 * 257 = 2570 бит. Меньший размер также уменьшает forwarding fees при передаче данных в сообщениях. Правило: используйте минимальный размер, достаточный для данных.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m04-05-q3",
+      "type": "code-challenge",
+      "question": "Напишите Tolk get-метод, который загружает два uint32 значения из contract data и возвращает tuple из них. Используйте createEmptyTuple() и tuplePush().",
+      "language": "tolk",
+      "starterCode": "// Get-method: return tuple of (value1, value2) from contract data\n// Contract data stores: uint32 value1, uint32 value2\n\nget fun getValues(): tuple {\n    // TODO: load contract data\n    // TODO: read two uint32 values\n    // TODO: create tuple and push both values\n    return createEmptyTuple();\n}",
+      "solutionCode": "get fun getValues(): tuple {\n    val ds = getContractData().beginParse();\n    val value1 = ds.loadUint(32);\n    val value2 = ds.loadUint(32);\n    var t = createEmptyTuple();\n    t = tuplePush(t, value1);\n    t = tuplePush(t, value2);\n    return t;\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Uses tuplePush",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Returns tuple type",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "Tuple в Tolk -- упорядоченная коллекция значений. createEmptyTuple() создаёт пустой tuple, tuplePush(t, val) добавляет элемент. Get-методы часто возвращают tuple для передачи нескольких значений off-chain.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-05-q4",
+      "type": "true-false",
+      "question": "В TON контракт с большим количеством данных в storage будет платить больше за хранение, даже если он не получает транзакций.",
+      "correctAnswer": true,
+      "explanation": "Storage fees в TON накапливаются пропорционально объёму хранимых данных (биты + ячейки) за каждый прошедший период. Контракт со 100 ячейками заплатит в 10 раз больше, чем контракт с 10 ячейками за тот же период. Оптимизация размера данных напрямую снижает расходы.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "02-tvm-execution/06-continuations",
+  "moduleId": "02-tvm-execution",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m02-06",
+    "description": "Use IDs: ton-m02-06-q1, ton-m02-06-q2, ... for MC/TF; ton-m02-06-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m02-06-q1",
+      "type": "multiple-choice",
+      "question": "Что представляет собой Continuation в TVM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "'Замороженное' вычисление: фрагмент кода с контекстом, который можно сохранить и выполнить позже"
+        },
+        {
+          "id": "b",
+          "text": "Указатель на другой контракт для межконтрактного вызова"
+        },
+        {
+          "id": "c",
+          "text": "Механизм аварийной остановки TVM при ошибке"
+        },
+        {
+          "id": "d",
+          "text": "Структура данных для хранения списка транзакций"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Continuation -- значение на стеке TVM, содержащее код (TVM-инструкции), сохранённый стек и регистры. По сути, это функция первого класса на уровне виртуальной машины. Continuations используются для условий, циклов и обработки ошибок.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m02-06-q2",
+      "type": "multiple-choice",
+      "question": "Как TVM реализует конструкцию if/else на уровне байт-кода?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Через jump-инструкции к меткам, как в EVM"
+        },
+        {
+          "id": "b",
+          "text": "Создаёт два continuation (для true и false ветки) и инструкция IFELSE выбирает и выполняет один из них"
+        },
+        {
+          "id": "c",
+          "text": "Компилятор заменяет if/else на арифметические выражения"
+        },
+        {
+          "id": "d",
+          "text": "TVM не поддерживает условное ветвление"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "TVM создаёт два continuation: cont_true (код ветки true) и cont_false (код ветки false). Инструкция IFELSE проверяет значение на вершине стека и выполняет соответствующий continuation. Это фундаментально отличается от jump-based подхода EVM.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m02-06-q3",
+      "type": "true-false",
+      "question": "Exceptional Continuation в TVM используется для реализации try/catch в языке Tact, позволяя перехватывать ошибки выполнения.",
+      "correctAnswer": true,
+      "explanation": "Exceptional Continuation -- специальный тип, обрабатывающий исключения. При try в Tact создаётся continuation для блока try и exceptional continuation для блока catch. Если в try происходит ошибка, TVM переключается на exceptional continuation.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m02-06-q4",
+      "type": "multiple-choice",
+      "question": "Чем continuation-based управление потоком в TVM принципиально отличается от jump-based подхода в EVM?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuations быстрее, чем jumps"
+        },
+        {
+          "id": "b",
+          "text": "Jumps поддерживают рекурсию, а continuations -- нет"
+        },
+        {
+          "id": "c",
+          "text": "Continuations -- значения первого класса, которые можно сохранять на стеке, передавать и выполнять позже, а jumps -- просто переходы к адресам"
+        },
+        {
+          "id": "d",
+          "text": "Разницы нет -- оба подхода эквивалентны"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Continuations -- полноценные значения на стеке TVM, инкапсулирующие код + контекст. Их можно сохранять, передавать как аргументы и выполнять позже. В EVM JUMP/JUMPI -- простые переходы к конкретным адресам в байт-коде, без сохранения контекста.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

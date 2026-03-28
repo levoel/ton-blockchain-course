@@ -1,0 +1,55 @@
+/**
+ * EvaaProtocolDiagram - EVAA lending protocol flow
+ */
+
+import { DiagramContainer } from '@primitives/DiagramContainer';
+import { FlowNode } from '@primitives/FlowNode';
+import { Arrow } from '@primitives/Arrow';
+import { FlowRow } from '@primitives/FlowRow';
+import { FlowColumn } from '@primitives/FlowColumn';
+
+export function EvaaProtocolDiagram() {
+  return (
+    <DiagramContainer title="EVAA Protocol: Supply / Borrow" color="blue">
+      <FlowColumn gap={16}>
+        <FlowRow gap={32}>
+          <FlowColumn gap={4}>
+            <FlowNode variant="app" size="sm">Supplier (USDT)</FlowNode>
+            <Arrow direction="down" label="supply USDT" />
+          </FlowColumn>
+          <FlowColumn gap={4}>
+            <FlowNode variant="app" size="sm">Borrower (TON как залог)</FlowNode>
+            <Arrow direction="down" label="supply TON (залог)" />
+          </FlowColumn>
+        </FlowRow>
+
+        <FlowNode variant="cluster" size="lg" style={{ width: '100%' }}>
+          <div style={{ fontWeight: 600, marginBottom: 6 }}>EVAA Protocol</div>
+          <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace', textAlign: 'left' }}>
+            <div>Pool USDT: reserve = 100,000 USDT</div>
+            <div>Pool TON:  reserve = 50,000 TON</div>
+            <div style={{ marginTop: 4 }}>Utilization USDT: 65%</div>
+            <div>Borrow rate: зависит от utilization</div>
+          </div>
+        </FlowNode>
+
+        <FlowRow gap={32}>
+          <FlowColumn gap={4}>
+            <Arrow direction="down" label="aUSDT (receipt)" />
+            <FlowNode variant="connector" size="sm">
+              <div style={{ fontSize: 11 }}>Supplier получает</div>
+              <div style={{ fontSize: 11 }}>процентный доход</div>
+            </FlowNode>
+          </FlowColumn>
+          <FlowColumn gap={4}>
+            <Arrow direction="down" label="borrow USDT" />
+            <FlowNode variant="connector" size="sm">
+              <div style={{ fontSize: 11 }}>Borrower получает</div>
+              <div style={{ fontSize: 11 }}>USDT, не продавая TON</div>
+            </FlowNode>
+          </FlowColumn>
+        </FlowRow>
+      </FlowColumn>
+    </DiagramContainer>
+  );
+}

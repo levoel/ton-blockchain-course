@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "03-smart-contracts-tact/03-blueprint-toolchain",
+  "moduleId": "03-smart-contracts-tact",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m03-03",
+    "description": "Use IDs: ton-m03-03-q1, ton-m03-03-q2, ... for MC/TF; ton-m03-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m03-03-q1",
+      "type": "multiple-choice",
+      "question": "Что такое Blueprint в экосистеме TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Визуальный редактор смарт-контрактов"
+        },
+        {
+          "id": "b",
+          "text": "Инструмент для создания, компиляции, тестирования и деплоя смарт-контрактов TON"
+        },
+        {
+          "id": "c",
+          "text": "Библиотека для подключения к блокчейну из фронтенда"
+        },
+        {
+          "id": "d",
+          "text": "Блокчейн-эксплорер для отладки транзакций"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Blueprint -- комплексный инструмент разработчика TON: создание проекта (scaffold), компиляция Tact/FunC, тестирование через @ton/sandbox, деплой в тестнет/mainnet. Аналог Hardhat/Foundry в Ethereum.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m03-03-q2",
+      "type": "multiple-choice",
+      "question": "Разработчик создаёт новый проект через Blueprint. Какую команду он выполнит для инициализации проекта с Tact-контрактом?",
+      "options": [
+        {
+          "id": "a",
+          "text": "npm init ton-project"
+        },
+        {
+          "id": "b",
+          "text": "npx blueprint init"
+        },
+        {
+          "id": "c",
+          "text": "npm create ton@latest"
+        },
+        {
+          "id": "d",
+          "text": "tact new project"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Команда npm create ton@latest инициализирует новый проект с Blueprint: создаёт структуру директорий, конфигурацию, шаблон контракта и тестов. Blueprint предлагает выбор между Tact и FunC при инициализации.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-03-q3",
+      "type": "true-false",
+      "question": "Blueprint не позволяет компилировать контракты, написанные как на Tact, так и на FunC.",
+      "correctAnswer": false,
+      "explanation": "Это утверждение неверно. Blueprint поддерживает оба языка: при инициализации проекта можно выбрать Tact или FunC. Компиляция, тестирование и деплой работают одинаково для обоих вариантов. Tact-контракты компилируются через промежуточный FunC.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-03-q4",
+      "type": "multiple-choice",
+      "question": "Структура проекта Blueprint содержит директории contracts/, wrappers/, tests/ и scripts/. Какая роль у директории wrappers/?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Хранение скомпилированного bytecode контрактов"
+        },
+        {
+          "id": "b",
+          "text": "Автоматически сгенерированная документация контрактов"
+        },
+        {
+          "id": "c",
+          "text": "Конфигурация подключения к разным сетям"
+        },
+        {
+          "id": "d",
+          "text": "TypeScript-обёртки для взаимодействия с контрактами: деплой, отправка сообщений, вызов get-методов"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Wrappers -- TypeScript-классы, предоставляющие типизированный интерфейс для контракта: fromInit() для создания, send() для отправки сообщений, getCounter() для вызова get-методов. Они используются в тестах и скриптах деплоя.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

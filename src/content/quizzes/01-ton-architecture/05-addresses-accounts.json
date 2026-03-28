@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "01-ton-architecture/05-addresses-accounts",
+  "moduleId": "01-ton-architecture",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m01-05",
+    "description": "Use IDs: ton-m01-05-q1, ton-m01-05-q2, ... for MC/TF; ton-m01-05-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m01-05-q1",
+      "type": "multiple-choice",
+      "question": "Из каких двух частей состоит raw-адрес в TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Публичный ключ и контрольная сумма"
+        },
+        {
+          "id": "b",
+          "text": "Адрес masterchain и nonce контракта"
+        },
+        {
+          "id": "c",
+          "text": "Номер шарда и порядковый номер аккаунта"
+        },
+        {
+          "id": "d",
+          "text": "workchain_id и 256-битный хеш (SHA-256 от StateInit)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Raw-адрес TON записывается как workchain_id:hex_hash, где workchain_id -- номер workchain (обычно 0 для basechain), а hex_hash -- 256-битный SHA-256 хеш от StateInit контракта (код + начальные данные).",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m01-05-q2",
+      "type": "multiple-choice",
+      "question": "Пользователь хочет отправить первый перевод TON на новый кошелёк, контракт которого ещё не развёрнут. Какой формат адреса он должен использовать и почему?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Non-bounceable (UQ...) -- иначе средства отскочат назад, так как контракт не активирован"
+        },
+        {
+          "id": "b",
+          "text": "Bounceable (EQ...) -- чтобы средства вернулись при ошибке"
+        },
+        {
+          "id": "c",
+          "text": "Raw-формат (0:abc...) -- для прямого доступа без проверок"
+        },
+        {
+          "id": "d",
+          "text": "Любой формат -- результат будет одинаковый"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "При первом переводе на неинициализированный кошелёк нужно использовать non-bounceable адрес (UQ...). Если отправить на bounceable (EQ...), сообщение отскочит назад, так как контракт кошелька ещё не развёрнут и не может принять сообщение.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m01-05-q3",
+      "type": "multiple-choice",
+      "question": "Аккаунт в TON имеет баланс 0.001 TON и не получает транзакций длительное время. Что произойдёт с этим аккаунтом?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ничего -- аккаунт продолжит существовать бесконечно"
+        },
+        {
+          "id": "b",
+          "text": "Аккаунт будет заморожен (frozen) -- его код и данные удалятся, останется только хеш"
+        },
+        {
+          "id": "c",
+          "text": "Аккаунт будет удалён из блокчейна навсегда"
+        },
+        {
+          "id": "d",
+          "text": "Аккаунт автоматически пополнится из резерва masterchain"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Если баланс аккаунта опускается ниже минимума из-за storage fees, аккаунт замораживается (frozen): код и данные удаляются, но хеш состояния сохраняется. Аккаунт можно восстановить, отправив TON и предоставив StateInit.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m01-05-q4",
+      "type": "true-false",
+      "question": "Один и тот же контракт в TON имеет два user-friendly адреса: bounceable (EQ...) и non-bounceable (UQ...), оба указывающие на один аккаунт.",
+      "correctAnswer": true,
+      "explanation": "Оба формата (EQ... и UQ...) указывают на один аккаунт. Разница только во флаге bounce: EQ... означает 'вернуть средства при ошибке', UQ... -- 'не возвращать'. Выбор формата определяет поведение при ошибке, а не адрес назначения.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

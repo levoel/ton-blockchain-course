@@ -1,0 +1,1009 @@
+{
+  "title": "Глоссарий экосистемы TON",
+  "description": "Справочник ключевых терминов блокчейна TON -- от архитектуры до смарт-контрактов, DeFi и Telegram Mini Apps. Определения, примеры кода и ссылки на уроки курса.",
+  "categories": [
+    {
+      "id": "ton-architecture",
+      "name": "Архитектура TON",
+      "terms": [
+        {
+          "term": "Account State",
+          "termEn": "Account State",
+          "definition": "Состояние аккаунта в TON, включающее баланс, код контракта, данные контракта и библиотеки. Каждый аккаунт может находиться в одном из состояний: uninit, active, frozen.",
+          "relatedLessons": [
+            { "title": "Адреса и аккаунты", "slug": "01-ton-architecture/05-addresses-accounts" }
+          ]
+        },
+        {
+          "term": "Bag of Cells",
+          "termEn": "Bag of Cells (BoC)",
+          "definition": "Формат сериализации данных в TON. BoC -- это компактное двоичное представление дерева ячеек, используемое для хранения и передачи данных, включая блоки, транзакции и сообщения.",
+          "example": "// Сериализация BoC в Tact\nlet cell: Cell = beginCell()\n    .storeUint(42, 32)\n    .endCell();\nlet boc: Slice = cell.asSlice();",
+          "relatedLessons": [
+            { "title": "Ячейки и Bag of Cells", "slug": "01-ton-architecture/04-cells-boc" }
+          ]
+        },
+        {
+          "term": "Bounceable Address",
+          "termEn": "Bounceable Address",
+          "definition": "Формат адреса TON с флагом bounceable=true. Если контракт по этому адресу не существует или не может обработать сообщение, средства автоматически возвращаются отправителю. Рекомендуется для межконтрактных взаимодействий.",
+          "relatedLessons": [
+            { "title": "Адреса и аккаунты", "slug": "01-ton-architecture/05-addresses-accounts" }
+          ]
+        },
+        {
+          "term": "Infinite Sharding",
+          "termEn": "Infinite Sharding Paradigm",
+          "definition": "Парадигма масштабирования TON, при которой каждый аккаунт теоретически представляет собственный шард. Шардчейны автоматически разделяются и объединяются в зависимости от нагрузки, обеспечивая горизонтальное масштабирование.",
+          "relatedLessons": [
+            { "title": "Воркчейны и шардинг", "slug": "01-ton-architecture/03-workchains-sharding" }
+          ]
+        },
+        {
+          "term": "Masterchain",
+          "termEn": "Masterchain",
+          "definition": "Главная цепочка TON (workchain_id = -1), хранящая конфигурацию сети, информацию о валидаторах и хеши блоков всех воркчейнов. Обеспечивает консенсус и финальность для всей сети.",
+          "relatedLessons": [
+            { "title": "Masterchain", "slug": "01-ton-architecture/02-masterchain" }
+          ]
+        },
+        {
+          "term": "Non-Bounceable Address",
+          "termEn": "Non-Bounceable Address",
+          "definition": "Формат адреса TON с флагом bounceable=false. Используется для первого перевода на новый кошелек, когда контракт ещё не развёрнут. Сообщения на такой адрес не возвращаются при ошибке.",
+          "relatedLessons": [
+            { "title": "Адреса и аккаунты", "slug": "01-ton-architecture/05-addresses-accounts" }
+          ]
+        },
+        {
+          "term": "Proof-of-Stake (TON)",
+          "termEn": "Proof-of-Stake (TON)",
+          "definition": "Механизм консенсуса TON, где валидаторы замораживают залог в Toncoin для участия в валидации блоков. Недобросовестные валидаторы теряют часть залога (slashing).",
+          "relatedLessons": [
+            { "title": "Валидаторы и выборы", "slug": "01-ton-architecture/07-validators-elections" }
+          ]
+        },
+        {
+          "term": "Shardchain",
+          "termEn": "Shardchain",
+          "definition": "Подцепочка воркчейна, обрабатывающая подмножество аккаунтов. Шардчейны автоматически разделяются при высокой нагрузке и объединяются при низкой. Адрес аккаунта определяет принадлежность к шарду.",
+          "relatedLessons": [
+            { "title": "Воркчейны и шардинг", "slug": "01-ton-architecture/03-workchains-sharding" }
+          ]
+        },
+        {
+          "term": "Slashing",
+          "termEn": "Slashing",
+          "definition": "Механизм наказания валидаторов за недобросовестное поведение. При обнаружении нарушений (двойная подпись, простой) часть залога валидатора конфискуется через голосование других валидаторов.",
+          "relatedLessons": [
+            { "title": "Валидаторы и выборы", "slug": "01-ton-architecture/07-validators-elections" }
+          ]
+        },
+        {
+          "term": "TON",
+          "termEn": "The Open Network",
+          "definition": "Децентрализованная блокчейн-платформа, изначально разработанная командой Telegram. Отличается многоуровневой архитектурой (masterchain, workchains, shardchains), асинхронной моделью акторов и глубокой интеграцией с Telegram.",
+          "relatedLessons": [
+            { "title": "Обзор TON", "slug": "01-ton-architecture/01-ton-overview" }
+          ]
+        },
+        {
+          "term": "Tree of Cells",
+          "termEn": "Tree of Cells",
+          "definition": "Основная структура данных TON. Каждая ячейка содержит до 1023 бит данных и до 4 ссылок на другие ячейки. Всё в TON -- блоки, транзакции, состояние -- представлено как дерево ячеек.",
+          "example": "// Дерево ячеек: корень с двумя дочерними\nlet child1 = beginCell().storeUint(1, 8).endCell();\nlet child2 = beginCell().storeUint(2, 8).endCell();\nlet root = beginCell()\n    .storeRef(child1)\n    .storeRef(child2)\n    .endCell();",
+          "relatedLessons": [
+            { "title": "Ячейки и Bag of Cells", "slug": "01-ton-architecture/04-cells-boc" }
+          ]
+        },
+        {
+          "term": "Validator",
+          "termEn": "Validator",
+          "definition": "Узел сети TON, участвующий в валидации блоков. Валидаторы выбираются через Elector Contract на основе размера залога. Они проверяют транзакции, формируют блоки и получают вознаграждение.",
+          "relatedLessons": [
+            { "title": "Валидаторы и выборы", "slug": "01-ton-architecture/07-validators-elections" }
+          ]
+        },
+        {
+          "term": "Validator Election",
+          "termEn": "Validator Election",
+          "definition": "Процесс выбора валидаторов через смарт-контракт Elector. Кандидаты отправляют залог, и контракт выбирает набор валидаторов на раунд (~18 часов) на основе размера стейка.",
+          "relatedLessons": [
+            { "title": "Валидаторы и выборы", "slug": "01-ton-architecture/07-validators-elections" }
+          ]
+        },
+        {
+          "term": "Workchain",
+          "termEn": "Workchain",
+          "definition": "Независимая цепочка в сети TON со своими правилами обработки транзакций. Basechain (workchain_id = 0) -- основной воркчейн для пользовательских контрактов. TON поддерживает до 2^32 воркчейнов.",
+          "relatedLessons": [
+            { "title": "Воркчейны и шардинг", "slug": "01-ton-architecture/03-workchains-sharding" }
+          ]
+        },
+        {
+          "term": "Cell",
+          "termEn": "Cell",
+          "definition": "Базовая единица данных в TON. Содержит до 1023 бит данных и до 4 ссылок на дочерние ячейки. Ячейки неизменяемы после создания и используют дедупликацию по хешу.",
+          "example": "// Создание ячейки в Tact\nlet c: Cell = beginCell()\n    .storeUint(0, 32)   // 32 бита\n    .storeAddress(addr)  // 267 бит\n    .endCell();",
+          "relatedLessons": [
+            { "title": "Ячейки и Bag of Cells", "slug": "01-ton-architecture/04-cells-boc" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tvm-execution",
+      "name": "TVM и Исполнение",
+      "terms": [
+        {
+          "term": "Builder",
+          "termEn": "Builder",
+          "definition": "Примитив TVM для последовательной записи данных в новую ячейку. Builder накапливает биты и ссылки, а метод endCell() создаёт из него неизменяемую Cell.",
+          "example": "// Builder в Tact\nlet b = beginCell();\nb = b.storeUint(42, 32);\nb = b.storeAddress(myAddr);\nlet cell = b.endCell();",
+          "relatedLessons": [
+            { "title": "Стековая машина TVM", "slug": "02-tvm-execution/05-tvm-stack-machine" }
+          ]
+        },
+        {
+          "term": "Cell Reference",
+          "termEn": "Cell Reference",
+          "definition": "Ссылка на дочернюю ячейку внутри родительской. Каждая ячейка может содержать до 4 ссылок, формируя направленный ациклический граф (DAG). Используется для хранения вложенных структур данных.",
+          "relatedLessons": [
+            { "title": "Стековая машина TVM", "slug": "02-tvm-execution/05-tvm-stack-machine" }
+          ]
+        },
+        {
+          "term": "Computational Gas",
+          "termEn": "Computational Gas",
+          "definition": "Единица измерения вычислительных затрат в TVM. Каждая инструкция потребляет определённое количество газа. Лимит газа ограничивает время выполнения контракта и определяет комиссию за вычисления.",
+          "example": "// Проверка доступного газа в Tact\nreceive(msg: InternalMessage) {\n    // Убедиться, что хватает газа\n    require(context().value > ton(\"0.05\"),\n        \"Insufficient gas\");\n}",
+          "relatedLessons": [
+            { "title": "Газ и комиссии", "slug": "02-tvm-execution/04-gas-fees" }
+          ]
+        },
+        {
+          "term": "Continuation",
+          "termEn": "Continuation",
+          "definition": "Объект TVM, представляющий отложенное вычисление -- набор инструкций, готовых к выполнению. Используется для реализации циклов, условных переходов и вызовов функций внутри TVM.",
+          "relatedLessons": [
+            { "title": "Continuation в TVM", "slug": "02-tvm-execution/06-continuations" }
+          ]
+        },
+        {
+          "term": "External Message",
+          "termEn": "External Message",
+          "definition": "Сообщение, отправленное в блокчейн извне (от кошелька пользователя). Не содержит Toncoin -- контракт-получатель оплачивает обработку из собственного баланса через accept_message().",
+          "relatedLessons": [
+            { "title": "Internal и External сообщения", "slug": "02-tvm-execution/03-internal-external-msgs" }
+          ]
+        },
+        {
+          "term": "Forwarding Fee",
+          "termEn": "Forwarding Fee",
+          "definition": "Комиссия за доставку сообщения между контрактами. Зависит от размера сообщения (количество ячеек и бит). Оплачивается из value сообщения при его маршрутизации через сеть.",
+          "relatedLessons": [
+            { "title": "Газ и комиссии", "slug": "02-tvm-execution/04-gas-fees" }
+          ]
+        },
+        {
+          "term": "Internal Message",
+          "termEn": "Internal Message",
+          "definition": "Сообщение между двумя контрактами внутри блокчейна TON. Может переносить Toncoin и произвольные данные. Основной механизм взаимодействия между контрактами в асинхронной модели акторов.",
+          "example": "// Отправка internal message в Tact\nsend(SendParameters{\n    to: recipient,\n    value: ton(\"0.1\"),\n    body: \"Hello\".asComment()\n});",
+          "relatedLessons": [
+            { "title": "Internal и External сообщения", "slug": "02-tvm-execution/03-internal-external-msgs" },
+            { "title": "Асинхронный обмен сообщениями", "slug": "02-tvm-execution/02-async-messaging" }
+          ]
+        },
+        {
+          "term": "Slice",
+          "termEn": "Slice",
+          "definition": "Примитив TVM для последовательного чтения данных из ячейки. Slice -- это курсор, перемещающийся по битам и ссылкам ячейки. После создания из Cell можно считывать целые числа, адреса и ссылки.",
+          "example": "// Чтение Slice в Tact\nlet s: Slice = cell.asSlice();\nlet value: Int = s.loadUint(32);\nlet addr: Address = s.loadAddress();",
+          "relatedLessons": [
+            { "title": "Стековая машина TVM", "slug": "02-tvm-execution/05-tvm-stack-machine" }
+          ]
+        },
+        {
+          "term": "Stack Machine",
+          "termEn": "Stack Machine",
+          "definition": "Архитектура TVM, основанная на стеке. Операнды помещаются на стек, инструкции извлекают их и помещают результат обратно. TVM использует стек из 256-битных целых чисел, ячеек, слайсов и continuation.",
+          "relatedLessons": [
+            { "title": "Стековая машина TVM", "slug": "02-tvm-execution/05-tvm-stack-machine" }
+          ]
+        },
+        {
+          "term": "Storage Fee",
+          "termEn": "Storage Fee",
+          "definition": "Комиссия за хранение данных контракта в блокчейне. Начисляется за каждый бит и ячейку в состоянии контракта за единицу времени. Если баланс контракта недостаточен, аккаунт замораживается.",
+          "relatedLessons": [
+            { "title": "Газ и комиссии", "slug": "02-tvm-execution/04-gas-fees" }
+          ]
+        },
+        {
+          "term": "TVM",
+          "termEn": "TON Virtual Machine",
+          "definition": "Виртуальная машина TON, выполняющая код смарт-контрактов. Основана на стековой архитектуре, оперирует 257-битными целыми числами и ячейками. Каждый контракт исполняется изолированно в рамках модели акторов.",
+          "relatedLessons": [
+            { "title": "Стековая машина TVM", "slug": "02-tvm-execution/05-tvm-stack-machine" },
+            { "title": "Модель акторов", "slug": "02-tvm-execution/01-actor-model" }
+          ]
+        },
+        {
+          "term": "Actor Model",
+          "termEn": "Actor Model",
+          "definition": "Модель параллельных вычислений, принятая в TON. Каждый смарт-контракт -- независимый актор с собственным состоянием, общающийся с другими только через асинхронные сообщения. Гарантирует отсутствие разделяемого состояния.",
+          "relatedLessons": [
+            { "title": "Модель акторов", "slug": "02-tvm-execution/01-actor-model" },
+            { "title": "Асинхронный обмен сообщениями", "slug": "02-tvm-execution/02-async-messaging" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smart-contracts",
+      "name": "Смарт-контракты",
+      "terms": [
+        {
+          "term": "Blueprint",
+          "termEn": "Blueprint",
+          "definition": "Фреймворк для разработки смарт-контрактов TON. Предоставляет инструменты для компиляции, тестирования и деплоя контрактов. Работает с Tact и FunC проектами.",
+          "example": "# Создание проекта Blueprint\nnpm create ton@latest my-project\n# Компиляция\nnpx blueprint build\n# Тестирование\nnpx blueprint test",
+          "relatedLessons": [
+            { "title": "Blueprint toolchain", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" }
+          ]
+        },
+        {
+          "term": "Bounce",
+          "termEn": "Bounce (Bouncing)",
+          "definition": "Механизм автоматического возврата сообщения отправителю при ошибке обработки. Если контракт выбросил исключение, сообщение с оставшимися средствами отправляется обратно. Критически важен для безопасности межконтрактных взаимодействий.",
+          "relatedLessons": [
+            { "title": "Сообщения и bouncing", "slug": "03-smart-contracts-tact/05-messages-bouncing" }
+          ]
+        },
+        {
+          "term": "Contract Code",
+          "termEn": "Contract Code",
+          "definition": "Скомпилированный байт-код смарт-контракта, хранящийся в ячейке. Определяет логику обработки входящих сообщений. Может быть обновлён через механизм code upgrade.",
+          "relatedLessons": [
+            { "title": "Введение в смарт-контракты", "slug": "03-smart-contracts-tact/01-intro-smart-contracts" }
+          ]
+        },
+        {
+          "term": "Contract Data",
+          "termEn": "Contract Data",
+          "definition": "Персистентное хранилище смарт-контракта, представленное в виде ячейки. Хранит состояние контракта между транзакциями. В Tact данные описываются как поля контракта.",
+          "relatedLessons": [
+            { "title": "Введение в смарт-контракты", "slug": "03-smart-contracts-tact/01-intro-smart-contracts" }
+          ]
+        },
+        {
+          "term": "Deployment",
+          "termEn": "Deployment",
+          "definition": "Процесс размещения смарт-контракта в блокчейне. В TON деплой выполняется через отправку external message со StateInit (код + данные) на вычисленный адрес контракта.",
+          "example": "// Деплой через Blueprint\nnpx blueprint run deployMyContract\n// Или программно:\nawait myContract.sendDeploy(\n    provider.sender(),\n    toNano('0.05')\n);",
+          "relatedLessons": [
+            { "title": "Деплой в testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+          ]
+        },
+        {
+          "term": "FunC",
+          "termEn": "FunC",
+          "definition": "Низкоуровневый язык программирования для смарт-контрактов TON. Предоставляет прямой доступ к примитивам TVM. Используется в legacy-контрактах и для чтения существующего кода. Для новой разработки рекомендуется Tact или Tolk.",
+          "relatedLessons": [
+            { "title": "Основы FunC", "slug": "04-smart-contracts-func/01-func-fundamentals" },
+            { "title": "Чтение FunC-кода", "slug": "04-smart-contracts-func/02-func-reading" }
+          ]
+        },
+        {
+          "term": "Get-method",
+          "termEn": "Get-method",
+          "definition": "Функция контракта, вызываемая offchain для чтения данных без создания транзакции. Не изменяет состояние контракта и не требует комиссий. В Tact объявляется ключевым словом get fun.",
+          "example": "// Get-method в Tact\nget fun balance(): Int {\n    return myBalance();\n}\n\n// Вызов offchain\nconst result = await contract.getBalance();",
+          "relatedLessons": [
+            { "title": "Get-методы", "slug": "03-smart-contracts-tact/06-get-methods" }
+          ]
+        },
+        {
+          "term": "Multisig Wallet",
+          "termEn": "Multisig Wallet",
+          "definition": "Кошелёк с мультиподписью, требующий подтверждения нескольких владельцев для выполнения транзакции. Типичная схема: k-of-n, где k подписей из n необходимы.",
+          "relatedLessons": [
+            { "title": "Multisig-кошелёк", "slug": "03-smart-contracts-tact/07-multisig-wallet" }
+          ]
+        },
+        {
+          "term": "Receiver",
+          "termEn": "Receiver",
+          "definition": "Обработчик входящих сообщений в Tact. Объявляется через receive() и определяет логику обработки конкретного типа сообщения. Каждый контракт может иметь несколько receiver для разных типов сообщений.",
+          "example": "// Receiver в Tact\nreceive(msg: Increment) {\n    self.counter += msg.amount;\n}\n\nreceive(\"reset\") {\n    self.counter = 0;\n}",
+          "relatedLessons": [
+            { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" }
+          ]
+        },
+        {
+          "term": "Sandbox",
+          "termEn": "Sandbox",
+          "definition": "Среда локального тестирования смарт-контрактов TON от Blueprint. Эмулирует блокчейн, позволяя выполнять транзакции, проверять газ и тестировать межконтрактные взаимодействия без реальной сети.",
+          "example": "// Тест в Sandbox\nconst blockchain = await Blockchain.create();\nconst contract = blockchain.openContract(\n    MyContract.createFromConfig({...})\n);\nconst result = await contract.sendIncrement(\n    deployer.getSender(), toNano('0.05'), 1n\n);",
+          "relatedLessons": [
+            { "title": "Sandbox-тестирование", "slug": "03-smart-contracts-tact/04-sandbox-testing" }
+          ]
+        },
+        {
+          "term": "Send Mode",
+          "termEn": "Send Mode",
+          "definition": "Флаги, управляющие отправкой сообщений в TON. Определяют, сколько Toncoin приложить, как обработать ошибки и как распределить баланс. Основные режимы: 0 (обычный), 64 (весь входящий value), 128 (весь баланс).",
+          "example": "// Send Mode флаги в Tact\nsend(SendParameters{\n    to: addr,\n    value: 0,\n    mode: SendRemainingValue // mode 64\n});",
+          "relatedLessons": [
+            { "title": "Сообщения и bouncing", "slug": "03-smart-contracts-tact/05-messages-bouncing" }
+          ]
+        },
+        {
+          "term": "StateInit",
+          "termEn": "StateInit",
+          "definition": "Начальное состояние контракта при деплое, содержащее код и данные. Адрес контракта в TON вычисляется как hash(StateInit), поэтому он известен до деплоя. StateInit прикрепляется к первому сообщению на адрес.",
+          "relatedLessons": [
+            { "title": "Деплой в testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" },
+            { "title": "Введение в смарт-контракты", "slug": "03-smart-contracts-tact/01-intro-smart-contracts" }
+          ]
+        },
+        {
+          "term": "Tact",
+          "termEn": "Tact",
+          "definition": "Высокоуровневый язык программирования для смарт-контрактов TON. Предоставляет строгую типизацию, встроенную сериализацию и удобный синтаксис для работы с сообщениями. Рекомендуемый язык для новой разработки.",
+          "example": "// Простой контракт на Tact\ncontract Counter {\n    val: Int as uint32 = 0;\n    receive(\"increment\") {\n        self.val += 1;\n    }\n    get fun value(): Int {\n        return self.val;\n    }\n}",
+          "relatedLessons": [
+            { "title": "Язык Tact", "slug": "03-smart-contracts-tact/02-tact-language" }
+          ]
+        },
+        {
+          "term": "Tolk",
+          "termEn": "Tolk",
+          "definition": "Современная замена FunC с улучшенным синтаксисом, сохраняющая полный доступ к примитивам TVM. Использует привычный синтаксис с фигурными скобками вместо FunC-специфичных конструкций.",
+          "example": "// Tolk: функция get-метода\nfun getBalance(): int {\n    return getMyOriginalBalance();\n}",
+          "relatedLessons": [
+            { "title": "Обзор Tolk", "slug": "04-smart-contracts-func/03-tolk-overview" },
+            { "title": "Синтаксис Tolk", "slug": "04-smart-contracts-func/04-tolk-syntax" }
+          ]
+        },
+        {
+          "term": "accept_message",
+          "termEn": "accept_message",
+          "definition": "Функция TVM, позволяющая контракту принять external message и оплатить газ из собственного баланса. Без вызова accept_message обработка external message будет отклонена.",
+          "relatedLessons": [
+            { "title": "Internal и External сообщения", "slug": "02-tvm-execution/03-internal-external-msgs" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "token-standards",
+      "name": "Стандарты токенов",
+      "terms": [
+        {
+          "term": "Getgems",
+          "termEn": "Getgems",
+          "definition": "Крупнейший NFT-маркетплейс в экосистеме TON. Поддерживает листинг, продажу и аукционы NFT и SBT. Использует стандарт TEP-62 для коллекций.",
+          "relatedLessons": [
+            { "title": "Маркетплейс Getgems", "slug": "05-token-standards/06-getgems-marketplace" }
+          ]
+        },
+        {
+          "term": "Jetton 2.0",
+          "termEn": "Jetton 2.0",
+          "definition": "Обновлённый стандарт взаимозаменяемых токенов TON (TEP-74, сентябрь 2025). Двухконтрактная архитектура: Jetton Master хранит метаданные, Jetton Wallet -- баланс каждого владельца. Обеспечивает шардируемость через распределённые кошельки.",
+          "relatedLessons": [
+            { "title": "Архитектура Jetton", "slug": "05-token-standards/01-jetton-architecture" },
+            { "title": "Поток передачи Jetton", "slug": "05-token-standards/02-jetton-transfer-flow" }
+          ]
+        },
+        {
+          "term": "Jetton Master",
+          "termEn": "Jetton Master",
+          "definition": "Центральный контракт токена Jetton, хранящий метаданные (имя, символ, описание) и общий supply. Отвечает за минтинг новых токенов и предоставляет информацию о токене через get-методы.",
+          "example": "// Get-метод Jetton Master\nget fun get_jetton_data(): JettonData {\n    return JettonData{\n        totalSupply: self.totalSupply,\n        mintable: self.mintable,\n        owner: self.owner,\n        content: self.content,\n        walletCode: self.walletCode\n    };\n}",
+          "relatedLessons": [
+            { "title": "Архитектура Jetton", "slug": "05-token-standards/01-jetton-architecture" }
+          ]
+        },
+        {
+          "term": "Jetton Wallet",
+          "termEn": "Jetton Wallet",
+          "definition": "Индивидуальный контракт-кошелёк для хранения баланса Jetton конкретного владельца. Каждый пользователь имеет отдельный Jetton Wallet для каждого токена. Адрес вычисляется детерминированно из адреса владельца и Jetton Master.",
+          "relatedLessons": [
+            { "title": "Архитектура Jetton", "slug": "05-token-standards/01-jetton-architecture" },
+            { "title": "Поток передачи Jetton", "slug": "05-token-standards/02-jetton-transfer-flow" }
+          ]
+        },
+        {
+          "term": "NFT Collection",
+          "termEn": "NFT Collection",
+          "definition": "Контракт-коллекция NFT в TON (TEP-62). Хранит метаданные коллекции и отвечает за минтинг отдельных NFT Item. Каждый элемент -- отдельный контракт со ссылкой на коллекцию.",
+          "relatedLessons": [
+            { "title": "NFT-коллекции", "slug": "05-token-standards/04-nft-collections" }
+          ]
+        },
+        {
+          "term": "NFT Item",
+          "termEn": "NFT Item",
+          "definition": "Индивидуальный контракт невзаимозаменяемого токена в TON. Хранит индекс в коллекции, адрес владельца и метаданные. Передача происходит через change_owner сообщение.",
+          "relatedLessons": [
+            { "title": "NFT-коллекции", "slug": "05-token-standards/04-nft-collections" }
+          ]
+        },
+        {
+          "term": "Opcode",
+          "termEn": "Opcode",
+          "definition": "32-битный идентификатор типа сообщения в TON-контрактах. Первые 32 бита тела сообщения определяют, какой обработчик вызвать. Стандартные opcodes: 0x7362d09c (transfer), 0x178d4519 (internal_transfer).",
+          "example": "// Opcode в Tact определяется автоматически\nmessage(0x7362d09c) TokenTransfer {\n    queryId: Int as uint64;\n    amount: Int as coins;\n    destination: Address;\n}",
+          "relatedLessons": [
+            { "title": "Поток передачи Jetton", "slug": "05-token-standards/02-jetton-transfer-flow" }
+          ]
+        },
+        {
+          "term": "Royalty",
+          "termEn": "Royalty",
+          "definition": "Процент от вторичных продаж NFT, выплачиваемый создателю коллекции. В TON роялти определяются на уровне коллекции через стандарт TEP-66 и применяются маркетплейсами.",
+          "relatedLessons": [
+            { "title": "Маркетплейс Getgems", "slug": "05-token-standards/06-getgems-marketplace" }
+          ]
+        },
+        {
+          "term": "SBT",
+          "termEn": "Soulbound Token",
+          "definition": "Непередаваемый токен (TEP-85), привязанный к конкретному адресу. Используется для сертификатов, достижений и удостоверений. Отличается от обычного NFT запретом на передачу владения.",
+          "relatedLessons": [
+            { "title": "SBT и учётные данные", "slug": "05-token-standards/05-sbt-credentials" }
+          ]
+        },
+        {
+          "term": "TEP-62",
+          "termEn": "TEP-62",
+          "definition": "TON Enhancement Proposal, определяющий стандарт NFT-коллекций и отдельных NFT Item. Описывает интерфейсы get-методов, формат метаданных и протокол передачи владения.",
+          "relatedLessons": [
+            { "title": "NFT-коллекции", "slug": "05-token-standards/04-nft-collections" }
+          ]
+        },
+        {
+          "term": "TEP-74",
+          "termEn": "TEP-74",
+          "definition": "TON Enhancement Proposal, определяющий стандарт Jetton (взаимозаменяемых токенов). Описывает архитектуру Master-Wallet, протокол передачи токенов и обязательные get-методы.",
+          "relatedLessons": [
+            { "title": "Архитектура Jetton", "slug": "05-token-standards/01-jetton-architecture" }
+          ]
+        },
+        {
+          "term": "TEP-85",
+          "termEn": "TEP-85",
+          "definition": "TON Enhancement Proposal, определяющий стандарт Soulbound Token. Расширяет TEP-62 (NFT), добавляя запрет на передачу, механизм отзыва и подтверждения привязки к адресу.",
+          "relatedLessons": [
+            { "title": "SBT и учётные данные", "slug": "05-token-standards/05-sbt-credentials" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "defi",
+      "name": "DeFi на TON",
+      "terms": [
+        {
+          "term": "AMM",
+          "termEn": "Automated Market Maker",
+          "definition": "Автоматический маркет-мейкер -- алгоритм ценообразования на основе математической формулы (обычно x*y=k). В TON AMM реализован в DEX-протоколах STONfi и DeDust для обмена Jetton-токенов.",
+          "relatedLessons": [
+            { "title": "Обзор DeFi на TON", "slug": "06-defi-on-ton/01-defi-overview-ton" }
+          ]
+        },
+        {
+          "term": "DEX",
+          "termEn": "Decentralized Exchange",
+          "definition": "Децентрализованная биржа для обмена токенов без посредников. В TON основные DEX -- STONfi и DeDust -- используют AMM с пулами ликвидности и асинхронный обмен через цепочку сообщений.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "DeDust",
+          "termEn": "DeDust",
+          "definition": "DEX-протокол на TON с архитектурой Vault-Pool-Factory. Поддерживает volatile и stable пулы. Vault контракты изолируют активы, обеспечивая безопасность при обменах.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "EVAA",
+          "termEn": "EVAA Protocol",
+          "definition": "Протокол лендинга и заимствования на TON. Позволяет предоставлять активы в кредитные пулы для получения процентов и занимать под залог. Использует динамические процентные ставки.",
+          "relatedLessons": [
+            { "title": "Лендинг: EVAA", "slug": "06-defi-on-ton/03-lending-evaa" }
+          ]
+        },
+        {
+          "term": "LP Token",
+          "termEn": "LP Token (Liquidity Provider Token)",
+          "definition": "Токен, подтверждающий долю провайдера в пуле ликвидности. Выпускается при добавлении ликвидности и сжигается при выводе. Представляет пропорциональную долю обоих активов пула.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "Liquid Staking",
+          "termEn": "Liquid Staking",
+          "definition": "Механизм стейкинга, при котором пользователь получает ликвидный токен-расписку (tsTON, stTON) в обмен на застейканные Toncoin. Позволяет использовать застейканные активы в DeFi-протоколах.",
+          "relatedLessons": [
+            { "title": "Ликвидный стейкинг", "slug": "06-defi-on-ton/05-liquid-staking" }
+          ]
+        },
+        {
+          "term": "Liquidity Pool",
+          "termEn": "Liquidity Pool",
+          "definition": "Пул ликвидности -- смарт-контракт, хранящий пару активов для обменов. Пользователи вносят оба актива в равной стоимости и получают LP-токены. Цена определяется соотношением активов в пуле.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "Nominator Pool",
+          "termEn": "Nominator Pool",
+          "definition": "Смарт-контракт для коллективного стейкинга в TON. Позволяет нескольким номинаторам объединить средства для участия в валидации, делегируя техническую работу оператору пула.",
+          "relatedLessons": [
+            { "title": "Стейкинг и валидаторы", "slug": "06-defi-on-ton/04-staking-validators" }
+          ]
+        },
+        {
+          "term": "Pool Contract",
+          "termEn": "Pool Contract",
+          "definition": "Контракт пула ликвидности в DEX-протоколах TON. Хранит резервы двух активов, выполняет расчёт обменного курса по формуле AMM и выпускает LP-токены.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "Router Contract",
+          "termEn": "Router Contract",
+          "definition": "Контракт-маршрутизатор в DEX STONfi, направляющий запросы на обмен к соответствующим пулам. Принимает Jetton от пользователя и организует цепочку сообщений для выполнения свопа.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "STONfi",
+          "termEn": "STONfi",
+          "definition": "Крупнейший DEX-протокол на TON с архитектурой Router-Pool. Поддерживает обмен Jetton-токенов через AMM пулы ликвидности. Использует цепочку из 5-7 внутренних сообщений для выполнения свопа.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "Vault Contract",
+          "termEn": "Vault Contract",
+          "definition": "Контракт-хранилище в протоколе DeDust, изолирующий активы от логики обмена. Каждый тип актива имеет отдельный Vault, что повышает безопасность при обменах.",
+          "relatedLessons": [
+            { "title": "DEX: STONfi и DeDust", "slug": "06-defi-on-ton/02-dex-stonfi-dedust" }
+          ]
+        },
+        {
+          "term": "stTON",
+          "termEn": "stTON",
+          "definition": "Токен ликвидного стейкинга от протокола Bemo. Представляет застейканные Toncoin с накопленным вознаграждением. Курс stTON к TON растёт со временем.",
+          "relatedLessons": [
+            { "title": "Ликвидный стейкинг", "slug": "06-defi-on-ton/05-liquid-staking" }
+          ]
+        },
+        {
+          "term": "tsTON",
+          "termEn": "tsTON",
+          "definition": "Токен ликвидного стейкинга от протокола Tonstakers. Представляет застейканные Toncoin, которые можно использовать в DeFi-протоколах, продолжая получать стейкинг-вознаграждения.",
+          "relatedLessons": [
+            { "title": "Ликвидный стейкинг", "slug": "06-defi-on-ton/05-liquid-staking" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ton-connect",
+      "name": "TON Connect",
+      "terms": [
+        {
+          "term": "Bridge Protocol",
+          "termEn": "Bridge Protocol",
+          "definition": "Протокол моста в TON Connect, обеспечивающий шифрованную связь между dApp и кошельком. Сообщения шифруются X25519 и передаются через SSE-соединение или HTTP-bridge сервер.",
+          "relatedLessons": [
+            { "title": "Протокол TON Connect", "slug": "07-ton-connect/01-ton-connect-protocol" }
+          ]
+        },
+        {
+          "term": "SSE",
+          "termEn": "Server-Sent Events",
+          "definition": "Технология однонаправленной передачи данных от сервера к клиенту. В TON Connect используется для доставки сообщений от кошелька к dApp через bridge-сервер в реальном времени.",
+          "relatedLessons": [
+            { "title": "Протокол TON Connect", "slug": "07-ton-connect/01-ton-connect-protocol" }
+          ]
+        },
+        {
+          "term": "Session (TON Connect)",
+          "termEn": "Session (TON Connect)",
+          "definition": "Сессия TON Connect -- зашифрованный канал связи между dApp и кошельком. Создаётся при подключении, сохраняется между перезагрузками. Идентифицируется парой X25519 ключей.",
+          "relatedLessons": [
+            { "title": "Протокол TON Connect", "slug": "07-ton-connect/01-ton-connect-protocol" },
+            { "title": "Интеграция кошелька", "slug": "07-ton-connect/02-wallet-integration" }
+          ]
+        },
+        {
+          "term": "TON Connect 2.0",
+          "termEn": "TON Connect 2.0",
+          "definition": "Протокол подключения кошельков к dApp в экосистеме TON. Обеспечивает безопасную аутентификацию, подписание транзакций и обмен данными между приложением и кошельком через зашифрованный мост.",
+          "relatedLessons": [
+            { "title": "Протокол TON Connect", "slug": "07-ton-connect/01-ton-connect-protocol" },
+            { "title": "Интеграция кошелька", "slug": "07-ton-connect/02-wallet-integration" }
+          ]
+        },
+        {
+          "term": "TonConnectButton",
+          "termEn": "TonConnectButton",
+          "definition": "React-компонент из @tonconnect/ui-react для подключения кошелька. Отображает кнопку подключения, QR-код и информацию о подключённом кошельке. Основной UI-элемент интеграции TON Connect.",
+          "example": "// TonConnectButton в React\nimport { TonConnectButton } from\n    '@tonconnect/ui-react';\n\nfunction App() {\n    return <TonConnectButton />;\n}",
+          "relatedLessons": [
+            { "title": "TON Connect React SDK", "slug": "07-ton-connect/05-tonconnect-react-sdk" }
+          ]
+        },
+        {
+          "term": "X25519",
+          "termEn": "X25519",
+          "definition": "Алгоритм обмена ключами на эллиптической кривой Curve25519. В TON Connect используется для создания общего секрета между dApp и кошельком, на основе которого шифруются все сообщения сессии.",
+          "relatedLessons": [
+            { "title": "Протокол TON Connect", "slug": "07-ton-connect/01-ton-connect-protocol" }
+          ]
+        },
+        {
+          "term": "manifest.json (TON Connect)",
+          "termEn": "manifest.json (TON Connect)",
+          "definition": "Файл манифеста dApp для TON Connect. Содержит имя приложения, URL, иконку. Кошелёк отображает эту информацию пользователю при запросе на подключение для идентификации dApp.",
+          "relatedLessons": [
+            { "title": "Интеграция кошелька", "slug": "07-ton-connect/02-wallet-integration" }
+          ]
+        },
+        {
+          "term": "ton_proof",
+          "termEn": "ton_proof",
+          "definition": "Механизм аутентификации в TON Connect, подтверждающий владение кошельком. Кошелёк подписывает challenge от dApp приватным ключом. Бэкенд верифицирует подпись для авторизации пользователя.",
+          "relatedLessons": [
+            { "title": "Аутентификация dApp", "slug": "07-ton-connect/04-dapp-authentication" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mini-apps",
+      "name": "Telegram Mini Apps",
+      "terms": [
+        {
+          "term": "BackButton",
+          "termEn": "BackButton",
+          "definition": "Кнопка навигации назад в интерфейсе Telegram Mini App. Управляется через WebApp.BackButton API. Позволяет реализовать внутреннюю навигацию приложения с интеграцией в UI Telegram.",
+          "relatedLessons": [
+            { "title": "Темизация и UI-контролы", "slug": "08-telegram-mini-apps/03-theming-ui-controls" }
+          ]
+        },
+        {
+          "term": "HMAC-SHA256 Validation",
+          "termEn": "HMAC-SHA256 Validation",
+          "definition": "Метод проверки подлинности initData от Telegram. Бэкенд вычисляет HMAC-SHA256 от строки параметров initData с ключом, производным от токена бота. Совпадение хешей подтверждает, что данные не подделаны.",
+          "example": "// Проверка initData на сервере\nconst secret = crypto\n    .createHmac('sha256', 'WebAppData')\n    .update(BOT_TOKEN)\n    .digest();\nconst hash = crypto\n    .createHmac('sha256', secret)\n    .update(dataCheckString)\n    .digest('hex');",
+          "relatedLessons": [
+            { "title": "Архитектура Mini App", "slug": "08-telegram-mini-apps/01-mini-app-architecture" }
+          ]
+        },
+        {
+          "term": "MainButton",
+          "termEn": "MainButton",
+          "definition": "Основная кнопка действия внизу экрана Telegram Mini App. Настраивается через WebApp.MainButton API -- текст, цвет, прогресс. Используется для ключевых действий: оплата, подтверждение, отправка.",
+          "example": "// MainButton в Mini App\nTelegram.WebApp.MainButton\n    .setText('Оплатить')\n    .show()\n    .onClick(() => processPayment());",
+          "relatedLessons": [
+            { "title": "Темизация и UI-контролы", "slug": "08-telegram-mini-apps/03-theming-ui-controls" }
+          ]
+        },
+        {
+          "term": "Telegram Mini App",
+          "termEn": "Telegram Mini App (TMA)",
+          "definition": "Веб-приложение, работающее внутри Telegram через WebView. Имеет доступ к Telegram API, данным пользователя и нативным UI-элементам. Может интегрироваться с TON для платежей через TON Connect.",
+          "relatedLessons": [
+            { "title": "Архитектура Mini App", "slug": "08-telegram-mini-apps/01-mini-app-architecture" },
+            { "title": "WebApp API и жизненный цикл", "slug": "08-telegram-mini-apps/02-webapp-api-lifecycle" }
+          ]
+        },
+        {
+          "term": "Telegram Stars",
+          "termEn": "Telegram Stars (XTR)",
+          "definition": "Внутренняя валюта Telegram для покупок в Mini Apps и ботах. Позволяет принимать платежи без внешних платёжных систем. Курс фиксирован Telegram, вывод через Fragment.",
+          "relatedLessons": [
+            { "title": "Платежи TON и Stars", "slug": "08-telegram-mini-apps/04-ton-payments-stars" }
+          ]
+        },
+        {
+          "term": "WebApp API",
+          "termEn": "WebApp API",
+          "definition": "JavaScript API, предоставляемый Telegram через объект window.Telegram.WebApp. Позволяет Mini App взаимодействовать с клиентом Telegram: получать данные пользователя, управлять UI, открывать ссылки.",
+          "relatedLessons": [
+            { "title": "WebApp API и жизненный цикл", "slug": "08-telegram-mini-apps/02-webapp-api-lifecycle" }
+          ]
+        },
+        {
+          "term": "initData",
+          "termEn": "initData",
+          "definition": "Строка с данными инициализации Mini App, передаваемая Telegram. Содержит информацию о пользователе, чате, времени запуска и хеш для верификации. Используется для аутентификации пользователя на бэкенде.",
+          "relatedLessons": [
+            { "title": "Архитектура Mini App", "slug": "08-telegram-mini-apps/01-mini-app-architecture" },
+            { "title": "WebApp API и жизненный цикл", "slug": "08-telegram-mini-apps/02-webapp-api-lifecycle" }
+          ]
+        },
+        {
+          "term": "pre_checkout_query",
+          "termEn": "pre_checkout_query",
+          "definition": "Событие Bot API, отправляемое перед завершением платежа Stars. Бот должен ответить answerPreCheckoutQuery в течение 10 секунд для подтверждения или отклонения платежа.",
+          "relatedLessons": [
+            { "title": "Платежи TON и Stars", "slug": "08-telegram-mini-apps/04-ton-payments-stars" }
+          ]
+        },
+        {
+          "term": "sendInvoice",
+          "termEn": "sendInvoice",
+          "definition": "Метод Bot API для отправки счёта на оплату в Stars. Создаёт кнопку оплаты в чате или Mini App. Принимает описание товара, сумму в Stars и payload для идентификации покупки.",
+          "relatedLessons": [
+            { "title": "Платежи TON и Stars", "slug": "08-telegram-mini-apps/04-ton-payments-stars" }
+          ]
+        },
+        {
+          "term": "web_app_data",
+          "termEn": "web_app_data",
+          "definition": "Метод отправки данных из Mini App в бот через Telegram.WebApp.sendData(). Данные поступают как web_app_data в сообщении бота. Ограничение: работает только при открытии через keyboard button.",
+          "relatedLessons": [
+            { "title": "Интеграция с ботом", "slug": "08-telegram-mini-apps/06-bot-integration" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ton-services",
+      "name": "Сервисы TON",
+      "terms": [
+        {
+          "term": ".ton Domain",
+          "termEn": ".ton Domain",
+          "definition": "Доменное имя в системе TON DNS, привязанное к адресу кошелька или сайта. Приобретается через аукцион на DNS-маркетплейсе. Хранится как NFT и может быть передано другому владельцу.",
+          "relatedLessons": [
+            { "title": "TON DNS", "slug": "09-ton-services/01-ton-dns" }
+          ]
+        },
+        {
+          "term": "ADNL",
+          "termEn": "Abstract Datagram Network Layer",
+          "definition": "Низкоуровневый сетевой протокол TON для P2P-коммуникации. Обеспечивает шифрование, маршрутизацию и NAT-обход. Используется TON Proxy, TON Storage и узлами сети для безопасного обмена данными.",
+          "relatedLessons": [
+            { "title": "TON Proxy и Sites", "slug": "09-ton-services/03-ton-proxy-sites" }
+          ]
+        },
+        {
+          "term": "Bag ID",
+          "termEn": "Bag ID",
+          "definition": "Уникальный идентификатор набора файлов в TON Storage, вычисляемый как хеш merkle-дерева содержимого. Используется для адресации и верификации данных в децентрализованном хранилище.",
+          "relatedLessons": [
+            { "title": "TON Storage", "slug": "09-ton-services/02-ton-storage" }
+          ]
+        },
+        {
+          "term": "DHT",
+          "termEn": "Distributed Hash Table",
+          "definition": "Распределённая хеш-таблица TON на основе протокола Kademlia. Хранит соответствия ADNL-адресов и IP-адресов узлов, маршрутную информацию для TON Storage и данные TON DNS.",
+          "relatedLessons": [
+            { "title": "TON Proxy и Sites", "slug": "09-ton-services/03-ton-proxy-sites" }
+          ]
+        },
+        {
+          "term": "DNS Resolver",
+          "termEn": "DNS Resolver",
+          "definition": "Смарт-контракт в TON DNS, отвечающий за разрешение доменных имён. Корневой resolver хранится в конфигурации сети. Поддоменные resolver-ы могут быть настроены владельцами доменов.",
+          "relatedLessons": [
+            { "title": "TON DNS", "slug": "09-ton-services/01-ton-dns" }
+          ]
+        },
+        {
+          "term": "RLDP",
+          "termEn": "Reliable Large Datagram Protocol",
+          "definition": "Протокол надёжной передачи больших данных поверх ADNL. Обеспечивает гарантированную доставку, разбиение на пакеты и сборку. Используется TON Storage и TON Sites для передачи файлов.",
+          "relatedLessons": [
+            { "title": "TON Proxy и Sites", "slug": "09-ton-services/03-ton-proxy-sites" }
+          ]
+        },
+        {
+          "term": "TEP-81",
+          "termEn": "TEP-81",
+          "definition": "TON Enhancement Proposal, определяющий стандарт TON DNS. Описывает формат DNS-записей в смарт-контрактах, типы записей (wallet, site, storage) и процесс разрешения доменных имён.",
+          "relatedLessons": [
+            { "title": "TON DNS", "slug": "09-ton-services/01-ton-dns" }
+          ]
+        },
+        {
+          "term": "TON DNS",
+          "termEn": "TON DNS",
+          "definition": "Децентрализованная система доменных имён TON, хранящая DNS-записи в смарт-контрактах. Позволяет привязывать .ton домены к адресам кошельков, сайтов и хранилищ. Домены являются NFT.",
+          "relatedLessons": [
+            { "title": "TON DNS", "slug": "09-ton-services/01-ton-dns" }
+          ]
+        },
+        {
+          "term": "TON Proxy",
+          "termEn": "TON Proxy",
+          "definition": "Децентрализованный прокси-сервис TON на основе ADNL. Обеспечивает анонимный доступ к TON Sites и обычному интернету. Работает через сеть промежуточных узлов с шифрованием трафика.",
+          "relatedLessons": [
+            { "title": "TON Proxy и Sites", "slug": "09-ton-services/03-ton-proxy-sites" }
+          ]
+        },
+        {
+          "term": "TON Sites",
+          "termEn": "TON Sites",
+          "definition": "Децентрализованные веб-сайты, доступные через TON Proxy по ADNL-адресу или .ton домену. Не требуют традиционного хостинга и DNS. Контент передаётся через протокол RLDP.",
+          "relatedLessons": [
+            { "title": "TON Proxy и Sites", "slug": "09-ton-services/03-ton-proxy-sites" }
+          ]
+        },
+        {
+          "term": "TON Storage",
+          "termEn": "TON Storage",
+          "definition": "Децентрализованное файловое хранилище TON, работающее по принципу BitTorrent. Файлы разбиваются на части, распределяются по узлам сети. Адресация по Bag ID (хеш содержимого).",
+          "relatedLessons": [
+            { "title": "TON Storage", "slug": "09-ton-services/02-ton-storage" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Безопасность",
+      "terms": [
+        {
+          "term": "Audit Checklist",
+          "termEn": "Audit Checklist",
+          "definition": "Контрольный список проверок безопасности для смарт-контрактов TON. Включает проверки: обработка bounced-сообщений, валидация газа, целочисленные переполнения, гонки состояний, контроль доступа.",
+          "relatedLessons": [
+            { "title": "Чеклист аудита", "slug": "10-security/06-audit-checklist" }
+          ]
+        },
+        {
+          "term": "Bounced Message Handling",
+          "termEn": "Bounced Message Handling",
+          "definition": "Обработка возвращённых сообщений в смарт-контрактах TON. Если отправленное сообщение вызвало ошибку, контракт-отправитель получает bounced-сообщение и должен откатить изменения состояния.",
+          "example": "// Обработка bounced в Tact\nbounced(msg: bounced<TokenTransfer>) {\n    // Откатить баланс\n    self.balance += msg.amount;\n}",
+          "relatedLessons": [
+            { "title": "Обработка bounced-сообщений", "slug": "10-security/01-bounced-messages" }
+          ]
+        },
+        {
+          "term": "Code Upgrade",
+          "termEn": "Code Upgrade",
+          "definition": "Механизм обновления кода смарт-контракта в TON через set_code(). Позволяет исправлять баги и добавлять функциональность после деплоя. Требует строгого контроля доступа -- только owner должен иметь право на обновление.",
+          "relatedLessons": [
+            { "title": "Production-контракты", "slug": "10-security/05-production-contracts" }
+          ]
+        },
+        {
+          "term": "Excess Return",
+          "termEn": "Excess Return (0xd53276db)",
+          "definition": "Паттерн возврата неиспользованного газа отправителю через сообщение с opcode 0xd53276db. Предотвращает накопление избыточных средств в промежуточных контрактах при цепочках сообщений.",
+          "example": "// Возврат excess в Tact\nsend(SendParameters{\n    to: sender(),\n    value: 0,\n    mode: SendRemainingValue,\n    body: Excesses{queryId: msg.queryId}\n        .toCell()\n});",
+          "relatedLessons": [
+            { "title": "Управление газом", "slug": "10-security/02-gas-management" }
+          ]
+        },
+        {
+          "term": "Gas Validation",
+          "termEn": "Gas Validation",
+          "definition": "Проверка достаточности газа перед выполнением операций в контракте. Без валидации контракт может выполнить часть логики и остановиться, оставив состояние в некорректном промежуточном виде.",
+          "example": "// Валидация газа в Tact\nreceive(msg: Transfer) {\n    require(context().value >= ton(\"0.05\"),\n        \"Insufficient gas\");\n    // ... логика перевода\n}",
+          "relatedLessons": [
+            { "title": "Управление газом", "slug": "10-security/02-gas-management" }
+          ]
+        },
+        {
+          "term": "Integer Overflow",
+          "termEn": "Integer Overflow",
+          "definition": "Ошибка переполнения целого числа, когда результат арифметической операции выходит за границы типа. TVM использует 257-битные целые, но при сериализации в ячейки диапазон ограничивается (uint32, coins и др.).",
+          "relatedLessons": [
+            { "title": "Целочисленные ловушки", "slug": "10-security/03-integer-pitfalls" }
+          ]
+        },
+        {
+          "term": "Replay Attack",
+          "termEn": "Replay Attack",
+          "definition": "Атака повторного воспроизведения, при которой злоумышленник повторно отправляет перехваченное сообщение. В TON защита реализуется через seqno (порядковый номер) в кошельках и проверку query_id в контрактах.",
+          "relatedLessons": [
+            { "title": "Асинхронные гонки состояний", "slug": "10-security/04-async-race-conditions" }
+          ]
+        },
+        {
+          "term": "TOCTOU",
+          "termEn": "Time-of-Check to Time-of-Use",
+          "definition": "Уязвимость гонки состояний: между проверкой условия и его использованием состояние может измениться. В TON особенно актуально из-за асинхронности -- между отправкой и доставкой сообщения состояние контракта-получателя может обновиться.",
+          "relatedLessons": [
+            { "title": "Асинхронные гонки состояний", "slug": "10-security/04-async-race-conditions" }
+          ]
+        },
+        {
+          "term": "msg_value",
+          "termEn": "msg_value",
+          "definition": "Количество Toncoin, приложенное к входящему сообщению. Используется для оплаты газа вычислений и пересылки дочерних сообщений. Корректная проверка msg_value -- ключевой паттерн безопасности.",
+          "relatedLessons": [
+            { "title": "Управление газом", "slug": "10-security/02-gas-management" }
+          ]
+        },
+        {
+          "term": "seqno",
+          "termEn": "seqno (Sequence Number)",
+          "definition": "Порядковый номер транзакции кошелька TON. Инкрементируется после каждого external message. Защищает от replay-атак: сообщение с уже использованным seqno отклоняется.",
+          "relatedLessons": [
+            { "title": "Асинхронные гонки состояний", "slug": "10-security/04-async-race-conditions" },
+            { "title": "Обработка bounced-сообщений", "slug": "10-security/01-bounced-messages" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools-infra",
+      "name": "Инструменты и инфраструктура",
+      "terms": [
+        {
+          "term": "Faucet",
+          "termEn": "Faucet",
+          "definition": "Сервис раздачи тестовых Toncoin для разработки в testnet. Позволяет бесплатно получить токены для тестирования деплоя и взаимодействия с контрактами. Доступен через @testgiver_ton_bot в Telegram.",
+          "relatedLessons": [
+            { "title": "Деплой в testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+          ]
+        },
+        {
+          "term": "TON Web IDE",
+          "termEn": "TON Web IDE",
+          "definition": "Браузерная среда разработки для смарт-контрактов TON. Поддерживает написание, компиляцию и деплой контрактов на Tact и FunC прямо в браузере без установки инструментов.",
+          "relatedLessons": [
+            { "title": "Blueprint toolchain", "slug": "03-smart-contracts-tact/03-blueprint-toolchain" }
+          ]
+        },
+        {
+          "term": "Testnet",
+          "termEn": "Testnet",
+          "definition": "Тестовая сеть TON для разработки и отладки. Полностью копирует mainnet, но использует тестовые токены без реальной стоимости. Адреса testnet маркируются флагом testOnly.",
+          "relatedLessons": [
+            { "title": "Деплой в testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+          ]
+        },
+        {
+          "term": "Tonkeeper",
+          "termEn": "Tonkeeper",
+          "definition": "Популярный криптокошелёк для экосистемы TON. Поддерживает TON Connect 2.0, отправку транзакций, просмотр NFT и взаимодействие с dApps. Доступен как мобильное приложение и расширение браузера.",
+          "relatedLessons": [
+            { "title": "Интеграция кошелька", "slug": "07-ton-connect/02-wallet-integration" },
+            { "title": "Обзор TON", "slug": "01-ton-architecture/01-ton-overview" }
+          ]
+        },
+        {
+          "term": "Tonviewer",
+          "termEn": "Tonviewer",
+          "definition": "Обозреватель блокчейна TON (block explorer). Позволяет просматривать транзакции, балансы аккаунтов, код контрактов и трассировку сообщений. Незаменимый инструмент для отладки контрактов.",
+          "relatedLessons": [
+            { "title": "Обзор TON", "slug": "01-ton-architecture/01-ton-overview" },
+            { "title": "Деплой в testnet", "slug": "03-smart-contracts-tact/08-deployment-testnet" }
+          ]
+        },
+        {
+          "term": "toncenter API",
+          "termEn": "toncenter API",
+          "definition": "HTTP API для взаимодействия с блокчейном TON. Предоставляет методы для отправки транзакций, запроса состояния аккаунтов, вызова get-методов контрактов. Используется dApps и ботами для программного доступа к сети.",
+          "relatedLessons": [
+            { "title": "Отправка транзакций", "slug": "07-ton-connect/03-sending-transactions" },
+            { "title": "Обзор TON", "slug": "01-ton-architecture/01-ton-overview" }
+          ]
+        }
+      ]
+    }
+  ]
+}

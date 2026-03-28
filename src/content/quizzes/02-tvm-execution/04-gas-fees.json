@@ -1,0 +1,140 @@
+{
+  "lessonSlug": "02-tvm-execution/04-gas-fees",
+  "moduleId": "02-tvm-execution",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m02-04",
+    "description": "Use IDs: ton-m02-04-q1, ton-m02-04-q2, ... for MC/TF; ton-m02-04-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m02-04-q1",
+      "type": "multiple-choice",
+      "question": "Какой тип комиссии уникален для TON и отсутствует в Ethereum?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Gas fee (комиссия за вычисления)"
+        },
+        {
+          "id": "b",
+          "text": "Base fee (базовая комиссия блока)"
+        },
+        {
+          "id": "c",
+          "text": "Priority fee (приоритетная комиссия)"
+        },
+        {
+          "id": "d",
+          "text": "Storage fee (комиссия за хранение состояния контракта)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Storage fees -- уникальная комиссия TON. Каждый контракт платит за хранение своего состояния пропорционально размеру данных (биты и ячейки). Комиссия списывается автоматически при каждой транзакции. Если баланс ниже минимума -- контракт замораживается.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m02-04-q2",
+      "type": "multiple-choice",
+      "question": "Контракт A отправляет internal сообщение контракту B, прикрепив 0.05 TON. Из каких средств контракт B оплатит gas за обработку этого сообщения?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Из 0.05 TON, прикреплённых к сообщению отправителем"
+        },
+        {
+          "id": "b",
+          "text": "Из собственного баланса контракта B"
+        },
+        {
+          "id": "c",
+          "text": "Gas оплачивается валидатором"
+        },
+        {
+          "id": "d",
+          "text": "Gas вычитается из баланса отправителя ретроактивно"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "При internal сообщениях gas оплачивается из TON, прикреплённых к сообщению. Контракт B использует 0.05 TON для оплаты своего gas и может прикрепить оставшийся TON к исходящим сообщениям. Каждое сообщение несёт свой 'бюджет'.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m02-04-q3",
+      "type": "multiple-choice",
+      "question": "Формула storage fee: cells * cell_price + bits * bit_price (за период с последней транзакции). Контракт хранит 100 ячеек и не получает транзакций 6 месяцев. Что произойдёт?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Storage fee списывается ежедневно автоматически"
+        },
+        {
+          "id": "b",
+          "text": "Storage fee спишется только при следующей транзакции за весь период простоя"
+        },
+        {
+          "id": "c",
+          "text": "Контракт освобождается от storage fees после 30 дней неактивности"
+        },
+        {
+          "id": "d",
+          "text": "Валидаторы удалят контракт через 3 месяца"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Storage fee в TON списывается при каждой транзакции за период с момента последней транзакции. За 6 месяцев простоя накопится значительная сумма, которая спишется при следующей входящей транзакции. Если баланс недостаточен -- контракт замораживается.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m02-04-q4",
+      "type": "multiple-choice",
+      "question": "Стоимость газа в TON фиксирована конфигурацией сети (1 gas ~ 1000 нано-TON). Чем это отличается от модели Ethereum?",
+      "options": [
+        {
+          "id": "a",
+          "text": "В Ethereum газ тоже фиксирован -- разницы нет"
+        },
+        {
+          "id": "b",
+          "text": "В TON газ дороже, чем в Ethereum"
+        },
+        {
+          "id": "c",
+          "text": "В Ethereum стоимость газа определяется аукционом (base fee + priority fee по EIP-1559), а в TON -- параметрами конфигурации сети"
+        },
+        {
+          "id": "d",
+          "text": "В Ethereum нет понятия газа"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "В Ethereum стоимость газа определяется рыночным механизмом EIP-1559 (base fee растёт при загрузке сети + priority fee для приоритетной обработки). В TON цена газа фиксирована конфигурацией сети -- нет аукциона за включение в блок.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m02-04-q5",
+      "type": "multiple-choice",
+      "question": "Контракт получает internal сообщение с bounce: true и 0.5 TON. Во время compute phase контракт выбрасывает ошибку (exit_code = 100). В каком порядке произойдут события и что получит отправитель?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Credit → Storage → Compute (ошибка) → Bounce: отправитель получает полные 0.5 TON обратно"
+        },
+        {
+          "id": "b",
+          "text": "Compute (ошибка) → все TON возвращаются отправителю без вычетов"
+        },
+        {
+          "id": "c",
+          "text": "Storage → Credit → Compute (ошибка) → 0.5 TON остаются на балансе контракта-получателя"
+        },
+        {
+          "id": "d",
+          "text": "Storage → Credit → Compute (ошибка) → Action (отменена) → Bounce: отправитель получит bounce-сообщение с оставшимися TON за вычетом storage и gas fees"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Фазы идут строго последовательно: Storage (списание накопленных storage fees) → Credit (зачисление 0.5 TON) → Compute (ошибка на exit_code 100, out_actions отброшены) → Action (пропущена) → Bounce (генерация bounce-сообщения с оставшимися TON). Отправитель получит меньше 0.5 TON из-за storage и gas.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

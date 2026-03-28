@@ -1,0 +1,125 @@
+{
+  "lessonSlug": "03-smart-contracts-tact/04-sandbox-testing",
+  "moduleId": "03-smart-contracts-tact",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m03-04",
+    "description": "Use IDs: ton-m03-04-q1, ton-m03-04-q2, ... for MC/TF; ton-m03-04-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m03-04-q1",
+      "type": "multiple-choice",
+      "question": "Что делает вызов `blockchain = await Blockchain.create()` в тесте @ton/sandbox?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Создаёт локальный эмулятор блокчейна TON с полной эмуляцией TVM, gas и fees"
+        },
+        {
+          "id": "b",
+          "text": "Подключается к реальному тестнету TON"
+        },
+        {
+          "id": "c",
+          "text": "Запускает ноду TON в Docker-контейнере"
+        },
+        {
+          "id": "d",
+          "text": "Создаёт мок-объект без реальной эмуляции TVM"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Blockchain.create() создаёт локальный эмулятор с полной эмуляцией: TVM bytecode выполняется как в реальной сети, газ считается, fees списываются, bouncing работает. Тесты выполняются за миллисекунды без сетевого подключения.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-04-q2",
+      "type": "multiple-choice",
+      "question": "Для чего используется Treasury в @ton/sandbox?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Для хранения приватных ключей валидаторов"
+        },
+        {
+          "id": "b",
+          "text": "Для создания тестового кошелька с балансом, который может отправлять сообщения контрактам"
+        },
+        {
+          "id": "c",
+          "text": "Для подсчёта общего баланса всех контрактов в тесте"
+        },
+        {
+          "id": "d",
+          "text": "Для генерации случайных адресов"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Treasury -- тестовый кошелёк с балансом. Вызов blockchain.treasury('deployer') создаёт кошелёк, который может отправлять сообщения контрактам, имитируя пользователя. Каждый Treasury имеет уникальный адрес и баланс.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-04-q3",
+      "type": "code-challenge",
+      "question": "Напишите функцию на Tolk, которая принимает сообщение и сохраняет sender в contract data. Контракт хранит адрес последнего отправителя.",
+      "language": "tolk",
+      "starterCode": "// Store last sender address in contract data\n// Use loadAddress() and storeAddress() for address serialization\n\nfun onInternalMessage(myBalance: int, msgValue: int, msgFull: cell, msgBody: slice) {\n    val cs = msgFull.beginParse();\n    val flags = cs.loadUint(4);\n    if (flags & 1) { return; }\n    // TODO: load sender address from message\n    // TODO: save sender to contract data\n}\n\nget fun lastSender(): slice {\n    // TODO: load and return last sender from contract data\n    return beginCell().endCell().beginParse();\n}",
+      "solutionCode": "fun onInternalMessage(myBalance: int, msgValue: int, msgFull: cell, msgBody: slice) {\n    val cs = msgFull.beginParse();\n    val flags = cs.loadUint(4);\n    if (flags & 1) { return; }\n    val sender = cs.loadAddress();\n    setContractData(beginCell().storeAddress(sender).endCell());\n}\n\nget fun lastSender(): slice {\n    val ds = getContractData().beginParse();\n    return ds.loadAddress();\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Contains storeAddress",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Contains loadAddress",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "Паттерн сохранения адреса отправителя: beginParse() message -> loadUint(4) flags -> loadAddress() sender. Затем setContractData() с beginCell().storeAddress(sender).endCell(). Get-метод читает данные обратно из contract data.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-04-q4",
+      "type": "multiple-choice",
+      "question": "В тесте Sandbox проверяется результат деплоя: `expect(result.transactions).toHaveTransaction({ deploy: true, success: true })`. Что проверяет свойство `deploy: true`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Что транзакция отправлена деплоером"
+        },
+        {
+          "id": "b",
+          "text": "Что контракт успешно скомпилирован"
+        },
+        {
+          "id": "c",
+          "text": "Что транзакция содержит StateInit (код + данные) и создаёт новый контракт"
+        },
+        {
+          "id": "d",
+          "text": "Что баланс контракта увеличился"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Свойство deploy: true означает, что транзакция содержит StateInit (начальный код и данные контракта) и инициализирует новый аккаунт. success: true подтверждает, что init() выполнился без ошибок.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

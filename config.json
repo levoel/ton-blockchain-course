@@ -1,0 +1,25 @@
+{
+  "id": "ton-blockchain",
+  "title": "TON Blockchain Ecosystem",
+  "description": "Полный курс по экосистеме TON — от архитектуры блокчейна до смарт-контрактов на Tact/FunC, DeFi, TON Connect и Telegram Mini Apps",
+  "author": "Lev Neganov",
+  "difficulty": "intermediate",
+  "language": "ru",
+  "version": "1.0.0",
+  "modules": [
+    { "id": "00-course-intro", "title": "Введение в курс" },
+    { "id": "01-ton-architecture", "title": "Архитектура TON" },
+    { "id": "02-tvm-execution", "title": "TVM и Исполнение" },
+    { "id": "03-smart-contracts-tact", "title": "Смарт-контракты (Tact)" },
+    { "id": "04-smart-contracts-func", "title": "Смарт-контракты (FunC/Tolk)" },
+    { "id": "05-token-standards", "title": "Стандарты Токенов" },
+    { "id": "06-defi-on-ton", "title": "DeFi на TON" },
+    { "id": "07-ton-connect", "title": "TON Connect и dApps" },
+    { "id": "08-telegram-mini-apps", "title": "Telegram Mini Apps" },
+    { "id": "09-ton-services", "title": "Сервисы TON" },
+    { "id": "10-security", "title": "Безопасность" },
+    { "id": "11-production-infrastructure", "title": "Продакшн-инфраструктура" }
+  ],
+  "tags": ["ton", "blockchain", "tact", "func", "tolk", "defi", "telegram", "smart-contracts", "tvm"],
+  "estimatedHours": 60
+}

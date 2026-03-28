@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "09-ton-services/03-ton-proxy-sites",
+  "moduleId": "09-ton-services",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m09-03",
+    "description": "Use IDs: ton-m09-03-q1, ton-m09-03-q2, ... for MC/TF; ton-m09-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m09-03-q1",
+      "type": "multiple-choice",
+      "question": "Что такое ADNL и какую роль он играет в экосистеме TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ADNL -- альтернативный DNS для TON"
+        },
+        {
+          "id": "b",
+          "text": "ADNL (Abstract Datagram Network Layer) -- оверлейный протокол поверх UDP с 256-битной адресацией вместо IP, end-to-end шифрованием; фундамент для TON DNS, Storage, Proxy и Sites"
+        },
+        {
+          "id": "c",
+          "text": "ADNL -- протокол для передачи транзакций между валидаторами"
+        },
+        {
+          "id": "d",
+          "text": "ADNL -- формат хранения данных в ячейках блокчейна"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "ADNL -- сетевой фундамент TON. Работает поверх UDP и создаёт абстрактный уровень: узлы идентифицируются 256-битными адресами (не IP), все коммуникации зашифрованы end-to-end. Поверх ADNL: DHT (обнаружение), RLDP (передача данных), и все сервисы: TON DNS, Storage, Proxy, Sites.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m09-03-q2",
+      "type": "multiple-choice",
+      "question": "Как TON Proxy позволяет обычному браузеру получить доступ к .ton сайтам?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON Proxy модифицирует DNS-записи в системе пользователя"
+        },
+        {
+          "id": "b",
+          "text": "TON Proxy -- расширение для браузера"
+        },
+        {
+          "id": "c",
+          "text": "TON Proxy -- HTTP-прокси, который принимает обычные HTTP-запросы от браузера и маршрутизирует их через ADNL-сеть к TON Site, выступая мостом между интернетом и ADNL"
+        },
+        {
+          "id": "d",
+          "text": "Браузер напрямую подключается к ADNL без прокси"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "TON Proxy -- HTTP-прокси, выступающий мостом: браузер отправляет обычный HTTP-запрос, Proxy разрешает .ton домен через TON DNS, получает ADNL-адрес TON Site, маршрутизирует запрос через ADNL-сеть (RLDP) и возвращает ответ браузеру. Пользователь видит обычную веб-страницу, не зная о ADNL.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m09-03-q3",
+      "type": "multiple-choice",
+      "question": "Почему TON Sites обеспечивают устойчивость к цензуре?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON Sites хостятся на серверах Telegram, которые не подчиняются регуляторам"
+        },
+        {
+          "id": "b",
+          "text": "TON Sites не могут быть заблокированы, потому что используют HTTPS"
+        },
+        {
+          "id": "c",
+          "text": "TON Sites зашифрованы и не могут быть прочитаны"
+        },
+        {
+          "id": "d",
+          "text": "TON Sites используют ADNL-адреса вместо IP -- реальное местоположение сервера скрыто, контент децентрализован через Storage, домены -- NFT на блокчейне, которые невозможно отобрать через регистратора"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Устойчивость к цензуре обеспечивается тремя слоями: (1) ADNL скрывает реальный IP-адрес сервера -- заблокировать конкретный IP невозможно, (2) контент хранится в TON Storage на множестве узлов -- нет единой точки отказа, (3) .ton домены -- NFT на блокчейне -- нет регистратора, который может отобрать домен по решению суда.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m09-03-q4",
+      "type": "multiple-choice",
+      "question": "Каков стек протоколов TON от базового транспорта до сервисов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "UDP -> ADNL (адресация, шифрование) -> DHT (обнаружение) -> RLDP (надёжная передача) -> Сервисы (DNS, Storage, Sites)"
+        },
+        {
+          "id": "b",
+          "text": "HTTP -> HTTPS -> WebSocket -> Сервисы"
+        },
+        {
+          "id": "c",
+          "text": "TCP -> TLS -> gRPC -> Сервисы"
+        },
+        {
+          "id": "d",
+          "text": "ADNL -> UDP -> TCP -> Сервисы"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Стек протоколов TON (снизу вверх): (1) UDP -- обычный интернет, (2) ADNL -- абстрактная адресация + шифрование, (3) DHT -- обнаружение узлов и маршрутизация, (4) RLDP -- надёжная передача больших данных, (5) Сервисы: TON DNS, TON Storage, TON Proxy, TON Sites. Все сервисы используют один и тот же ADNL-фундамент.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

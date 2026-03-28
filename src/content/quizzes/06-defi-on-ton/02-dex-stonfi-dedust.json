@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "06-defi-on-ton/02-dex-stonfi-dedust",
+  "moduleId": "06-defi-on-ton",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m06-02",
+    "description": "Use IDs: ton-m06-02-q1, ton-m06-02-q2, ... for MC/TF; ton-m06-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m06-02-q1",
+      "type": "multiple-choice",
+      "question": "Пользователь хочет обменять USDT на TON через STONfi v2. Какова минимальная последовательность сообщений для swap?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 сообщения: User -> Pool -> User"
+        },
+        {
+          "id": "b",
+          "text": "4 сообщения: User -> Router -> Pool -> User"
+        },
+        {
+          "id": "c",
+          "text": "1 транзакция: User -> Router.swap() (как на Uniswap)"
+        },
+        {
+          "id": "d",
+          "text": "6 сообщений: User -> Jetton Wallet User -> Jetton Wallet Router -> Pool -> Jetton Wallet Pool -> Jetton Wallet User + excesses"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "На STONfi v2 swap требует минимум 6 сообщений: (1) User -> свой Jetton Wallet USDT (transfer), (2) Jetton Wallet User -> Jetton Wallet Router (internal_transfer), (3) Router -> Pool (swap_request), (4) Pool -> Jetton Wallet TON Pool (transfer результата), (5) Jetton Wallet Pool -> Jetton Wallet TON User, (6) Pool -> User (excesses). Каждое сообщение -- отдельная транзакция в асинхронной модели TON.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m06-02-q2",
+      "type": "multiple-choice",
+      "question": "В чём ключевое архитектурное отличие DeDust от STONfi v2 в хранении резервов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "STONfi хранит резервы обоих токенов в Pool контракте, DeDust разделяет хранение (отдельные Vault на каждый токен) и AMM-математику (Pool)"
+        },
+        {
+          "id": "b",
+          "text": "DeDust хранит все резервы в одном центральном контракте Factory"
+        },
+        {
+          "id": "c",
+          "text": "STONfi использует off-chain хранение резервов"
+        },
+        {
+          "id": "d",
+          "text": "DeDust не использует AMM, а работает как orderbook"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "В STONfi v2 Pool контракт одновременно хранит резервы обоих токенов и выполняет AMM-расчёты. В DeDust архитектура разделена: Vault контракты хранят резервы (один Vault на каждый тип токена), а Pool занимается только AMM-математикой. Обе архитектуры используют формулу x*y=k, но по-разному распределяют ответственность между контрактами.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m06-02-q3",
+      "type": "multiple-choice",
+      "question": "LP-токены на STONfi v2 реализованы как Jetton (TEP-74). Какое архитектурное следствие это имеет?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LP-токены хранятся централизованно в Pool контракте"
+        },
+        {
+          "id": "b",
+          "text": "У каждого LP-провайдера свой LP Wallet контракт, LP-токены можно передавать и использовать в DeFi как обычные Jetton"
+        },
+        {
+          "id": "c",
+          "text": "LP-токены нельзя передавать между пользователями"
+        },
+        {
+          "id": "d",
+          "text": "LP-токены существуют только на masterchain"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "LP-токены как Jetton означают шардированную архитектуру: у каждого LP-провайдера свой LP Wallet контракт с балансом его доли. LP-токены можно передавать как обычные Jetton, использовать как залог в lending-протоколах (EVAA), торговать на других DEX. Это DeFi-композиция -- ключевое преимущество Jetton-стандарта.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m06-02-q4",
+      "type": "multiple-choice",
+      "question": "Пул содержит 100,000 USDT (x) и 50,000 TON (y). Сколько TON получит пользователь за 10,000 USDT по формуле constant product (без комиссии)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "5,000 TON -- пропорционально текущей цене"
+        },
+        {
+          "id": "b",
+          "text": "10,000 TON -- курс 1:1"
+        },
+        {
+          "id": "c",
+          "text": "Примерно 4,545 TON -- формула dy = y * dx / (x + dx) = 50000 * 10000 / 110000"
+        },
+        {
+          "id": "d",
+          "text": "50,000 TON -- пользователь получает весь резерв"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "По формуле constant product: dy = y * dx / (x + dx) = 50000 * 10000 / (100000 + 10000) = 500,000,000 / 110,000 = 4,545.45 TON. Это меньше 5,000 TON по 'спотовой цене', из-за price impact: крупный swap сдвигает соотношение резервов. Чем больше dx относительно x, тем больше проскальзывание.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

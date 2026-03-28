@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/01-mini-app-architecture",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-01",
+    "description": "Use IDs: ton-m08-01-q1, ton-m08-01-q2, ... for MC/TF; ton-m08-01-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-01-q1",
+      "type": "multiple-choice",
+      "question": "Чем Mini App архитектурно отличается от обычного веб-сайта в мобильном браузере?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mini App работает в iframe внутри Telegram"
+        },
+        {
+          "id": "b",
+          "text": "Mini App компилируется в нативный код Telegram"
+        },
+        {
+          "id": "c",
+          "text": "Mini App работает в нативном WebView с инъектированным telegram-web-app.js, который создаёт мост между JavaScript и нативным кодом Telegram"
+        },
+        {
+          "id": "d",
+          "text": "Mini App работает на серверах Telegram"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Mini App работает в нативном WebView (встроенный браузерный движок), а не в iframe. Telegram инъектирует скрипт telegram-web-app.js, создающий объект window.Telegram.WebApp -- единственный интерфейс между приложением и Telegram. WebView обеспечивает мост к нативным функциям: кнопки, тема, haptic feedback.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m08-01-q2",
+      "type": "multiple-choice",
+      "question": "Какие четыре способа запуска Mini App поддерживает Telegram?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только через кнопку в чате бота"
+        },
+        {
+          "id": "b",
+          "text": "Только direct link и inline button"
+        },
+        {
+          "id": "c",
+          "text": "Deep link, push notification, QR-код, NFC"
+        },
+        {
+          "id": "d",
+          "text": "Menu button, inline button (в сообщении), direct link (t.me/bot/app), keyboard button"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Telegram поддерживает 4 способа запуска: (1) menu button -- постоянная кнопка в чате бота, (2) inline button -- кнопка в сообщении (web_app url), (3) direct link -- t.me/botname/appname с start_param для deep linking, (4) keyboard button. Каждый способ предоставляет разный контекст в initData.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-01-q3",
+      "type": "multiple-choice",
+      "question": "Какой объект является единственным интерфейсом между JavaScript Mini App и Telegram?",
+      "options": [
+        {
+          "id": "a",
+          "text": "window.Telegram.WebApp -- с initData, themeParams, методами ready(), close()"
+        },
+        {
+          "id": "b",
+          "text": "window.Telegram.Bot"
+        },
+        {
+          "id": "c",
+          "text": "document.TelegramBridge"
+        },
+        {
+          "id": "d",
+          "text": "navigator.telegram"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "window.Telegram.WebApp -- объект, создаваемый инъектированным telegram-web-app.js. Предоставляет: initData (строка для серверной валидации), initDataUnsafe (user, chat), themeParams (цвета темы), platform, version, и методы ready(), close(), expand(), MainButton, BackButton.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-01-q4",
+      "type": "multiple-choice",
+      "question": "Почему WebView в Telegram -- больше, чем мобильный браузер, для Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "WebView рендерит быстрее обычного браузера"
+        },
+        {
+          "id": "b",
+          "text": "Telegram контролирует навигацию, кнопки, тему и жизненный цикл; инъекция telegram-web-app.js даёт доступ к haptic feedback, CloudStorage, MainButton"
+        },
+        {
+          "id": "c",
+          "text": "WebView поддерживает больше CSS-свойств"
+        },
+        {
+          "id": "d",
+          "text": "WebView не отличается от мобильного браузера"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "WebView -- контролируемая среда, где Telegram управляет: (1) навигацией (BackButton), (2) UI-элементами (MainButton, popup/alert), (3) темой (CSS-переменные автоматически соответствуют теме пользователя), (4) жизненным циклом (ready(), close(), expand()). Плюс нативные API: haptic feedback, CloudStorage.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

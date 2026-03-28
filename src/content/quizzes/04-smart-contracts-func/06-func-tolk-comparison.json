@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "04-smart-contracts-func/06-func-tolk-comparison",
+  "moduleId": "04-smart-contracts-func",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m04-06",
+    "description": "Use IDs: ton-m04-06-q1, ton-m04-06-q2, ... for MC/TF; ton-m04-06-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m04-06-q1",
+      "type": "multiple-choice",
+      "question": "Разработчик видит FunC-код `slice sender = cs~load_msg_addr();`. Как этот код выглядит в Tolk?",
+      "options": [
+        {
+          "id": "a",
+          "text": "var sender = cs.load_msg_addr();"
+        },
+        {
+          "id": "b",
+          "text": "sender = parse_address(cs);"
+        },
+        {
+          "id": "c",
+          "text": "let sender: address = cs.readAddress();"
+        },
+        {
+          "id": "d",
+          "text": "val sender = cs.loadAddress();"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "В Tolk: val вместо slice для объявления (вывод типов), точечный синтаксис вместо тильда (~), camelCase имена методов (loadAddress вместо load_msg_addr). Tolk убирает необходимость запоминать специфику FunC-нотации.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-06-q2",
+      "type": "multiple-choice",
+      "question": "FunC требует явно указывать `impure` для функций с побочными эффектами. Какая проблема возникает, если разработчик забудет добавить `impure` к функции, отправляющей сообщение?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Компилятор может оптимизировать (удалить) вызов функции, и сообщение не будет отправлено"
+        },
+        {
+          "id": "b",
+          "text": "Функция выбросит ошибку при выполнении"
+        },
+        {
+          "id": "c",
+          "text": "Функция будет выполняться медленнее"
+        },
+        {
+          "id": "d",
+          "text": "Компилятор выдаст ошибку компиляции"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "FunC-компилятор считает не-impure функции 'чистыми' и может удалить их вызов, если возвращаемое значение не используется. Если send_raw_message() вызван из не-impure функции, компилятор может удалить весь вызов, и сообщение не отправится. В Tolk этот подводный камень устранён.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m04-06-q3",
+      "type": "true-false",
+      "question": "Tolk и FunC генерируют одинаковый TVM bytecode, поэтому контракт на Tolk можно верифицировать FunC-компилятором.",
+      "correctAnswer": false,
+      "explanation": "Хотя оба генерируют TVM bytecode, это разные компиляторы с разным промежуточным представлением. Контракт на Tolk нужно верифицировать Tolk-компилятором, на FunC -- FunC-компилятором. 'Идентичный bytecode' означает одинаковую производительность, а не побайтовое совпадение.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m04-06-q4",
+      "type": "multiple-choice",
+      "question": "Команда решает, использовать ли Tolk или FunC для нового проекта. В каком случае FunC всё ещё предпочтительнее?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Всегда -- FunC более зрелый язык"
+        },
+        {
+          "id": "b",
+          "text": "Когда нужно модифицировать существующий FunC-контракт, чтобы сохранить единый код и проще проводить аудит"
+        },
+        {
+          "id": "c",
+          "text": "Когда проект требует высокой производительности"
+        },
+        {
+          "id": "d",
+          "text": "Никогда -- Tolk полностью заменяет FunC"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "FunC предпочтителен при модификации существующих FunC-контрактов: смешивание языков в одном проекте усложняет аудит. Для новых проектов рекомендуется Tolk (или Tact для высокоуровневой разработки). Производительность идентична.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

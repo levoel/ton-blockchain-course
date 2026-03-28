@@ -1,0 +1,21 @@
+# Telegram Mini App Lab - Local Development
+# Run: docker compose up --build
+# Open: http://localhost:5173
+
+services:
+  mini-app:
+    build: .
+    container_name: ton-mini-app
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "${MINI_APP_PORT:-5173}:5173"
+    command: npx vite --host 0.0.0.0
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:5173"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

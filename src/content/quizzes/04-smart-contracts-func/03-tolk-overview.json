@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "04-smart-contracts-func/03-tolk-overview",
+  "moduleId": "04-smart-contracts-func",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m04-03",
+    "description": "Use IDs: ton-m04-03-q1, ton-m04-03-q2, ... for MC/TF; ton-m04-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m04-03-q1",
+      "type": "true-false",
+      "question": "Tolk генерирует другой TVM bytecode по сравнению с FunC, что приводит к разному потреблению газа.",
+      "correctAnswer": false,
+      "explanation": "Tolk генерирует идентичный TVM bytecode, что и FunC. Это обновление синтаксиса, а не новая виртуальная машина. Контракты на Tolk и FunC имеют одинаковую производительность и потребление газа.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m04-03-q2",
+      "type": "multiple-choice",
+      "question": "Какие три главных улучшения Tolk над FunC упрощают разработку?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Поддержка async/await, классов и наследования"
+        },
+        {
+          "id": "b",
+          "text": "Поддержка Solidity, совместимость с EVM, Web3.js интеграция"
+        },
+        {
+          "id": "c",
+          "text": "Автоматический деплой, встроенный тестовый фреймворк, UI-генератор"
+        },
+        {
+          "id": "d",
+          "text": "Ключевое слово fun, переменные val/var, точечный синтаксис вместо тильда-вызовов"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Tolk убирает неинтуитивные элементы FunC: вместо C-стиля объявлений -- ключевое слово fun, вместо тильда-вызовов (~) -- точечный синтаксис, вместо C-стиля переменных -- val (immutable) и var (mutable). Stdlib подключается автоматически.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-03-q3",
+      "type": "multiple-choice",
+      "question": "В FunC функция объявляется как `int add(int a, int b)`. Как та же функция выглядит в Tolk?",
+      "options": [
+        {
+          "id": "a",
+          "text": "fun add(a: int, b: int): int { return a + b; }"
+        },
+        {
+          "id": "b",
+          "text": "function add(a: number, b: number): number"
+        },
+        {
+          "id": "c",
+          "text": "def add(a, b) -> int"
+        },
+        {
+          "id": "d",
+          "text": "int add(int a, int b)"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Tolk использует ключевое слово fun, параметры в формате name: type (как TypeScript/Kotlin) и тип возврата после двоеточия. FunC использует C-стиль: тип возврата перед именем функции.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-03-q4",
+      "type": "multiple-choice",
+      "question": "Разработчик изучает FunC-контракт и видит `, impure` после параметров функции. В Tolk этот модификатор отсутствует. Почему?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tolk не поддерживает функции с побочными эффектами"
+        },
+        {
+          "id": "b",
+          "text": "В Tolk все функции по умолчанию impure -- компилятор не удаляет 'неиспользуемые' вызовы с побочными эффектами"
+        },
+        {
+          "id": "c",
+          "text": "Tolk автоматически определяет, является ли функция pure или impure"
+        },
+        {
+          "id": "d",
+          "text": "impure заменён на ключевое слово 'mutating'"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "В FunC забытый impure -- частая ошибка: компилятор мог удалить вызов send_message(), если возвращаемое значение не использовалось. В Tolk этот 'подводный камень' убран: все функции ведут себя как impure, побочные эффекты не оптимизируются.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

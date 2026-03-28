@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "04-smart-contracts-func/02-func-reading",
+  "moduleId": "04-smart-contracts-func",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m04-02",
+    "description": "Use IDs: ton-m04-02-q1, ton-m04-02-q2, ... for MC/TF; ton-m04-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m04-02-q1",
+      "type": "multiple-choice",
+      "question": "В FunC идиома `slice cs = in_msg_full.begin_parse()` -- что делает `begin_parse()`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Преобразует Cell в Slice -- курсор для последовательного чтения данных"
+        },
+        {
+          "id": "b",
+          "text": "Компилирует ячейку в TVM bytecode"
+        },
+        {
+          "id": "c",
+          "text": "Проверяет ячейку на валидность"
+        },
+        {
+          "id": "d",
+          "text": "Создаёт копию ячейки для безопасного чтения"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "begin_parse() преобразует Cell (неизменяемые данные) в Slice (курсор чтения). Slice позволяет последовательно считывать данные: load_uint, load_msg_addr и т.д. После чтения Slice 'продвигается' -- прочитанные биты больше недоступны.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-02-q2",
+      "type": "multiple-choice",
+      "question": "Какую операцию выполняет FunC-код `set_data(begin_cell().store_uint(counter, 32).end_cell())`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Отправляет сообщение с counter другому контракту"
+        },
+        {
+          "id": "b",
+          "text": "Сохраняет counter как 32-битное значение в contract data (постоянное хранилище контракта)"
+        },
+        {
+          "id": "c",
+          "text": "Логирует значение counter для off-chain сервисов"
+        },
+        {
+          "id": "d",
+          "text": "Создаёт временную переменную для текущей транзакции"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "begin_cell() создаёт Builder, store_uint(counter, 32) записывает 32 бита, end_cell() завершает построение Cell. set_data() сохраняет эту Cell как contract data -- постоянное хранилище, доступное между транзакциями.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-02-q3",
+      "type": "multiple-choice",
+      "question": "Разработчик читает FunC-контракт Jetton Wallet и видит `int flags = cs~load_uint(4); if (flags & 1) { return (); }`. Что проверяет этот код?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Является ли сообщение зашифрованным"
+        },
+        {
+          "id": "b",
+          "text": "Имеет ли отправитель права администратора"
+        },
+        {
+          "id": "c",
+          "text": "Является ли сообщение bounced (отскочившим) -- если да, обработка прекращается"
+        },
+        {
+          "id": "d",
+          "text": "Превышает ли сумма сообщения лимит"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Первые 4 бита internal сообщения содержат флаги. Бит 0 (flags & 1) указывает, что сообщение bounced. Этот паттерн -- стандартная проверка в начале recv_internal: если сообщение bounced, контракт может проигнорировать его или обработать отдельно.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m04-02-q4",
+      "type": "true-false",
+      "question": "В FunC функция `get_data()` возвращает Cell с текущим состоянием (данными) контракта, а `set_data()` записывает новое состояние.",
+      "correctAnswer": true,
+      "explanation": "get_data() и set_data() -- пара функций для чтения/записи contract data (c4 register в TVM). Это единственный способ сохранить данные между транзакциями. В Tolk аналоги: getContractData() и setContractData().",
+      "bloomLevel": "applied"
+    }
+  ]
+}

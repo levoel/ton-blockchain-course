@@ -1,0 +1,358 @@
+{
+  "lessonSlug": "03-smart-contracts-tact/_exam",
+  "moduleId": "03-smart-contracts-tact",
+  "_meta": {
+    "idPrefix": "tonbc-ton-exam-m03",
+    "description": "Use IDs: ton-exam-m03-q1, ton-exam-m03-q2, ... (8-12 analytical questions)"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-exam-m03-q1",
+      "type": "multiple-choice",
+      "question": "Разработчик создаёт DEX на Tact. Контракт Swap принимает TON и должен взаимодействовать с двумя Jetton Wallet. Какой паттерн проектирования обязателен для обработки сценария, когда один Jetton Wallet не отвечает?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Retry-логика с повторной отправкой сообщений"
+        },
+        {
+          "id": "b",
+          "text": "Bounced receiver для каждого исходящего сообщения с восстановлением состояния при ошибке"
+        },
+        {
+          "id": "c",
+          "text": "Timeout-механизм с автоматической отменой через N блоков"
+        },
+        {
+          "id": "d",
+          "text": "Синхронный вызов обоих Jetton Wallet через CALL"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "В TON нет retry и timeout на уровне протокола. Bounced receiver -- единственный механизм обработки ошибок. Контракт Swap должен: 1) запомнить pending state, 2) отправить сообщения с bounce: true, 3) при получении bounce -- восстановить состояние.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните паттерн pendingTransfer из урока 5 и bounced receiver",
+      "lessonSlug": "03-smart-contracts-tact/05-messages-bouncing",
+      "studyHint": "Повторите урок 5: Сообщения и Bouncing — раздел «Bounced receiver и восстановление состояния»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q2",
+      "type": "multiple-choice",
+      "question": "В тесте Sandbox контракт Counter деплоится и получает 3 сообщения 'increment'. Как проверить, что counter стал равен 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Прочитать переменную counter напрямую из контракта"
+        },
+        {
+          "id": "b",
+          "text": "Проверить количество транзакций в blockchain"
+        },
+        {
+          "id": "c",
+          "text": "Вызвать get-метод counter.getCounter() через wrapper и проверить expect(...).toEqual(3n)"
+        },
+        {
+          "id": "d",
+          "text": "Прочитать логи external-out сообщений"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Get-методы через wrapper -- стандартный способ проверки состояния в тестах. counter.getCounter() вызывает get fun counter() контракта. Значение сравнивается с 3n (BigInt). Прямой доступ к переменным контракта невозможен.",
+      "bloomLevel": "applied",
+      "hint": "Вспомните как вызываются get-методы из TypeScript из урока 6 и тестирование из урока 4",
+      "lessonSlug": "03-smart-contracts-tact/04-sandbox-testing",
+      "studyHint": "Повторите урок 4: Sandbox Testing — раздел «Get-методы через wrapper в тестах»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q3",
+      "type": "multiple-choice",
+      "question": "Контракт Auction принимает ставки и определяет победителя. При получении новой ставки он должен вернуть TON предыдущему лидеру. Какая ошибка произойдёт, если контракт отправит возврат без bounce: true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ошибки не будет -- bounce не влияет на возврат средств"
+        },
+        {
+          "id": "b",
+          "text": "Валидатор отклонит сообщение"
+        },
+        {
+          "id": "c",
+          "text": "Контракт Auction будет заморожен"
+        },
+        {
+          "id": "d",
+          "text": "Если предыдущий лидер -- замороженный/несуществующий контракт, TON будут потеряны безвозвратно (нет bounce -> нет возврата)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Без bounce: true, если получатель не может принять сообщение (frozen, нет кода), TON потеряются. С bounce: true средства вернутся Auction, который может обработать ситуацию. Bounced receiver + bounce: true -- обязательная пара для операций с TON.",
+      "bloomLevel": "analytical",
+      "hint": "Свяжите паттерн bounce из урока 5 со сценарием потери средств",
+      "lessonSlug": "03-smart-contracts-tact/05-messages-bouncing",
+      "studyHint": "Повторите урок 5: Сообщения и Bouncing — раздел «Bounce и безопасность средств»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q4",
+      "type": "multiple-choice",
+      "question": "В Tact трейт Deployable добавляет стандартный init-паттерн. Контракт `contract MyToken with Jetton, Deployable` наследует receivers из обоих трейтов. Что произойдёт, если Jetton и Deployable определят receiver с одинаковой сигнатурой?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Компилятор выдаст ошибку конфликта -- разработчик должен переопределить receiver в контракте"
+        },
+        {
+          "id": "b",
+          "text": "Компилятор выберет receiver из последнего трейта (Deployable)"
+        },
+        {
+          "id": "c",
+          "text": "Оба receiver будут вызваны последовательно"
+        },
+        {
+          "id": "d",
+          "text": "Конфликт невозможен -- Tact запрещает множественное наследование"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Tact использует трейты (с реализацией), но при конфликте сигнатур требует явного разрешения в контракте. Разработчик должен переопределить конфликтующий receiver, выбрав нужную логику.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните систему трейтов из урока 2 и структуру контракта",
+      "lessonSlug": "03-smart-contracts-tact/02-tact-language",
+      "studyHint": "Повторите урок 2: Язык Tact — раздел «Система трейтов и разрешение конфликтов»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q5",
+      "type": "multiple-choice",
+      "question": "Мультисиг 2-of-3 на Tact: Signer 1 создаёт Order на перевод 100 TON. Signer 2 одобряет. Order исполняется. Но целевой контракт заморожен, и сообщение bounced. Какое правильное поведение мультисига?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Мультисиг должен автоматически повторить отправку"
+        },
+        {
+          "id": "b",
+          "text": "Bounced receiver должен восстановить 100 TON на балансе мультисига и пометить Order как failed"
+        },
+        {
+          "id": "c",
+          "text": "Signer 3 должен вручную вернуть средства"
+        },
+        {
+          "id": "d",
+          "text": "100 TON потеряны навсегда"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Bounced receiver -- обязательный компонент мультисига. При bounce средства возвращаются мультисигу, bounced receiver восстанавливает баланс и помечает Order как failed. Без bounced receiver 100 TON были бы потеряны.",
+      "bloomLevel": "analytical",
+      "hint": "Соедините паттерн bounced receiver из урока 5 с логикой мультисига из урока 7",
+      "lessonSlug": "03-smart-contracts-tact/07-multisig-wallet",
+      "studyHint": "Повторите урок 7: Мультисиг кошелёк — раздел «Обработка bounce в мультисиге»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q6",
+      "type": "multiple-choice",
+      "question": "Контракт задеплоен в тестнет, и разработчик хочет обновить его код. В TON контракт может вызвать setCode(). Какие две проблемы безопасности нужно решить?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Совместимость с TypeScript и миграция данных"
+        },
+        {
+          "id": "b",
+          "text": "Перекомпиляция FunC и обновление ABI"
+        },
+        {
+          "id": "c",
+          "text": "Авторизация (только owner может обновлять) и миграция состояния (формат данных может измениться)"
+        },
+        {
+          "id": "d",
+          "text": "Получение одобрения от всех пользователей контракта"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "1) Авторизация: receiver upgrade должен проверять require(sender() == self.owner), иначе любой может подменить код. 2) Миграция: новый код может ожидать другой формат данных в contract data -- нужна функция migrate(), конвертирующая старый формат в новый.",
+      "bloomLevel": "analytical",
+      "hint": "Свяжите setCode() из урока 8 с паттернами безопасности контрактов",
+      "lessonSlug": "03-smart-contracts-tact/08-deployment-testnet",
+      "studyHint": "Повторите урок 8: Деплой в тестнет — раздел «Обновление кода контракта и миграция данных»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q7",
+      "type": "multiple-choice",
+      "question": "Blueprint проект содержит: contracts/ (Tact код), wrappers/ (TypeScript), tests/ (Jest). Разработчик изменил структуру сообщения в контракте. Что ещё необходимо обновить?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только тесты -- wrapper автоматически обновится"
+        },
+        {
+          "id": "b",
+          "text": "Ничего -- Blueprint автоматически синхронизирует все файлы"
+        },
+        {
+          "id": "c",
+          "text": "Только ABI-файл -- всё остальное генерируется"
+        },
+        {
+          "id": "d",
+          "text": "Wrapper (TypeScript интерфейс для нового формата сообщения) и тесты (вызовы с новыми параметрами)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Wrapper содержит TypeScript-описание формата сообщений контракта. При изменении структуры нужно обновить: 1) wrapper -- метод send с новыми параметрами, 2) тесты -- вызовы send() с обновлёнными аргументами. Blueprint не синхронизирует их автоматически.",
+      "bloomLevel": "applied",
+      "hint": "Вспомните роль wrappers/ из урока 3 и связь между контрактом, wrapper и тестами",
+      "lessonSlug": "03-smart-contracts-tact/03-blueprint-toolchain",
+      "studyHint": "Повторите урок 3: Blueprint — раздел «Структура проекта: contracts, wrappers, tests»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q8",
+      "type": "multiple-choice",
+      "question": "Контракт имеет get fun counter(): Int и get fun owner(): Address. Off-chain скрипт вызывает оба метода с интервалом 1 секунду. Между вызовами кто-то отправил increment. Какое значение вернёт owner()?",
+      "options": [
+        {
+          "id": "a",
+          "text": "owner() вернёт значение из того же состояния, что и counter() -- если increment не менял owner, значение не изменится"
+        },
+        {
+          "id": "b",
+          "text": "owner() вернёт обновлённого owner, если increment изменил owner"
+        },
+        {
+          "id": "c",
+          "text": "owner() выбросит ошибку, так как состояние изменилось"
+        },
+        {
+          "id": "d",
+          "text": "Оба вызова гарантированно работают с одним снимком состояния"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Get-методы работают с текущим состоянием ноды. Если increment изменил только counter (не owner), owner() вернёт то же значение. Каждый вызов get-метода работает с текущим подтверждённым состоянием -- не с 'снимком'. Между вызовами состояние может измениться.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните, как get-методы работают с состоянием из урока 6",
+      "lessonSlug": "03-smart-contracts-tact/06-get-methods",
+      "studyHint": "Повторите урок 6: Get-методы — раздел «Get-методы и текущее состояние ноды»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q9",
+      "type": "multiple-choice",
+      "question": "Контракт на Tact использует `Int as uint32` для переменной counter. Пользователь отправляет increment 4,294,967,296 раз (2^32). Что произойдёт?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Counter переполнится и станет 0 (как в C)"
+        },
+        {
+          "id": "b",
+          "text": "TVM выбросит integer overflow exception при попытке сохранить значение > 2^32-1 в uint32"
+        },
+        {
+          "id": "c",
+          "text": "Tact автоматически расширит тип до uint64"
+        },
+        {
+          "id": "d",
+          "text": "Контракт будет заморожен из-за слишком большого counter"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "В Tact/TVM storeUint(value, 32) проверяет, что value помещается в 32 бита. При значении 2^32 -- integer overflow exception. Транзакция откатится, counter останется на 2^32-1. Это безопасное поведение -- нет silent overflow как в C.",
+      "bloomLevel": "analytical",
+      "hint": "Свяжите модификатор as uint32 из урока 2 с поведением TVM при переполнении",
+      "lessonSlug": "03-smart-contracts-tact/02-tact-language",
+      "studyHint": "Повторите урок 2: Язык Tact — раздел «Модификаторы типов и переполнение»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q10",
+      "type": "multiple-choice",
+      "question": "Адрес контракта в TON = hash(code + data). Разработчик деплоит два экземпляра Counter с одинаковым кодом, но разными owner. Будут ли у них одинаковые адреса?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Да -- адрес зависит только от кода, а init-данные игнорируются"
+        },
+        {
+          "id": "b",
+          "text": "Зависит от workchain -- в одном workchain адреса совпадут"
+        },
+        {
+          "id": "c",
+          "text": "Нет -- разные owner в init означают разные начальные данные, а значит разные хеши и разные адреса"
+        },
+        {
+          "id": "d",
+          "text": "Адреса будут одинаковыми, но контракты разделены по шардам"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Адрес = hash(initial_code + initial_data). Одинаковый код, но разный owner (init-параметр) = разные initial_data = разные хеши = разные адреса. Это детерминированно -- два экземпляра с одинаковыми code + data получат один адрес.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните формулу вычисления адреса из урока 1 (контракт как актор)",
+      "lessonSlug": "03-smart-contracts-tact/01-intro-smart-contracts",
+      "studyHint": "Повторите урок 1: Введение в смарт-контракты TON — раздел «Детерминированные адреса: hash(code + data)»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q11",
+      "type": "multiple-choice",
+      "question": "Пользователь использует кошелёк v3R2 и хочет перейти на v5 для gasless-транзакций. Его dApp предлагает batch-перевод 20 Jetton. Какие два ограничения v3R2 делают этот сценарий невозможным, и как v5 их решает?",
+      "options": [
+        {
+          "id": "a",
+          "text": "v3R2 не поддерживает Jetton; v5 добавляет поддержку"
+        },
+        {
+          "id": "b",
+          "text": "v3R2 не поддерживает подписи; v5 добавляет Ed25519"
+        },
+        {
+          "id": "c",
+          "text": "v3R2 и v5 идентичны по возможностям"
+        },
+        {
+          "id": "d",
+          "text": "v3R2 ограничен 4 исходящими сообщениями (batch из 20 невозможен) и не поддерживает аутентификацию через внутренние сообщения (gasless невозможен); v5 поддерживает 255 сообщений и аутентификацию через внутренние сообщения для gasless через релеера"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "v3R2: (1) максимум 4 исходящих сообщения -- batch из 20 Jetton-переводов требует 20+ сообщений, (2) аутентификация только через внешние сообщения -- gasless невозможен. v5 (W5): до 255 сообщений + аутентификация через внутренние сообщения позволяет релееру оплатить газ и передать подпись пользователя.",
+      "bloomLevel": "analytical",
+      "hint": "Сравните ключевые возможности v3R2, v4R2 и v5: лимит сообщений и способы аутентификации.",
+      "lessonSlug": "03-smart-contracts-tact/09-wallet-contracts",
+      "studyHint": "Повторите урок 9: Кошельковые контракты — раздел «Сравнение версий кошельков (v3R2, v4R2, v5)»"
+    },
+    {
+      "id": "tonbc-ton-exam-m03-q12",
+      "type": "multiple-choice",
+      "question": "Разработчик обновляет контракт через set_code() и set_data() в одной транзакции. Новый код ожидает дополнительное поле `last_updated: uint32` в хранилище. Он вызывает set_data() с новым форматом, затем set_code(). Транзакция завершается ошибкой в action phase из-за нехватки газа. Какое состояние контракта?",
+      "options": [
+        {
+          "id": "a",
+          "text": "set_data() применился немедленно (compute phase), но set_code() не выполнился (action phase failed) -- контракт имеет старый код с данными в новом формате, что делает его потенциально неработоспособным"
+        },
+        {
+          "id": "b",
+          "text": "Контракт работает нормально -- обе операции откатились"
+        },
+        {
+          "id": "c",
+          "text": "Контракт получил новый код, но старые данные"
+        },
+        {
+          "id": "d",
+          "text": "Контракт заморожен и требует разморозки валидаторами"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Критическое различие: set_data() применяется немедленно в compute phase, set_code() откладывается до action phase. При ошибке в action phase (нехватка газа) вся транзакция откатывается, включая изменения данных. Но если compute phase завершился успешно и ошибка в action phase -- данные могут остаться в изменённом состоянии при определённых конфигурациях. Поэтому важно обеспечить достаточно газа для action phase и тестировать обновления.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните различие фаз применения: set_data() -- compute phase (немедленно), set_code() -- action phase (отложено).",
+      "lessonSlug": "03-smart-contracts-tact/10-upgradeable-contracts",
+      "studyHint": "Повторите урок 10: Паттерны обновляемых контрактов — раздел «Фазы применения set_data() и set_code()»"
+    }
+  ]
+}

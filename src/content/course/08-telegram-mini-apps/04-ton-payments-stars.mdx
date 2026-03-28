@@ -1,0 +1,197 @@
+---
+title: "Платежи и Telegram Stars"
+description: "Telegram Stars (XTR): архитектура платежей, sendInvoice, pre_checkout_query, Stars vs TON"
+order: 4
+difficulty: "advanced"
+estimatedTime: 25
+audience: "developers"
+topics: ["Telegram", "Stars", "Payments", "XTR", "TON"]
+---
+
+import { StarsPaymentFlowDiagram, StarsMiniAppFlowDiagram } from '../../../components/diagrams/module8';
+
+# Платежи и Telegram Stars
+
+Монетизация — ключевой вопрос для любого приложения, и Telegram предоставляет два мощных механизма: TON-платежи для крипто-транзакций и Telegram Stars для покупок внутри приложения. Понимание обоих механизмов позволяет выбрать оптимальную стратегию монетизации для вашего продукта.
+
+
+С 2024 года **Telegram Stars (XTR)** -- обязательная виртуальная валюта для продажи цифровых товаров внутри Telegram. В этом уроке разберём архитектуру платёжного потока, отличие Stars от TON и паттерны интеграции.
+
+---
+
+## Telegram Stars: концепция
+
+**Stars** -- это внутренняя валюта Telegram, обозначаемая **XTR**. Ключевые свойства:
+
+| Свойство | Описание |
+|----------|----------|
+| Обязательность | Все цифровые товары в Telegram продаются **только** за Stars |
+| Покупка Stars | Пользователи покупают Stars через App Store / Google Play |
+| Вывод | Разработчики выводят заработанные Stars через Fragment |
+| Применение | Подписки, контент, игровые предметы, премиум-функции |
+
+<Callout type="note">
+**Stars -- для цифровых товаров**
+
+Stars обязательны только для цифровых товаров внутри Telegram. Для физических товаров разрешено использовать стандартных платёжных провайдеров (Stripe, ЮKassa и др.).
+</Callout>
+
+---
+
+## Архитектура платёжного потока
+
+Платёж через Stars -- это 7-шаговый процесс между ботом, Telegram и пользователем:
+
+
+<StarsPaymentFlowDiagram client:visible />
+
+
+### Шаг 1: Создание инвойса (sendInvoice)
+
+Бот отправляет инвойс с описанием товара:
+
+```javascript
+// Pseudocode -- структура запроса sendInvoice
+bot.sendInvoice({
+  chat_id: userId,
+  title: 'Премиум-подписка на 30 дней',
+  description: 'Доступ к эксклюзивным материалам',
+  payload: 'premium_30d_user123',    // ваш внутренний ID
+  currency: 'XTR',                    // Stars
+  prices: [{ label: 'Подписка', amount: 100 }],
+});
+```
+
+### Шаг 2-3: Инвойс и оплата
+
+Telegram показывает **нативный UI инвойса** -- вы не контролируете его внешний вид. Пользователь видит название, описание и сумму в Stars.
+
+### Шаг 4-5: Pre-checkout
+
+Перед списанием Stars Telegram отправляет боту `pre_checkout_query` -- **последний шанс проверить заказ**:
+
+```javascript
+// Обработка pre_checkout_query
+bot.on('pre_checkout_query', (query) => {
+  const { id, invoice_payload, total_amount } = query;
+
+  // Проверка: товар существует? цена корректна?
+  const isValid = validateOrder(invoice_payload, total_amount);
+
+  bot.answerPreCheckoutQuery(id, isValid, {
+    error_message: isValid ? undefined : 'Товар больше не доступен',
+  });
+});
+```
+
+<Callout type="warning">
+**Всегда обрабатывайте pre_checkout_query**
+
+Если бот не ответит на `pre_checkout_query` в течение 10 секунд, платёж будет отменён. Это ваша точка валидации -- проверяйте payload, наличие товара и корректность суммы.
+</Callout>
+
+### Шаг 6-7: Успешный платёж и доставка
+
+```javascript
+// Обработка successful_payment
+bot.on('message', (msg) => {
+  if (msg.successful_payment) {
+    const {
+      telegram_payment_charge_id,  // ID транзакции Telegram
+      invoice_payload,              // ваш payload из sendInvoice
+      total_amount,                 // сумма в Stars
+    } = msg.successful_payment;
+
+    // Доставить цифровой товар
+    deliverProduct(msg.from.id, invoice_payload);
+  }
+});
+```
+
+---
+
+## Stars vs TON: две валюты, два сценария
+
+Важно понимать разницу между Stars и TON в контексте Mini App:
+
+| Параметр | Telegram Stars (XTR) | TON (blockchain) |
+|----------|---------------------|-------------------|
+| Назначение | Цифровые товары **в Telegram** | On-chain операции |
+| Обязательность | Обязательны для digital goods | Опциональны |
+| Транзакция | Через Telegram Bot API | Через TON Connect |
+| Подтверждение | Мгновенное (серверы Telegram) | 5-10 секунд (блокчейн) |
+| Комиссия | Telegram забирает долю | Network fee (~0.01 TON) |
+| Вывод средств | Через Fragment | На любой TON-кошелёк |
+
+**Типичный паттерн Mini App:**
+- **Stars** -- для покупки внутренних товаров (подписки, контент, стикеры)
+- **TON** -- для blockchain-операций (минтинг NFT, swap токенов, staking)
+
+Эти два метода оплаты **не конкурируют** -- они решают разные задачи. Mini App может использовать оба одновременно.
+
+---
+
+## Возврат средств
+
+Stars поддерживают возврат в течение определённого окна:
+
+```javascript
+// Получение транзакций
+const transactions = await bot.getStarTransactions({
+  offset: 0,
+  limit: 100,
+});
+
+// Возврат средств
+await bot.refundStarPayment(
+  userId,
+  telegramPaymentChargeId
+);
+```
+
+<Callout type="warning">
+**Не хардкодьте курсы и проценты**
+
+Конверсионные курсы Stars, доля Telegram и окно возврата **меняются периодически**. Проектируйте систему так, чтобы эти параметры были конфигурируемыми, а не вшитыми в код.
+</Callout>
+
+---
+
+## Паттерн Stars в Mini App
+
+В Mini App платёж обычно инициируется через бэкенд:
+
+<StarsMiniAppFlowDiagram client:visible />
+
+`WebApp.openInvoice(url, callback)` открывает нативный UI оплаты прямо внутри Mini App и возвращает результат в колбэк.
+
+---
+
+## Итоги
+
+| Этап | Метод Bot API | Ответственность |
+|------|---------------|-----------------|
+| Создание инвойса | `sendInvoice` / `createInvoiceLink` | Бот формирует заказ |
+| Pre-checkout | `answerPreCheckoutQuery` | Бот валидирует заказ |
+| Оплата | -- | Telegram обрабатывает |
+| Доставка | -- | Бот доставляет товар |
+| Возврат | `refundStarPayment` | Бот инициирует возврат |
+
+В следующем уроке разберём **TON Connect внутри Mini App** -- как интегрировать блокчейн-кошелёк с Telegram-платформой.
+
+---
+
+
+## Частые ошибки
+
+1. Путают TON-платежи и Telegram Stars: TON требует кошелёк и работает через блокчейн, Stars покупаются за фиат через App Store/Google Play.
+2. Не обрабатывают webhook подтверждения для Stars-платежей: без серверной верификации злоумышленник может получить товар без оплаты.
+3. Забывают о комиссии платформы: Apple и Google берут до 30% от Stars-платежей, и это нужно учитывать в ценообразовании.
+4. Не предусматривают механизм возврата (refund): пользователи имеют право на возврат средств, и ваш бэкенд должен это поддерживать.
+
+---
+
+<KnowledgeCheck
+  question="Чем отличается оплата через Telegram Stars от оплаты через TON в контексте Mini App?"
+  answer="Stars -- обязательная виртуальная валюта Telegram для цифровых товаров, транзакция проходит через Bot API мгновенно. TON -- криптовалюта блокчейна TON для on-chain операций (NFT, swap, staking), транзакция идёт через TON Connect и подтверждается в блокчейне за 5-10 секунд. Stars используются для монетизации внутри Telegram, TON -- для blockchain-операций."
+/>

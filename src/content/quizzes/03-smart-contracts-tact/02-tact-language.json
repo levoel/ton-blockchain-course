@@ -1,0 +1,125 @@
+{
+  "lessonSlug": "03-smart-contracts-tact/02-tact-language",
+  "moduleId": "03-smart-contracts-tact",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m03-02",
+    "description": "Use IDs: ton-m03-02-q1, ton-m03-02-q2, ... for MC/TF; ton-m03-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m03-02-q1",
+      "type": "multiple-choice",
+      "question": "Tact компилируется в FunC, затем в TVM bytecode. Какое преимущество это даёт разработчику?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tact-контракты работают быстрее FunC-контрактов"
+        },
+        {
+          "id": "b",
+          "text": "Tact позволяет обходить ограничения TVM"
+        },
+        {
+          "id": "c",
+          "text": "Высокоуровневый синтаксис со строгой типизацией, автоматической сериализацией и встроенными паттернами безопасности"
+        },
+        {
+          "id": "d",
+          "text": "Tact поддерживает синхронные межконтрактные вызовы"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Tact абстрагирует низкоуровневую работу с ячейками/слайсами: строгая типизация ловит ошибки на этапе компиляции, сериализация данных в cells происходит автоматически, а traits (Deployable, Ownable) предоставляют готовые паттерны.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m03-02-q2",
+      "type": "multiple-choice",
+      "question": "Разработчик объявляет переменную `counter: Int as uint32`. Зачем используется модификатор `as uint32`?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Для совместимости с JavaScript при вызове get-методов"
+        },
+        {
+          "id": "b",
+          "text": "Модификатор as uint32 -- просто аннотация без эффекта"
+        },
+        {
+          "id": "c",
+          "text": "Для ограничения диапазона значений при runtime-проверке"
+        },
+        {
+          "id": "d",
+          "text": "Для экономии газа: 32 бита вместо 257 бит по умолчанию, уменьшая стоимость хранения"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "По умолчанию Int в Tact занимает 257 бит. Модификатор `as uint32` сужает до 32 бит при сериализации в ячейку, экономя storage fees. Правило: выбирайте минимальный размер, достаточный для данных.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-02-q3",
+      "type": "code-challenge",
+      "question": "Напишите простой контракт-счётчик на Tolk. Контракт хранит значение counter (int) и имеет get-метод counter(), возвращающий текущее значение. Начальное значение counter = 0.",
+      "language": "tolk",
+      "starterCode": "// Tolk counter contract\n// Store counter in contract data\n// Implement get fun counter(): int\n\nglobal counter: int;\n\nfun onInternalMessage(myBalance: int, msgValue: int, msgFull: cell, msgBody: slice) {\n    // Load counter from contract data\n    val ds = getContractData().beginParse();\n    counter = ds.loadUint(32);\n    // TODO: save counter back to contract data\n}\n\nget fun counter(): int {\n    // TODO: load and return counter from contract data\n    return 0;\n}",
+      "solutionCode": "global counter: int;\n\nfun onInternalMessage(myBalance: int, msgValue: int, msgFull: cell, msgBody: slice) {\n    val ds = getContractData().beginParse();\n    counter = ds.loadUint(32);\n    counter += 1;\n    setContractData(beginCell().storeUint(counter, 32).endCell());\n}\n\nget fun counter(): int {\n    val ds = getContractData().beginParse();\n    return ds.loadUint(32);\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Contains get fun declaration",
+          "input": "",
+          "expectedOutput": "counter",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Uses getContractData",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "Контракт-счётчик -- базовый пример Tolk. Данные хранятся в contract data (ячейка): loadUint(32) читает 32-битное значение, storeUint(counter, 32) записывает обратно. Get-метод загружает данные и возвращает значение без изменения состояния.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-02-q4",
+      "type": "multiple-choice",
+      "question": "Какой тип данных Tact используется для хранения словаря (ключ -> значение)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "map<K, V>"
+        },
+        {
+          "id": "b",
+          "text": "Array<K, V>"
+        },
+        {
+          "id": "c",
+          "text": "Dict<K, V>"
+        },
+        {
+          "id": "d",
+          "text": "HashMap<K, V>"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "В Tact словарь объявляется как map<K, V>, например map<Int, Address>. Maps инициализируются пустыми автоматически и хранятся в дереве ячеек контракта.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

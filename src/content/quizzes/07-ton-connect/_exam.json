@@ -1,0 +1,300 @@
+{
+  "lessonSlug": "07-ton-connect/_exam",
+  "moduleId": "07-ton-connect",
+  "_meta": {
+    "idPrefix": "tonbc-ton-exam-m07",
+    "description": "Use IDs: ton-exam-m07-q1, ton-exam-m07-q2, ... (8-12 analytical questions)"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-exam-m07-q1",
+      "type": "multiple-choice",
+      "question": "Пользователь подключил кошелёк через TON Connect и закрыл вкладку. Что произойдёт при повторном открытии dApp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SDK проверит localStorage, восстановит сессию (KeyPair, bridge URL, адрес кошелька) и переподключится к bridge без QR-кода"
+        },
+        {
+          "id": "b",
+          "text": "Потребуется повторное сканирование QR-кода"
+        },
+        {
+          "id": "c",
+          "text": "Кошелёк автоматически отключится"
+        },
+        {
+          "id": "d",
+          "text": "SDK запросит пароль для восстановления сессии"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "После handshake SDK сохраняет в localStorage: KeyPair A (dApp), публичный ключ B (кошелёк), bridge URL, адрес кошелька. При повторном визите SDK восстанавливает сессию, переподключается к SSE-потоку bridge и подтверждает активность сессии. useIsConnectionRestored() отслеживает этот процесс.",
+      "hint": "Вспомните, что сохраняется в localStorage после handshake и как useIsConnectionRestored() связан с этим.",
+      "bloomLevel": "applied",
+      "lessonSlug": "07-ton-connect/02-wallet-integration",
+      "studyHint": "Повторите урок 2: Интеграция кошельков — раздел «Восстановление сессии из localStorage»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q2",
+      "type": "multiple-choice",
+      "question": "Разработчик отправляет Jetton transfer через TON Connect. Какие поля обязательны в Message объекте?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только address и amount"
+        },
+        {
+          "id": "b",
+          "text": "address (Jetton Wallet отправителя), amount (газ для обработки в nanoTON строкой), payload (BOC-encoded beginCell с op, query_id, jetton amount, destination)"
+        },
+        {
+          "id": "c",
+          "text": "address, amount и stateInit"
+        },
+        {
+          "id": "d",
+          "text": "Только payload"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Для Jetton transfer: address = адрес Jetton Wallet отправителя (не получателя!), amount = газ (например 0.05 TON) в nanoTON строкой, payload = BOC-encoded body с op 0x7362d09c, query_id, jetton amount, destination address, response_destination, forward_ton_amount. stateInit нужен только при деплое нового контракта.",
+      "hint": "Чем отличается address в Message (адрес Jetton Wallet) от destination внутри payload (адрес получателя Jetton)?",
+      "bloomLevel": "analytical",
+      "lessonSlug": "07-ton-connect/03-sending-transactions",
+      "studyHint": "Повторите урок 3: Отправка транзакций — раздел «Message объект для Jetton transfer»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q3",
+      "type": "multiple-choice",
+      "question": "Какой security weakness возникнет, если бэкенд не проверяет timestamp в ton_proof?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Никакой -- timestamp только информационный"
+        },
+        {
+          "id": "b",
+          "text": "Только проблема с часовыми поясами"
+        },
+        {
+          "id": "c",
+          "text": "Replay-атака: злоумышленник, перехвативший старый ton_proof, сможет использовать его для аутентификации через дни или месяцы после создания"
+        },
+        {
+          "id": "d",
+          "text": "Ошибка в Ed25519 верификации"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Без проверки timestamp (|now - proof.timestamp| < 300) старый ton_proof остаётся валидным бесконечно. Злоумышленник может: (1) перехватить proof в логах/сети, (2) использовать его через дни/месяцы для аутентификации. Timestamp ограничивает 'окно жизни' proof до 5 минут. Вместе с payload (одноразовый nonce) это двойная защита.",
+      "hint": "Подумайте: что произойдёт, если proof, созданный год назад, будет принят бэкендом как валидный?",
+      "bloomLevel": "analytical",
+      "lessonSlug": "07-ton-connect/04-dapp-authentication",
+      "studyHint": "Повторите урок 4: Аутентификация через ton_proof — раздел «Проверка timestamp и защита от replay-атак»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q4",
+      "type": "multiple-choice",
+      "question": "Почему X25519 Diffie-Hellman используется вместо простого RSA шифрования в TON Connect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "X25519 быстрее RSA"
+        },
+        {
+          "id": "b",
+          "text": "X25519 и RSA одинаково безопасны, выбор произвольный"
+        },
+        {
+          "id": "c",
+          "text": "RSA не поддерживается в JavaScript"
+        },
+        {
+          "id": "d",
+          "text": "X25519 DH позволяет обеим сторонам вычислить общий секрет без передачи секретных данных; bridge не получает приватных ключей и не может расшифровать данные -- forward secrecy"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "X25519 DH: shared_secret = X25519(privA, pubB) = X25519(privB, pubA). Обе стороны вычисляют одинаковый секрет, не передавая приватные ключи. Bridge видит только публичные ключи (Client ID) для маршрутизации. При RSA одна сторона должна отправить зашифрованный ключ через bridge -- если bridge скомпрометирован, ключ может быть подменён (MITM).",
+      "hint": "Подумайте: что знает bridge при X25519 DH vs что бы он знал при RSA key exchange.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "07-ton-connect/01-ton-connect-protocol",
+      "studyHint": "Повторите урок 1: Протокол TON Connect 2.0 — раздел «X25519 Diffie-Hellman и forward secrecy»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q5",
+      "type": "multiple-choice",
+      "question": "Разработчик вызвал sendTransaction без try/catch. Пользователь нажал 'Отклонить' в кошельке. Что произойдёт?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Необработанный Promise rejection (User rejected error); в production это может привести к крашу приложения, блокировке UI или потере состояния формы"
+        },
+        {
+          "id": "b",
+          "text": "Транзакция будет отправлена повторно автоматически"
+        },
+        {
+          "id": "c",
+          "text": "SDK автоматически покажет сообщение об ошибке"
+        },
+        {
+          "id": "d",
+          "text": "Ничего -- SDK игнорирует отклонённые транзакции"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "sendTransaction возвращает Promise, который reject-ится при отклонении пользователем ('User rejected'), timeout, или потере соединения. Без try/catch это unhandled rejection. Паттерн: try { const result = await tonConnectUI.sendTransaction(tx); } catch (error) { setStatus('Ошибка: ' + error.message); }",
+      "hint": "Вспомните типичные ошибки sendTransaction: User rejected, Timeout, Connection lost, Bad request.",
+      "bloomLevel": "applied",
+      "lessonSlug": "07-ton-connect/03-sending-transactions",
+      "studyHint": "Повторите урок 3: Отправка транзакций — раздел «Обработка ошибок sendTransaction»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q6",
+      "type": "multiple-choice",
+      "question": "Как TON Connect 2.0 архитектурно сравнивается с WalletConnect (Ethereum)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON Connect использует блокчейн для ретрансляции, WalletConnect -- серверы"
+        },
+        {
+          "id": "b",
+          "text": "Оба используют relay-сервер, end-to-end шифрование (X25519) и QR для первичного подключения; TON Connect использует SSE + NaCl box, WalletConnect -- WebSocket + ChaCha20-Poly1305"
+        },
+        {
+          "id": "c",
+          "text": "WalletConnect не поддерживает cross-device подключение"
+        },
+        {
+          "id": "d",
+          "text": "TON Connect -- проприетарный протокол, WalletConnect -- открытый"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Архитектурное сходство: relay server для ретрансляции, end-to-end шифрование через X25519 DH, QR-код для первичного pairing. Различия в деталях: TON Connect использует SSE (Server-Sent Events) + NaCl box (XSalsa20-Poly1305), WalletConnect -- WebSocket + ChaCha20-Poly1305. Оба протокола открытые и решают одну задачу.",
+      "hint": "Сравните: транспорт (SSE vs WebSocket), шифрование (NaCl box vs ChaCha20), идентификация (Client ID vs pairing key).",
+      "bloomLevel": "analytical",
+      "lessonSlug": "07-ton-connect/01-ton-connect-protocol",
+      "studyHint": "Повторите урок 1: Протокол TON Connect 2.0 — раздел «Сравнение с WalletConnect»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q7",
+      "type": "multiple-choice",
+      "question": "Какие 4 хука предоставляет @tonconnect/ui-react и в каком сценарии каждый используется?",
+      "options": [
+        {
+          "id": "a",
+          "text": "useState, useEffect, useContext, useReducer"
+        },
+        {
+          "id": "b",
+          "text": "useConnect, useSend, useSign, useDisconnect"
+        },
+        {
+          "id": "c",
+          "text": "useTonConnectUI (управление: sendTransaction, disconnect), useTonWallet (полная инфо о кошельке), useTonAddress (только адрес), useIsConnectionRestored (завершена ли проверка localStorage)"
+        },
+        {
+          "id": "d",
+          "text": "Только useTonConnectUI -- остальные устарели"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "(1) useTonConnectUI() -- главный хук: sendTransaction, disconnect, openModal, setConnectRequestParameters для ton_proof. (2) useTonWallet() -- реактивное состояние: Wallet объект или null (device, account, connectItems). (3) useTonAddress(userFriendly?) -- сокращённый доступ к адресу. (4) useIsConnectionRestored() -- boolean, завершена ли проверка localStorage (для предотвращения flash).",
+      "hint": "Для каждого хука: что возвращает и когда использовать вместо остальных?",
+      "bloomLevel": "applied",
+      "lessonSlug": "07-ton-connect/05-tonconnect-react-sdk",
+      "studyHint": "Повторите урок 5: TON Connect React SDK — раздел «React хуки: useTonConnectUI, useTonWallet, useTonAddress, useIsConnectionRestored»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q8",
+      "type": "multiple-choice",
+      "question": "Почему в ConnectRequest можно запрашивать ton_proof с payload от бэкенда, а не использовать фиксированный payload?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Фиксированный payload работает так же безопасно"
+        },
+        {
+          "id": "b",
+          "text": "Payload от бэкенда шифрует ton_proof"
+        },
+        {
+          "id": "c",
+          "text": "Серверный payload нужен только для GDPR compliance"
+        },
+        {
+          "id": "d",
+          "text": "Серверный payload (случайный nonce) привязывает proof к конкретной сессии; повторное использование перехваченного proof невозможно, потому что бэкенд проверяет совпадение payload с выданным для этой сессии"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Серверный payload -- одноразовый nonce, привязанный к HTTP-сессии. Поток: (1) frontend запрашивает payload с бэкенда, (2) бэкенд генерирует случайный nonce и сохраняет для сессии, (3) кошелёк подписывает proof с этим payload, (4) бэкенд проверяет proof.payload === savedPayload. Перехваченный proof невалиден для другой сессии.",
+      "hint": "Подумайте: что произойдёт, если один и тот же payload используется для всех пользователей?",
+      "bloomLevel": "analytical",
+      "lessonSlug": "07-ton-connect/04-dapp-authentication",
+      "studyHint": "Повторите урок 4: Аутентификация через ton_proof — раздел «Серверный payload как одноразовый nonce»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q9",
+      "type": "multiple-choice",
+      "question": "Как публичный ключ кошелька получается для верификации ton_proof на бэкенде?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Через вызов get-метода get_public_key() контракта кошелька через TON API; публичный ключ хранится в state контракта, а адрес кошелька вычисляется из state_init"
+        },
+        {
+          "id": "b",
+          "text": "Из поля publicKey в ConnectResponse"
+        },
+        {
+          "id": "c",
+          "text": "Из QR-кода при подключении"
+        },
+        {
+          "id": "d",
+          "text": "Публичный ключ не нужен для верификации"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Для Ed25519 verify нужен публичный ключ кошелька. Он хранится в состоянии контракта кошелька и доступен через get-метод get_public_key(). Бэкенд вызывает tonClient.runMethod(Address.parse(address), 'get_public_key') и получает 256-битный публичный ключ. Это безопасно: публичный ключ -- не секрет.",
+      "hint": "Вспомните: где хранится публичный ключ в архитектуре TON Wallet контрактов?",
+      "bloomLevel": "applied",
+      "lessonSlug": "07-ton-connect/04-dapp-authentication",
+      "studyHint": "Повторите урок 4: Аутентификация через ton_proof — раздел «Получение публичного ключа через get-метод»"
+    },
+    {
+      "id": "tonbc-ton-exam-m07-q10",
+      "type": "multiple-choice",
+      "question": "Разработчик использует 0.1 * 1e9 для расчёта nanoTON вместо toNano('0.1'). Почему это опасно?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1e9 -- некорректная запись в JavaScript"
+        },
+        {
+          "id": "b",
+          "text": "Плавающая запятая: 0.1 * 1e9 может дать 99999999.99... вместо 100000000 из-за IEEE 754; toNano('0.1') принимает строку и безопасно конвертирует, избегая проблем с float"
+        },
+        {
+          "id": "c",
+          "text": "toNano работает быстрее"
+        },
+        {
+          "id": "d",
+          "text": "1e9 не поддерживается в кошельках"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "IEEE 754 (float64): 0.1 не представима точно в двоичной записи. 0.1 * 1e9 = 100000000.00000001 или 99999999.99999999 в зависимости от реализации. BigInt(0.1 * 1e9) может дать неточный результат. toNano('0.1') принимает строковый '0.1', парсит десятичное представление и точно вычисляет 100000000n. Всегда используйте toNano() из @ton/core.",
+      "hint": "Попробуйте: console.log(0.1 + 0.2) в JavaScript. Тот же принцип с 0.1 * 1e9.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "07-ton-connect/03-sending-transactions",
+      "studyHint": "Повторите урок 3: Отправка транзакций — раздел «Расчёт nanoTON и IEEE 754»"
+    }
+  ]
+}

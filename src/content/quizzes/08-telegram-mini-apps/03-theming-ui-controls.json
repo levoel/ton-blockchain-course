@@ -1,0 +1,108 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/03-theming-ui-controls",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-03",
+    "description": "Use IDs: ton-m08-03-q1, ton-m08-03-q2, ... for MC/TF; ton-m08-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-03-q1",
+      "type": "multiple-choice",
+      "question": "Как Mini App должно адаптироваться к теме Telegram для бесшовной интеграции?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Использовать фиксированные цвета, совпадающие с дефолтной темой Telegram"
+        },
+        {
+          "id": "b",
+          "text": "Использовать CSS-переменные var(--tg-theme-bg-color), var(--tg-theme-text-color) и др., которые автоматически обновляются при смене темы"
+        },
+        {
+          "id": "c",
+          "text": "Запрашивать тему через API при каждом рендере"
+        },
+        {
+          "id": "d",
+          "text": "Mini App не может адаптироваться к теме Telegram"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Telegram передаёт цвета текущей темы через CSS-переменные: --tg-theme-bg-color (фон), --tg-theme-text-color (текст), --tg-theme-button-color (кнопки) и др. При смене темы (светлая/тёмная) переменные обновляются автоматически. Рекомендация: body { background: var(--tg-theme-bg-color); color: var(--tg-theme-text-color); } для бесшовной интеграции.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-03-q2",
+      "type": "multiple-choice",
+      "question": "Где расположена MainButton в Mini App и как управлять её состоянием?",
+      "options": [
+        {
+          "id": "a",
+          "text": "В верхней части экрана; управляется через CSS"
+        },
+        {
+          "id": "b",
+          "text": "Это обычная HTML-кнопка, которую создаёт разработчик"
+        },
+        {
+          "id": "c",
+          "text": "В самом низу экрана; управляется через WebApp.MainButton API: setText(), show(), hide(), onClick(callback)"
+        },
+        {
+          "id": "d",
+          "text": "MainButton доступна только на iOS"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "MainButton -- нативный элемент Telegram, расположенный в самом низу экрана Mini App. Управляется через API: MainButton.setText('Оплатить'), MainButton.show(), MainButton.hide(), MainButton.onClick(callback). Цвет автоматически берётся из темы (--tg-theme-button-color). MainButton -- стандартный паттерн для основного действия.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-03-q3",
+      "type": "multiple-choice",
+      "question": "Что происходит, когда пользователь переключает тему Telegram во время работы Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mini App перезагружается с новыми CSS-переменными"
+        },
+        {
+          "id": "b",
+          "text": "Telegram блокирует смену темы во время работы Mini App"
+        },
+        {
+          "id": "c",
+          "text": "Тема не меняется до перезапуска Mini App"
+        },
+        {
+          "id": "d",
+          "text": "CSS-переменные обновляются автоматически; если цвета используются через var(), UI обновится мгновенно; если кэшированы в JS -- нужно обработать событие themeChanged"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "При смене темы Telegram обновляет CSS-переменные автоматически. Элементы, использующие var(--tg-theme-*) в CSS, обновятся мгновенно. Проблема возникает, если цвета сохранены в JavaScript-переменных или inline-стилях -- тогда нужно подписаться на WebApp.onEvent('themeChanged', callback) и обновить значения вручную.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m08-03-q4",
+      "type": "code-challenge",
+      "question": "Напишите функцию setupTheme(), которая создаёт объект стилей из themeParams Telegram. Используйте --tg-theme-bg-color для background, --tg-theme-text-color для color, --tg-theme-button-color для buttonBg.",
+      "language": "javascript",
+      "starterCode": "// Эмуляция themeParams\nconst themeParams = {\n  bg_color: '#ffffff',\n  text_color: '#000000',\n  button_color: '#3390ec',\n  button_text_color: '#ffffff'\n};\n\nfunction setupTheme(params) {\n  // Верните объект:\n  // {\n  //   background: params.bg_color,\n  //   color: params.text_color,\n  //   buttonBg: params.button_color,\n  //   buttonText: params.button_text_color\n  // }\n}\n\nconst styles = setupTheme(themeParams);\nconsole.log(JSON.stringify(styles));",
+      "solutionCode": "const themeParams = {\n  bg_color: '#ffffff',\n  text_color: '#000000',\n  button_color: '#3390ec',\n  button_text_color: '#ffffff'\n};\n\nfunction setupTheme(params) {\n  return {\n    background: params.bg_color,\n    color: params.text_color,\n    buttonBg: params.button_color,\n    buttonText: params.button_text_color\n  };\n}\n\nconst styles = setupTheme(themeParams);\nconsole.log(JSON.stringify(styles));",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Корректное извлечение цветов темы",
+          "expectedOutput": "{\"background\":\"#ffffff\",\"color\":\"#000000\",\"buttonBg\":\"#3390ec\",\"buttonText\":\"#ffffff\"}",
+          "matchMode": "exact",
+          "hidden": false
+        }
+      ],
+      "explanation": "themeParams содержит цвета текущей темы Telegram с ключами в snake_case (bg_color, text_color и др.). В реальном Mini App рекомендуется использовать CSS-переменные var(--tg-theme-*) вместо JavaScript для автоматического обновления при смене темы. JavaScript-подход нужен для Canvas, SVG или inline-стилей.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    }
+  ]
+}

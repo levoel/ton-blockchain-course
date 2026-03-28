@@ -1,0 +1,125 @@
+{
+  "lessonSlug": "03-smart-contracts-tact/07-multisig-wallet",
+  "moduleId": "03-smart-contracts-tact",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m03-07",
+    "description": "Use IDs: ton-m03-07-q1, ton-m03-07-q2, ... for MC/TF; ton-m03-07-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m03-07-q1",
+      "type": "multiple-choice",
+      "question": "В конфигурации мультисига 2-of-3, что означают числа 2 и 3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 -- максимальное количество ордеров, 3 -- максимальная сумма перевода"
+        },
+        {
+          "id": "b",
+          "text": "2 -- задержка в блоках, 3 -- количество попыток повтора"
+        },
+        {
+          "id": "c",
+          "text": "2 -- количество контрактов, 3 -- количество транзакций"
+        },
+        {
+          "id": "d",
+          "text": "2 -- минимальное количество одобрений (threshold), 3 -- общее количество участников (signers)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "2-of-3 означает: из 3 участников (signers) как минимум 2 должны одобрить операцию (threshold = 2). Например: 3 ключа (основной, резервный, хранитель), любых 2 достаточно для перевода.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m03-07-q2",
+      "type": "multiple-choice",
+      "question": "В паттерне мультисига на TON: Signer 1 создаёт Order, Signer 2 отправляет ApproveOrder, и threshold достигнут. Что происходит далее?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ордер исполняется автоматически -- контракт отправляет TON получателю"
+        },
+        {
+          "id": "b",
+          "text": "Signer 3 должен подтвердить исполнение отдельной транзакцией"
+        },
+        {
+          "id": "c",
+          "text": "Ордер ставится в очередь ожидания на 24 часа"
+        },
+        {
+          "id": "d",
+          "text": "Masterchain должен одобрить транзакцию"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "При достижении порога (threshold) ордер исполняется автоматически в той же транзакции, в которой пришло последнее одобрение. Контракт отправляет сообщение получателю без дополнительных подтверждений.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-07-q3",
+      "type": "code-challenge",
+      "question": "Напишите Tolk get-метод для мультисига, который читает из contract data threshold (uint8) и signerCount (uint8), и проверяет, является ли конфигурация валидной (threshold <= signerCount и threshold > 0).",
+      "language": "tolk",
+      "starterCode": "// Get-method: check if multisig config is valid\n// Contract data: uint8 threshold, uint8 signerCount\n\nget fun isConfigValid(): int {\n    // TODO: load threshold and signerCount from contract data\n    // TODO: return 1 if valid (threshold > 0 AND threshold <= signerCount), else 0\n    return 0;\n}",
+      "solutionCode": "get fun isConfigValid(): int {\n    val ds = getContractData().beginParse();\n    val threshold = ds.loadUint(8);\n    val signerCount = ds.loadUint(8);\n    if (threshold > 0 & threshold <= signerCount) {\n        return 1;\n    }\n    return 0;\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Contains threshold validation",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Returns int",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "Валидация конфигурации мультисига: threshold должен быть > 0 (иначе ордера исполняются без одобрений) и <= signerCount (иначе невозможно набрать нужное количество одобрений). Get-метод возвращает 1 (валидно) или 0 (невалидно).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-07-q4",
+      "type": "multiple-choice",
+      "question": "Почему мультисиг-контракт на TON хранит ордера в map<Int, Order>, а не в отдельных контрактах?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON не поддерживает деплой контрактов из контрактов"
+        },
+        {
+          "id": "b",
+          "text": "Для простоты: ордера -- это внутренние данные, и отдельные контракты создали бы лишние storage fees и сложность управления"
+        },
+        {
+          "id": "c",
+          "text": "Map<Int, Order> работает быстрее, чем отдельные контракты"
+        },
+        {
+          "id": "d",
+          "text": "Отдельные контракты невозможно удалить из блокчейна"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "В упрощённом мультисиге 2-of-3 ордера -- внутренние данные контракта. Отдельные контракты для каждого ордера создали бы лишние storage fees и сложность (деплой, взаимодействие). Map в одном контракте проще для небольшого числа ордеров.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

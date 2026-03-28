@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "10-security/06-audit-checklist",
+  "moduleId": "10-security",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m10-06",
+    "description": "Use IDs: ton-m10-06-q1, ton-m10-06-q2, ... for MC/TF; ton-m10-06-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m10-06-q1",
+      "type": "multiple-choice",
+      "question": "Почему незащищённый acceptMessage() -- критическая уязвимость для контрактов, обрабатывающих внешние сообщения?",
+      "options": [
+        {
+          "id": "a",
+          "text": "acceptMessage() отключает шифрование"
+        },
+        {
+          "id": "b",
+          "text": "acceptMessage() означает, что контракт оплатит газ из своего баланса; без предварительной проверки (подпись, seqno) любой может отправить внешнее сообщение и осушить баланс контракта повторными вызовами"
+        },
+        {
+          "id": "c",
+          "text": "acceptMessage() открывает доступ к хранилищу контракта"
+        },
+        {
+          "id": "d",
+          "text": "acceptMessage() не является уязвимостью"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Внешние сообщения оплачиваются из баланса контракта. acceptMessage() подтверждает готовность оплатить газ. Без проверки подписи и seqno ПЕРЕД acceptMessage() любой может отправить тысячи внешних сообщений, заставляя контракт оплатить газ каждого -- это осушит весь баланс. Паттерн: verify signature -> check seqno -> THEN acceptMessage().",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m10-06-q2",
+      "type": "multiple-choice",
+      "question": "Какие 6 категорий проверяет чеклист аудита TON-контрактов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только gas management и access control"
+        },
+        {
+          "id": "b",
+          "text": "Только формальная верификация через Certora"
+        },
+        {
+          "id": "c",
+          "text": "(1) accept_message безопасность, (2) bounced-handler полнота, (3) msg_value валидация, (4) sender verification, (5) integer safety, (6) send modes корректность"
+        },
+        {
+          "id": "d",
+          "text": "Gas optimization, code style, documentation"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Чеклист аудита TON-контрактов: (1) accept_message -- подпись + seqno ПЕРЕД accept, (2) bounced-handler -- для всех исходящих сообщений с bounce:true, (3) msg_value >= MIN_GAS в начале каждого handler, (4) sender verification через state_init вычисление, (5) integer safety -- require(amount > 0, balance >= amount), (6) send modes -- правильный выбор SendRemainingValue vs SendRemainingBalance.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m10-06-q3",
+      "type": "multiple-choice",
+      "question": "В чём разница между send mode SendRemainingValue и SendRemainingBalance, и почему неправильный выбор опасен?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Нет разницы -- оба отправляют весь баланс"
+        },
+        {
+          "id": "b",
+          "text": "SendRemainingValue работает только для Jetton transfer"
+        },
+        {
+          "id": "c",
+          "text": "SendRemainingBalance экономит газ, поэтому рекомендуется"
+        },
+        {
+          "id": "d",
+          "text": "SendRemainingValue (mode 64) пересылает остаток msg_value (безопасно); SendRemainingBalance (mode 128) отправляет ВЕСЬ баланс контракта, потенциально осушая его и делая неработоспособным"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "SendRemainingValue (mode 64) -- пересылает остаток msg_value из текущего входящего сообщения. Безопасен -- баланс контракта не затронут. SendRemainingBalance (mode 128) -- отправляет ВЕСЬ баланс контракта, включая газ для хранения. После mode 128 контракт может остаться без средств для оплаты storage fee и будет удалён сетью.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-06-q4",
+      "type": "multiple-choice",
+      "question": "Почему рандом на TON (random()) небезопасен для лотерей и игр с ценными призами?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Seed рандома формируется из данных блока (хеш, время), известных валидаторам до финализации; валидатор может манипулировать seed, пересчитывая рандом в свою пользу"
+        },
+        {
+          "id": "b",
+          "text": "random() возвращает одно и то же значение каждый раз"
+        },
+        {
+          "id": "c",
+          "text": "random() работает только с целыми числами"
+        },
+        {
+          "id": "d",
+          "text": "Рандом на TON полностью безопасен -- это VRF"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "random() на TON использует seed, формируемый из данных блока (хеш предыдущего блока, timestamp). Валидатор, формирующий блок, знает эти данные ДО финализации и может: (1) пересчитать рандом для разных параметров, (2) выбрать блок с выгодным результатом. Для честных лотерей нужен commit-reveal схема или VRF (Verifiable Random Function).",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

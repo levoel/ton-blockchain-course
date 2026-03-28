@@ -1,0 +1,115 @@
+{
+  "lessonSlug": "07-ton-connect/04-dapp-authentication",
+  "moduleId": "07-ton-connect",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m07-04",
+    "description": "Use IDs: ton-m07-04-q1, ton-m07-04-q2, ... for MC/TF; ton-m07-04-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m07-04-q1",
+      "type": "multiple-choice",
+      "question": "Чем ton_proof принципиально отличается от sendTransaction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ton_proof быстрее, потому что использует меньше газа"
+        },
+        {
+          "id": "b",
+          "text": "ton_proof -- off-chain операция (Ed25519 подпись без записи в блокчейн и без газа), sendTransaction -- on-chain операция (подписанный BOC отправляется в сеть)"
+        },
+        {
+          "id": "c",
+          "text": "ton_proof используется для крупных переводов, sendTransaction для мелких"
+        },
+        {
+          "id": "d",
+          "text": "ton_proof шифрует данные, sendTransaction -- нет"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "ton_proof -- чисто off-chain: кошелёк подписывает структурированное сообщение Ed25519, ничего не записывается в блокчейн, нет газа. Это аналог 'Sign-In with Ethereum'. sendTransaction -- on-chain: кошелёк подписывает BOC транзакции, которая отправляется в сеть, записывается в блокчейн, требует газ.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m07-04-q2",
+      "type": "multiple-choice",
+      "question": "Какие 4 проверки обязательны при верификации ton_proof на бэкенде?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Подпись, баланс кошелька, версия кошелька, IP-адрес"
+        },
+        {
+          "id": "b",
+          "text": "Хеш транзакции, номер блока, адрес контракта, nonce"
+        },
+        {
+          "id": "c",
+          "text": "Ed25519 подпись (verify), домен (proof.domain === myapp.com), timestamp (не старше 5 мин), payload (совпадает с выданным для сессии)"
+        },
+        {
+          "id": "d",
+          "text": "Только подпись -- остальные проверки опциональны"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Все 4 проверки обязательны: (1) Ed25519 verify -- подпись действительно создана владельцем приватного ключа кошелька, (2) domain -- proof создан для нашего сайта (защита от cross-site), (3) timestamp -- proof свежий, не старше 5 минут (защита от replay), (4) payload -- совпадает с nonce, выданным для этой сессии (привязка к сессии).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m07-04-q3",
+      "type": "code-challenge",
+      "question": "Напишите функцию parseTonProofPayload, которая принимает объект ton_proof и возвращает объект с полями: domain (string), timestamp (number), payload (string), isExpired (boolean, true если timestamp старше 300 секунд от текущего момента).",
+      "language": "javascript",
+      "starterCode": "function parseTonProofPayload(proof) {\n  // proof имеет структуру:\n  // {\n  //   domain: { lengthBytes: 10, value: 'myapp.com' },\n  //   timestamp: 1710000000,\n  //   payload: 'random-nonce-123'\n  // }\n  //\n  // Верните объект:\n  // {\n  //   domain: string,\n  //   timestamp: number,\n  //   payload: string,\n  //   isExpired: boolean\n  // }\n}\n\n// Тест\nconst now = Math.floor(Date.now() / 1000);\nconst proof = {\n  domain: { lengthBytes: 9, value: 'myapp.com' },\n  timestamp: now - 100,\n  payload: 'test-nonce'\n};\nconst result = parseTonProofPayload(proof);\nconsole.log(JSON.stringify(result));",
+      "solutionCode": "function parseTonProofPayload(proof) {\n  const now = Math.floor(Date.now() / 1000);\n  return {\n    domain: proof.domain.value,\n    timestamp: proof.timestamp,\n    payload: proof.payload,\n    isExpired: Math.abs(now - proof.timestamp) > 300\n  };\n}\n\nconst now = Math.floor(Date.now() / 1000);\nconst proof = {\n  domain: { lengthBytes: 9, value: 'myapp.com' },\n  timestamp: now - 100,\n  payload: 'test-nonce'\n};\nconst result = parseTonProofPayload(proof);\nconsole.log(JSON.stringify(result));",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Парсинг ton_proof с не истёкшим timestamp",
+          "expectedOutput": "myapp.com",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "isExpired = false для свежего proof",
+          "expectedOutput": "\"isExpired\":false",
+          "matchMode": "contains",
+          "hidden": false
+        }
+      ],
+      "explanation": "Верификация ton_proof на бэкенде включает проверку domain (защита от cross-site), timestamp (защита от replay -- не старше 300 секунд) и payload (привязка к сессии). Функция Math.abs() используется для проверки timestamp, чтобы отклонить как устаревшие, так и 'из будущего' proof.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    },
+    {
+      "id": "tonbc-ton-m07-04-q4",
+      "type": "multiple-choice",
+      "question": "От какой атаки защищает поле domain в структуре ton_proof?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DNS spoofing -- подмена DNS-записей"
+        },
+        {
+          "id": "b",
+          "text": "Brute-force -- перебор приватных ключей"
+        },
+        {
+          "id": "c",
+          "text": "Man-in-the-middle -- перехват данных между dApp и bridge"
+        },
+        {
+          "id": "d",
+          "text": "Cross-site атака: proof, созданный для сайта A, не может быть использован на сайте B, потому что бэкенд сайта B проверяет совпадение domain"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Поле domain содержит домен dApp ('myapp.com'), для которого создан proof. Если злоумышленник перехватит ton_proof с сайта A и попытается использовать на сайте B, бэкенд сайта B обнаружит несовпадение domain и отклонит аутентификацию. Это аналог Origin-проверки в веб-безопасности.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "lessonSlug": "02-tvm-execution/_exam",
+  "moduleId": "02-tvm-execution",
+  "_meta": {
+    "idPrefix": "tonbc-ton-exam-m02",
+    "description": "Use IDs: ton-exam-m02-q1, ton-exam-m02-q2, ... (8-12 analytical questions)"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-exam-m02-q1",
+      "type": "multiple-choice",
+      "question": "Контракт A отправляет сообщение контракту B (internal, bounce: true), прикрепив 0.1 TON. Контракт B выбрасывает ошибку. Что произойдёт с 0.1 TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0.1 TON останутся на балансе контракта B"
+        },
+        {
+          "id": "b",
+          "text": "Валидатор заберёт 0.1 TON как комиссию"
+        },
+        {
+          "id": "c",
+          "text": "0.1 TON будут сожжены как штраф"
+        },
+        {
+          "id": "d",
+          "text": "Bounce-сообщение вернёт остаток TON (за вычетом gas bounced-обработки) контракту A"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "При ошибке обработки и bounce: true генерируется bounced-сообщение. Оставшийся TON (после вычета gas за bounce) возвращается отправителю. Gas за обработку ошибки вычитается из прикреплённых TON.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните модель оплаты gas для internal сообщений из урока 4 и механизм bounce из урока 3",
+      "lessonSlug": "02-tvm-execution/04-gas-fees",
+      "studyHint": "Повторите урок 4: Gas и Комиссии — раздел «Оплата газа и механизм bounce»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q2",
+      "type": "multiple-choice",
+      "question": "Контракт-Router получает запрос и отправляет три сообщения: Pool A (шард 1), Pool B (шард 2), Oracle (шард 3). Можно ли гарантировать, что все три будут обработаны до отправки ответа?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Нет -- каждое сообщение обрабатывается асинхронно в отдельной транзакции, Router должен собирать ответы через callback-паттерн"
+        },
+        {
+          "id": "b",
+          "text": "Да -- Router ждёт завершения всех трёх в текущей транзакции"
+        },
+        {
+          "id": "c",
+          "text": "Да -- masterchain синхронизирует обработку"
+        },
+        {
+          "id": "d",
+          "text": "Да -- если все контракты в одном workchain"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Все три сообщения обрабатываются асинхронно в разных шардах и блоках. Router не может 'ждать' ответов. Необходим callback-паттерн: каждый контракт отправляет ответ Router, который собирает 3 ответа и только после этого формирует результат.",
+      "bloomLevel": "analytical",
+      "hint": "Соедините свойства отсутствия гарантированного порядка из урока 2 с моделью акторов из урока 1",
+      "lessonSlug": "02-tvm-execution/02-async-messaging",
+      "studyHint": "Повторите урок 2: Асинхронные Сообщения — раздел «Callback-паттерн и отсутствие гарантированного порядка»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q3",
+      "type": "multiple-choice",
+      "question": "Пользователь подписывает транзакцию в Tonkeeper. Какая цепочка типов сообщений описывает путь от пользователя до целевого контракта?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Internal -> Internal -> External-out"
+        },
+        {
+          "id": "b",
+          "text": "External-in -> Wallet Contract -> Internal -> Target Contract"
+        },
+        {
+          "id": "c",
+          "text": "External-in -> Internal -> External-in"
+        },
+        {
+          "id": "d",
+          "text": "Internal -> External-out -> Internal"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "1) Пользователь отправляет external-in в свой wallet contract. 2) Wallet проверяет подпись, вызывает acceptMessage(), оплачивает gas. 3) Wallet создаёт internal сообщение целевому контракту. Это стандартная двухшаговая цепочка.",
+      "bloomLevel": "applied",
+      "hint": "Вспомните три типа сообщений из урока 3 и кто оплачивает gas для external-in",
+      "lessonSlug": "02-tvm-execution/03-internal-external-msgs",
+      "studyHint": "Повторите урок 3: Типы Сообщений — раздел «External-in, Internal и цепочка сообщений»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q4",
+      "type": "multiple-choice",
+      "question": "Контракт хранит 50 ячеек данных и не получает транзакций 3 месяца. Storage fee за этот период = 0.05 TON. Баланс контракта = 0.03 TON. Другой контракт отправляет ему сообщение с 0.1 TON. Что произойдёт?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Контракт будет заморожен до обработки сообщения"
+        },
+        {
+          "id": "b",
+          "text": "Сообщение будет отклонено из-за недостаточного баланса контракта"
+        },
+        {
+          "id": "c",
+          "text": "Storage fee (0.05 TON) спишется при обработке сообщения. Баланс после: 0.03 + 0.1 - 0.05 - gas = ~0.08 TON"
+        },
+        {
+          "id": "d",
+          "text": "Storage fee списывается только раз в месяц"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Storage fee накапливается и списывается при каждой транзакции. Баланс увеличивается на value сообщения (0.1 TON), затем списывается accumulated storage fee (0.05 TON) и gas обработки. Результат: 0.03 + 0.1 - 0.05 - gas.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните формулу storage fee и когда она списывается из урока 4",
+      "lessonSlug": "02-tvm-execution/04-gas-fees",
+      "studyHint": "Повторите урок 4: Gas и Комиссии — раздел «Storage fee: накопление и списание»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q5",
+      "type": "multiple-choice",
+      "question": "TVM поддерживает 7 типов данных на стеке (Integer, Cell, Slice, Builder, Continuation, Tuple, Null). Разработчик хочет разобрать входящее сообщение и создать ответное. Какие типы он использует?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuation для разбора, Builder для создания"
+        },
+        {
+          "id": "b",
+          "text": "Cell для чтения входящего, Cell для записи ответного"
+        },
+        {
+          "id": "c",
+          "text": "Tuple для разбора, Integer для создания"
+        },
+        {
+          "id": "d",
+          "text": "Slice для разбора входящего, Builder для создания ответного, Cell для результата"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Паттерн обработки сообщений: Cell (входящее) -> begin_parse() -> Slice (чтение полей). Для ответа: beginCell() -> Builder (запись полей) -> endCell() -> Cell (готовое сообщение). Три типа для полного цикла: Cell, Slice, Builder.",
+      "bloomLevel": "applied",
+      "hint": "Соедините типы данных TVM из урока 5 с паттерном чтения/записи ячеек",
+      "lessonSlug": "02-tvm-execution/05-tvm-stack-machine",
+      "studyHint": "Повторите урок 5: TVM: Стековая Машина — раздел «Типы данных: Cell, Slice, Builder»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q6",
+      "type": "multiple-choice",
+      "question": "В TVM if/else реализован через два continuation. Чем этот подход преимуществен при обработке ошибок в смарт-контрактах?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exceptional continuation позволяет сохранить контекст (стек, регистры) в момент ошибки и передать его обработчику catch, обеспечивая полноценный try/catch на уровне VM"
+        },
+        {
+          "id": "b",
+          "text": "Continuations быстрее jump-инструкций"
+        },
+        {
+          "id": "c",
+          "text": "Continuations автоматически откатывают транзакцию при ошибке"
+        },
+        {
+          "id": "d",
+          "text": "Continuations не связаны с обработкой ошибок"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Exceptional continuation -- фундамент try/catch в TVM. При ошибке в try-блоке TVM переключается на exceptional continuation, сохраняя контекст ошибки. Это позволяет контракту перехватить ошибку и выполнить fallback-логику вместо аварийной остановки.",
+      "bloomLevel": "analytical",
+      "hint": "Свяжите типы continuation (ordinary, exceptional) из урока 6 с паттернами обработки ошибок",
+      "lessonSlug": "02-tvm-execution/06-continuations",
+      "studyHint": "Повторите урок 6: Продолжения (Continuations) — раздел «Exceptional continuation и try/catch»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q7",
+      "type": "multiple-choice",
+      "question": "Wallet contract на TON оплачивает gas за external-in из собственного баланса. Что произойдёт, если злоумышленник отправит 1000 поддельных external-in сообщений?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wallet обработает все 1000 и обанкротится"
+        },
+        {
+          "id": "b",
+          "text": "Wallet проверит подпись до acceptMessage() -- поддельные сообщения будут отклонены без списания gas"
+        },
+        {
+          "id": "c",
+          "text": "Валидаторы отфильтруют поддельные сообщения"
+        },
+        {
+          "id": "d",
+          "text": "Masterchain заблокирует злоумышленника"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Wallet contract проверяет подпись external-in ДО вызова acceptMessage(). Без acceptMessage() gas не оплачивается -- поддельные сообщения отклоняются бесплатно. Gas списывается только после acceptMessage(). Это защита от DoS на уровне протокола.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните роль acceptMessage() из урока 3 и модель оплаты gas из урока 4",
+      "lessonSlug": "02-tvm-execution/03-internal-external-msgs",
+      "studyHint": "Повторите урок 3: Типы Сообщений — раздел «acceptMessage() и защита от DoS»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q8",
+      "type": "multiple-choice",
+      "question": "Стоимость gas в TON фиксирована конфигурацией (~1000 нано-TON/gas), а в Ethereum определяется аукционом (EIP-1559). Какое практическое следствие для разработчика?",
+      "options": [
+        {
+          "id": "a",
+          "text": "В TON gas дешевле в абсолютных цифрах"
+        },
+        {
+          "id": "b",
+          "text": "В TON нет конкуренции за включение в блок"
+        },
+        {
+          "id": "c",
+          "text": "В TON стоимость транзакции предсказуема и не зависит от загрузки сети, что упрощает расчёт бюджета для цепочек сообщений"
+        },
+        {
+          "id": "d",
+          "text": "Фиксированная цена gas означает отсутствие спам-защиты"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Предсказуемая стоимость gas критична для TON: цепочка сообщений (например, Jetton transfer -- 4 шага) требует заранее рассчитать бюджет. Фиксированная цена позволяет точно вычислить, сколько TON прикрепить к сообщению.",
+      "bloomLevel": "analytical",
+      "hint": "Свяжите фиксированную цену gas из урока 4 с цепочками сообщений из урока 2",
+      "lessonSlug": "02-tvm-execution/04-gas-fees",
+      "studyHint": "Повторите урок 4: Gas и Комиссии — раздел «Фиксированная цена газа и предсказуемость»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q9",
+      "type": "multiple-choice",
+      "question": "Контракт A отправляет msg1 контракту B и msg2 контракту C (оба в разных шардах). B обрабатывает msg1 и изменяет своё состояние. C отправляет запрос к B и получает НОВОЕ состояние. Можно ли считать, что C получил 'консистентное' представление?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Да -- masterchain гарантирует консистентность"
+        },
+        {
+          "id": "b",
+          "text": "Консистентность гарантирована, если контракты в одном workchain"
+        },
+        {
+          "id": "c",
+          "text": "Да -- все сообщения от A обрабатываются атомарно"
+        },
+        {
+          "id": "d",
+          "text": "Нет -- C увидит состояние B ПОСЛЕ обработки msg1, но A при отправке msg2 мог рассчитывать на СТАРОЕ состояние B"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Классическая проблема stale data в асинхронной модели. A отправляет msg2, рассчитывая на определённое состояние B. Но msg1 может быть обработан раньше msg2, изменив состояние B. C увидит уже изменённое состояние -- потенциальное расхождение с ожиданиями A.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните проблему устаревших данных и отсутствие гарантированного порядка из урока 2",
+      "lessonSlug": "02-tvm-execution/02-async-messaging",
+      "studyHint": "Повторите урок 2: Асинхронные Сообщения — раздел «Проблема устаревших данных (stale data)»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q10",
+      "type": "multiple-choice",
+      "question": "Разработчик видит, что TVM Integer -- 257-бит знаковое число, а EVM word -- 256-бит без знака. Какое практическое следствие при портировании Ethereum контракта на TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TVM нативно поддерживает отрицательные числа, упрощая арифметику с разностями балансов, но разработчик должен учитывать другой диапазон значений"
+        },
+        {
+          "id": "b",
+          "text": "Нужно добавить отдельную проверку на отрицательные числа"
+        },
+        {
+          "id": "c",
+          "text": "Нет практических различий -- 256 и 257 бит практически идентичны"
+        },
+        {
+          "id": "d",
+          "text": "Все числа в TON нужно преобразовывать в unsigned"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "257-бит знаковые числа TVM упрощают операции типа balance1 - balance2 (результат может быть отрицательным без переполнения). В EVM unsigned арифметика требует дополнительных проверок. Однако диапазон [-2^256, 2^256-1] отличается от [0, 2^256-1] EVM.",
+      "bloomLevel": "applied",
+      "hint": "Вспомните систему типов TVM из урока 5 и сравнение с EVM",
+      "lessonSlug": "02-tvm-execution/05-tvm-stack-machine",
+      "studyHint": "Повторите урок 5: TVM: Стековая Машина — раздел «257-бит знаковые целые и сравнение с EVM»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q11",
+      "type": "multiple-choice",
+      "question": "Контракт не получал транзакций 4 месяца. Его баланс = 0.02 TON, accumulated storage fee = 0.05 TON. Приходит internal сообщение с value = 0.1 TON и bounce: true. Какой порядок фаз и итоговый баланс?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Credit (0.02 + 0.1 = 0.12) → Storage (0.12 - 0.05 = 0.07) → Compute → Action. Баланс после: ~0.07 TON минус gas"
+        },
+        {
+          "id": "b",
+          "text": "Storage (0.02 - 0.05 < 0, но не заморозка, т.к. есть входящий value) → Credit (добавляет 0.1) → Compute → Action. Баланс: ~0.07 TON минус gas"
+        },
+        {
+          "id": "c",
+          "text": "Storage (0.02 - 0.05 = -0.03, заморозка) → сообщение bounce обратно, контракт заморожен"
+        },
+        {
+          "id": "d",
+          "text": "Compute → Storage → Credit → Action. Порядок фаз зависит от типа сообщения"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Storage phase идёт первой: баланс 0.02 - 0.05 = -0.03 TON. Но при наличии входящего internal сообщения с достаточным value контракт не замораживается мгновенно -- Credit phase добавляет 0.1 TON, покрывая дефицит. Итоговый баланс после storage и credit: 0.02 + 0.1 - 0.05 = 0.07 TON, минус gas за compute.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните порядок фаз транзакции и условия заморозки из урока 4 (раздел Фазы выполнения транзакции)",
+      "lessonSlug": "02-tvm-execution/04-gas-fees",
+      "studyHint": "Повторите урок 4: Gas и Комиссии — раздел «Фазы выполнения транзакции и условия заморозки»"
+    },
+    {
+      "id": "tonbc-ton-exam-m02-q12",
+      "type": "multiple-choice",
+      "question": "Разработчик читает TL-B схему: `transfer#0f8a7ea5 query_id:uint64 amount:(VarUInteger 16) destination:MsgAddress = InternalMsgBody`. Он получает входящее сообщение и разбирает его через begin_parse(). В каком порядке он должен читать поля?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Порядок произвольный -- TL-B описывает набор полей, а не последовательность"
+        },
+        {
+          "id": "b",
+          "text": "destination → amount → query_id → op -- в обратном порядке для оптимизации gas"
+        },
+        {
+          "id": "c",
+          "text": "op (32 бит) → query_id (64 бит) → amount (VarUInteger 16) → destination (MsgAddress) -- строго слева направо по схеме"
+        },
+        {
+          "id": "d",
+          "text": "TL-B схема не определяет формат on-chain данных, она используется только для документации"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "TL-B схема определяет точный бинарный формат сериализации. Поля читаются строго слева направо: сначала 32-бит op-код (0f8a7ea5), затем 64-бит query_id, затем VarUInteger 16 для amount, и MsgAddress для destination. Нарушение порядка приведёт к неверному разбору данных.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните, что TL-B определяет бинарный формат сериализации из урока 7 (TL-B Schema Language)",
+      "lessonSlug": "02-tvm-execution/07-tlb-schema-language",
+      "studyHint": "Повторите урок 7: Язык схем TL-B — раздел «Бинарный формат сериализации TL-B»"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "lessonSlug": "07-ton-connect/03-sending-transactions",
+  "moduleId": "07-ton-connect",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m07-03",
+    "description": "Use IDs: ton-m07-03-q1, ton-m07-03-q2, ... for MC/TF; ton-m07-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m07-03-q1",
+      "type": "multiple-choice",
+      "question": "Почему суммы в TON Connect передаются как строки ('100000000'), а не как числа (100000000)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Строки занимают меньше памяти в JavaScript"
+        },
+        {
+          "id": "b",
+          "text": "Кошельки не поддерживают числовой формат"
+        },
+        {
+          "id": "c",
+          "text": "JavaScript Number точен только до 2^53; для больших сумм (миллионы TON в nanoTON) точность теряется, строки и BigInt решают эту проблему"
+        },
+        {
+          "id": "d",
+          "text": "Строки проще валидировать на стороне bridge"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "JavaScript Number может хранить целые числа точно только до 2^53 (~9 * 10^15). В nanoTON (1 TON = 10^9) большие суммы выходят за этот предел. Например, 10,000,000 TON = 10^16 nanoTON > 2^53. Строковое представление и toNano() из @ton/core гарантируют точность при любых суммах.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m07-03-q2",
+      "type": "multiple-choice",
+      "question": "Сколько исходящих сообщений поддерживает одна транзакция в кошельках v4/v5 через TON Connect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 сообщение (как на Ethereum)"
+        },
+        {
+          "id": "b",
+          "text": "До 256 сообщений (ограничение Cell)"
+        },
+        {
+          "id": "c",
+          "text": "Неограниченное количество сообщений"
+        },
+        {
+          "id": "d",
+          "text": "До 4 сообщений -- все отправляются атомарно"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Кошельки TON v4 и v5 поддерживают до 4 исходящих сообщений в одном внешнем сообщении. Все 4 сообщения отправляются атомарно -- либо все, либо ни одного. Более старые кошельки (v3) поддерживают только 1 сообщение. SDK автоматически проверяет поддержку multi-message.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m07-03-q3",
+      "type": "code-challenge",
+      "question": "Используя @ton/core, создайте BOC-encoded payload для Jetton transfer: op = 0x7362d09c, query_id = 0, amount = 50 Jetton (в монетах), destination = Address.parse('EQBYivdc0GAk-nnczaMnYNuSjpeXu2nJS3DZ4KqLjosX5sVC'). Верните base64-строку payload.",
+      "language": "javascript",
+      "starterCode": "const { beginCell, toNano, Address } = require('@ton/core');\n\n// Создайте payload для Jetton transfer\nconst destination = Address.parse('EQBYivdc0GAk-nnczaMnYNuSjpeXu2nJS3DZ4KqLjosX5sVC');\n\nconst body = beginCell()\n  // Запишите op-код Jetton transfer (0x7362d09c) как uint32\n  // Запишите query_id = 0 как uint64\n  // Запишите amount = toNano('50') через storeCoins\n  // Запишите destination через storeAddress\n  // Запишите response_destination = destination через storeAddress\n  // Запишите custom_payload = false через storeBit\n  // Запишите forward_ton_amount = toNano('0.01') через storeCoins\n  // Запишите forward_payload = false через storeBit\n  .endCell();\n\nconst payload = body.toBoc().toString('base64');\nconsole.log(payload);",
+      "solutionCode": "const { beginCell, toNano, Address } = require('@ton/core');\n\nconst destination = Address.parse('EQBYivdc0GAk-nnczaMnYNuSjpeXu2nJS3DZ4KqLjosX5sVC');\n\nconst body = beginCell()\n  .storeUint(0x7362d09c, 32)\n  .storeUint(0, 64)\n  .storeCoins(toNano('50'))\n  .storeAddress(destination)\n  .storeAddress(destination)\n  .storeBit(false)\n  .storeCoins(toNano('0.01'))\n  .storeBit(false)\n  .endCell();\n\nconst payload = body.toBoc().toString('base64');\nconsole.log(payload);",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Payload содержит корректный BOC с Jetton transfer op-кодом",
+          "expectedOutput": "te6cc",
+          "matchMode": "contains",
+          "hidden": false
+        }
+      ],
+      "explanation": "Jetton transfer payload строится через beginCell(): (1) op-код 0x7362d09c идентифицирует операцию transfer, (2) query_id используется для сопоставления запроса и ответа, (3) amount -- количество Jetton в монетах, (4) destination -- адрес получателя, (5) response_destination -- куда отправить excesses, (6) forward_ton_amount -- сколько TON переслать получателю.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    },
+    {
+      "id": "tonbc-ton-m07-03-q4",
+      "type": "multiple-choice",
+      "question": "Почему validUntil обязателен в sendTransaction и какой срок рекомендуется?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Без validUntil транзакция может быть подписана позже, когда условия изменились (курс, баланс); рекомендуемый срок -- 5 минут (300 секунд)"
+        },
+        {
+          "id": "b",
+          "text": "validUntil нужен для синхронизации с блокчейном; рекомендуется 1 час"
+        },
+        {
+          "id": "c",
+          "text": "validUntil -- необязательный параметр для оптимизации газа"
+        },
+        {
+          "id": "d",
+          "text": "validUntil определяет приоритет транзакции в мемпуле"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Транзакция без ограничения по времени -- угроза безопасности. Если пользователь не подтвердит сразу, транзакция может быть подписана позже, когда условия уже изменились (курс токена, баланс контракта). validUntil -- Unix timestamp, после которого кошелёк откажется подписывать. Рекомендуемый срок: Math.floor(Date.now() / 1000) + 300 (5 минут).",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

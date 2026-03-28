@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "11-production-infrastructure/02-asset-processing",
+  "moduleId": "11-production-infrastructure",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m11-02",
+    "description": "Use IDs: ton-m11-02-q1, ton-m11-02-q2, ..."
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m11-02-q1",
+      "type": "multiple-choice",
+      "question": "Из скольких сообщений состоит полный Jetton-перевод (TEP-74), и какой opcode получает контракт получателя?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 сообщение, opcode 0xf8a7ea5"
+        },
+        {
+          "id": "b",
+          "text": "4 сообщения: request, approve, transfer, confirm"
+        },
+        {
+          "id": "c",
+          "text": "2 сообщения: transfer и confirmation"
+        },
+        {
+          "id": "d",
+          "text": "3 сообщения: transfer (0xf8a7ea5) -> internal_transfer (0x178d4519) -> transfer_notification (0x7362d09c); получатель получает transfer_notification"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Jetton-перевод -- это 3-message chain: (1) отправитель -> его Jetton Wallet (transfer, 0xf8a7ea5), (2) Jetton Wallet отправителя -> Jetton Wallet получателя (internal_transfer, 0x178d4519), (3) Jetton Wallet получателя -> контракт получателя (transfer_notification, 0x7362d09c). Именно transfer_notification получает off-chain сервис.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m11-02-q2",
+      "type": "multiple-choice",
+      "question": "Сервис принимает Jetton-депозиты, но пользователи жалуются, что переводы не регистрируются. При отправке transfer указан forward_ton_amount = 0. В чём проблема?",
+      "options": [
+        {
+          "id": "a",
+          "text": "При forward_ton_amount = 0 transfer_notification не доставляется получателю, и off-chain сервис не узнаёт о переводе; нужен минимум 1 наноTON"
+        },
+        {
+          "id": "b",
+          "text": "Сервис использует неправильный opcode для парсинга"
+        },
+        {
+          "id": "c",
+          "text": "Jetton Wallet получателя ещё не создан"
+        },
+        {
+          "id": "d",
+          "text": "API-ключ TON Center истёк"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "forward_ton_amount определяет, сколько TON приложить к transfer_notification. Если установить 0, уведомление не будет доставлено получателю -- третье сообщение в цепочке просто не отправится. Минимум 1 наноTON необходим для доставки notification.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m11-02-q3",
+      "type": "multiple-choice",
+      "question": "Биржа обрабатывает депозиты через polling TON Center. Один и тот же Jetton-перевод был обработан дважды из-за сбоя. Какой паттерн должен применяться?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Увеличить интервал polling до 60 секунд"
+        },
+        {
+          "id": "b",
+          "text": "Идемпотентная обработка: дедупликация по хешу транзакции -- перед обработкой проверять, не была ли транзакция уже обработана"
+        },
+        {
+          "id": "c",
+          "text": "Переключиться на TonAPI, который гарантирует отсутствие дубликатов"
+        },
+        {
+          "id": "d",
+          "text": "Фильтровать транзакции по timestamp"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Каждая транзакция в TON имеет уникальный хеш. Идемпотентная обработка: перед обработкой проверить, был ли этот хеш уже обработан; после обработки отметить хеш как обработанный. Это стандартный паттерн для финансовых систем, предотвращающий двойное зачисление.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m11-02-q4",
+      "type": "multiple-choice",
+      "question": "Чем Mintless Jettons отличаются от стандартных Jetton-переводов с точки зрения off-chain обработки?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mintless Jettons не поддерживают off-chain мониторинг"
+        },
+        {
+          "id": "b",
+          "text": "Mintless Jettons работают идентично стандартным Jettons"
+        },
+        {
+          "id": "c",
+          "text": "Mintless Jettons не создают Jetton Wallet при распределении -- баланс до claim существует только в merkle-дереве; первая транзакция (claim с merkle-proof) отличается от стандартного 3-message chain, требуя Custom Payload API"
+        },
+        {
+          "id": "d",
+          "text": "Mintless Jettons используют 5-message chain вместо 3"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "В Mintless Jettons баланс до claim существует только в merkle-дереве (off-chain). Jetton Wallet создаётся при первом claim с предоставлением merkle-proof. Off-chain сервисы должны поддерживать Custom Payload API для генерации proof и учитывать, что первая транзакция отличается от стандартного 3-message chain.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

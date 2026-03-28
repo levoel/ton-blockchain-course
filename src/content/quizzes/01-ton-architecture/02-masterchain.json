@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "01-ton-architecture/02-masterchain",
+  "moduleId": "01-ton-architecture",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m01-02",
+    "description": "Use IDs: ton-m01-02-q1, ton-m01-02-q2, ... for MC/TF; ton-m01-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m01-02-q1",
+      "type": "true-false",
+      "question": "Masterchain в TON может шардироваться так же, как и обычные workchains.",
+      "correctAnswer": false,
+      "explanation": "Masterchain НЕ шардируется -- это единственная часть TON, которая всегда остаётся единым блокчейном. Все валидаторы обязаны обрабатывать блоки masterchain, так как он координирует всю сеть.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m01-02-q2",
+      "type": "multiple-choice",
+      "question": "Masterchain производит блоки каждые ~5 секунд. Что содержит каждый блок masterchain помимо обновлений конфигурации?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Хеши последних блоков всех шардчейнов и доказательства их валидности"
+        },
+        {
+          "id": "b",
+          "text": "Полные копии всех транзакций из всех шардчейнов"
+        },
+        {
+          "id": "c",
+          "text": "Только балансы валидаторов и их стейки"
+        },
+        {
+          "id": "d",
+          "text": "Зашифрованные приватные ключи валидаторов для следующего раунда"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Каждый блок masterchain содержит хеши последних блоков всех шардчейнов и доказательства валидности. Это обеспечивает синхронизацию между workchains без копирования всех транзакций.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m01-02-q3",
+      "type": "multiple-choice",
+      "question": "Какой системный контракт на masterchain отвечает за проведение выборов валидаторов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Config-контракт (-1:555...555)"
+        },
+        {
+          "id": "b",
+          "text": "Elector-контракт (-1:333...333)"
+        },
+        {
+          "id": "c",
+          "text": "Minter-контракт (-1:000...000)"
+        },
+        {
+          "id": "d",
+          "text": "Governor-контракт (-1:111...111)"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Elector-контракт на masterchain (адрес -1:333...333) проводит выборы валидаторов. Config-контракт хранит параметры сети, а Minter управляет эмиссией Toncoin.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m01-02-q4",
+      "type": "multiple-choice",
+      "question": "В чём ключевое отличие masterchain TON от Beacon Chain в Ethereum 2.0?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Masterchain не поддерживает финальность блоков"
+        },
+        {
+          "id": "b",
+          "text": "Beacon Chain координирует шардчейны, а masterchain -- нет"
+        },
+        {
+          "id": "c",
+          "text": "Masterchain поддерживает смарт-контракты (системные), а Beacon Chain -- только консенсус"
+        },
+        {
+          "id": "d",
+          "text": "Masterchain и Beacon Chain функционально идентичны"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Masterchain TON поддерживает системные смарт-контракты (Elector, Config, Minter), а Beacon Chain Ethereum отвечает только за консенсус. Также masterchain обеспечивает финальность в каждом блоке, а Beacon Chain -- через 2 эпохи (~13 мин).",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "06-defi-on-ton/05-liquid-staking",
+  "moduleId": "06-defi-on-ton",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m06-05",
+    "description": "Use IDs: ton-m06-05-q1, ton-m06-05-q2, ... for MC/TF; ton-m06-05-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m06-05-q1",
+      "type": "multiple-choice",
+      "question": "Как liquid staking позволяет получать двойную доходность?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Протокол начисляет двойные стейкинг-награды"
+        },
+        {
+          "id": "b",
+          "text": "Пользователь получает награды от двух разных валидаторов"
+        },
+        {
+          "id": "c",
+          "text": "Liquid staking использует flash loans для удвоения доходности"
+        },
+        {
+          "id": "d",
+          "text": "Receipt-токен (tsTON/stTON) растёт в цене от стейкинг-наград, и одновременно его можно использовать в DeFi (как LP на DEX или залог в lending) для дополнительной доходности"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Двойная доходность: (1) tsTON/stTON растёт в цене по мере начисления стейкинг-наград от валидаторов, (2) этот же receipt-токен можно использовать в DeFi -- предоставить ликвидность на DEX (получая комиссии) или внести как залог в EVAA. Одни и те же TON одновременно генерируют стейкинг-награды и DeFi-доходность.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m06-05-q2",
+      "type": "multiple-choice",
+      "question": "Пользователь застейкал 100 TON через Tonstakers и получил 100 tsTON. Через год 1 tsTON = 1.04 TON. Сколько TON получит пользователь при полном выводе?",
+      "options": [
+        {
+          "id": "a",
+          "text": "104 TON -- burn 100 tsTON по курсу 1.04 TON за tsTON"
+        },
+        {
+          "id": "b",
+          "text": "100 TON -- стоимость tsTON не меняется"
+        },
+        {
+          "id": "c",
+          "text": "140 TON -- 40% APY"
+        },
+        {
+          "id": "d",
+          "text": "100 tsTON + 4 TON отдельно как награды"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "При выводе пользователь выполняет burn 100 tsTON. Курс tsTON вырос до 1.04 TON за tsTON (награды интегрированы в стоимость). Итого: 100 * 1.04 = 104 TON. Награды не начисляются отдельно -- они отражены в росте стоимости receipt-токена. Это модель rebase-less (аналог wstETH на Ethereum).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m06-05-q3",
+      "type": "multiple-choice",
+      "question": "Чем модель tsTON (Tonstakers) аналогична stETH (Lido) на Ethereum, и в чём ключевое архитектурное отличие?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Обе модели идентичны -- receipt-токен для liquid staking, без различий"
+        },
+        {
+          "id": "b",
+          "text": "Концепция одинакова (receipt-токен за стейкинг), но на TON tsTON -- это Jetton с шардированной архитектурой (per-wallet контракты), а stETH на Ethereum -- обычный ERC-20 с единым контрактом"
+        },
+        {
+          "id": "c",
+          "text": "tsTON не является токеном и не может использоваться в DeFi"
+        },
+        {
+          "id": "d",
+          "text": "Lido хранит средства в одном контракте, Tonstakers -- off-chain"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Концептуально модели аналогичны: пользователь вносит нативный токен, получает receipt, который растёт в цене. Архитектурное отличие: tsTON на TON -- это Jetton (TEP-74) с шардированной архитектурой, где у каждого пользователя свой Jetton Wallet контракт. stETH на Ethereum -- ERC-20 с единым контрактом и mapping балансов. Шардирование обеспечивает масштабируемость TON.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m06-05-q4",
+      "type": "multiple-choice",
+      "question": "Какой риск специфичен для liquid staking и отсутствует при прямом стейкинге?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Риск штрафа валидатора -- при прямом стейкинге штрафов нет"
+        },
+        {
+          "id": "b",
+          "text": "Инфляционный риск -- liquid staking увеличивает инфляцию TON"
+        },
+        {
+          "id": "c",
+          "text": "Depeg risk -- receipt-токен может торговаться ниже стоимости TON на DEX при массовых продажах, создавая временный дисконт"
+        },
+        {
+          "id": "d",
+          "text": "Риск блокировки -- средства в liquid staking блокированы дольше"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Depeg risk специфичен для liquid staking: при массовых продажах tsTON/stTON на DEX цена receipt-токена может временно опуститься ниже 'справедливой' стоимости в TON. Арбитражёры восстанавливают цену, покупая дешёвый receipt-токен и выводя по полной стоимости, но в моменты паники дисконт может быть значительным. При прямом стейкинге этого риска нет -- стейк просто заморожен.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

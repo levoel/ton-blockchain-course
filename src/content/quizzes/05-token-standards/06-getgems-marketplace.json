@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "05-token-standards/06-getgems-marketplace",
+  "moduleId": "05-token-standards",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m05-06",
+    "description": "Use IDs: ton-m05-06-q1, ton-m05-06-q2, ... for MC/TF; ton-m05-06-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m05-06-q1",
+      "type": "multiple-choice",
+      "question": "В чём ключевое архитектурное отличие маркетплейса Getgems (TON) от OpenSea (Ethereum)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Getgems использует off-chain order book, а OpenSea -- on-chain"
+        },
+        {
+          "id": "b",
+          "text": "Getgems не берёт комиссию, а OpenSea берёт"
+        },
+        {
+          "id": "c",
+          "text": "Каждое объявление о продаже -- отдельный Sale-контракт, вместо центрального order book в одном контракте"
+        },
+        {
+          "id": "d",
+          "text": "Getgems работает только с SBT, а OpenSea -- с NFT"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Getgems -- протокол контрактов: каждый листинг (NftSale, NftAuction) -- отдельный контракт. Нет центрального order book. Если сайт Getgems прекратит работу, контракты продолжат функционировать. На Ethereum OpenSea использует один центральный контракт.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m05-06-q2",
+      "type": "multiple-choice",
+      "question": "Владелец NFT хочет продать его на Getgems по фиксированной цене. Какой первый шаг?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Отправить NFT на адрес маркетплейса"
+        },
+        {
+          "id": "b",
+          "text": "Получить одобрение от коллекции"
+        },
+        {
+          "id": "c",
+          "text": "Разместить объявление на сайте Getgems"
+        },
+        {
+          "id": "d",
+          "text": "Задеплоить Sale-контракт с параметрами (цена, royalty, комиссия) и передать NFT в Sale-контракт (эскроу)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Владелец деплоит Sale-контракт с параметрами (nft_address, full_price, marketplace_fee, royalty_destination, royalty_amount), затем переводит NFT в Sale-контракт. NFT Item меняет owner на Sale -- это эскроу.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-06-q3",
+      "type": "multiple-choice",
+      "question": "При покупке NFT на Getgems, Sale-контракт распределяет полученные TON между тремя получателями. Кто они?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Продавец, маркетплейс (комиссия ~2.5%), создатель коллекции (royalty)"
+        },
+        {
+          "id": "b",
+          "text": "Продавец, валидатор, masterchain"
+        },
+        {
+          "id": "c",
+          "text": "Продавец, покупатель, Getgems Foundation"
+        },
+        {
+          "id": "d",
+          "text": "Продавец, NFT Collection, Jetton Master"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Sale-контракт при покупке: 1) переводит NFT покупателю, 2) отправляет royalty создателю коллекции (royalty_destination), 3) отправляет комиссию маркетплейсу (~2.5%), 4) остаток -- продавцу. Распределение закодировано в Sale-контракте при создании.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-06-q4",
+      "type": "true-false",
+      "question": "Если сайт Getgems перестанет работать, существующие Sale-контракты продолжат функционировать, и покупатели сне могут приобретать NFT напрямую через блокчейн.",
+      "correctAnswer": false,
+      "explanation": "Это утверждение неверно. Getgems -- протокол, а не платформа. Sale-контракты -- автономные on-chain контракты. Покупатель может отправить TON на адрес Sale-контракта напрямую (без сайта), и контракт выполнит продажу: переведёт NFT, распределит средства.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

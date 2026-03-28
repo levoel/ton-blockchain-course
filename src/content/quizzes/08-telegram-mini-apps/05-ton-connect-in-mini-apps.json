@@ -1,0 +1,108 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/05-ton-connect-in-mini-apps",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-05",
+    "description": "Use IDs: ton-m08-05-q1, ton-m08-05-q2, ... for MC/TF; ton-m08-05-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-05-q1",
+      "type": "multiple-choice",
+      "question": "Чем JS Bridge отличается от HTTP Bridge при использовании TON Connect внутри Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JS Bridge работает через прямой вызов window.tonconnect.send() без сети (мгновенно); HTTP Bridge использует QR-код + bridge-сервер + SSE (требует сетевой round-trip)"
+        },
+        {
+          "id": "b",
+          "text": "JS Bridge медленнее, но безопаснее"
+        },
+        {
+          "id": "c",
+          "text": "JS Bridge доступен только на Android"
+        },
+        {
+          "id": "d",
+          "text": "Нет различий -- оба используют QR-код"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "JS Bridge доступен когда кошелёк встроен в Telegram (например, Wallet in Telegram). Кошелёк инъектирует JavaScript-провайдер прямо в WebView, и подключение происходит через window.tonconnect.send() -- мгновенно, без сетевого round-trip, без QR-кода. HTTP Bridge -- fallback для внешних кошельков (Tonkeeper, MyTonWallet), требует bridge-сервер и SSE.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m08-05-q2",
+      "type": "multiple-choice",
+      "question": "Какой паттерн комбинированной авторизации рекомендуется для Mini App с TON Connect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Использовать только ton_proof для всей авторизации"
+        },
+        {
+          "id": "b",
+          "text": "initData валидирует Telegram-идентичность (user.id) + ton_proof связывает TON-кошелёк с этим пользователем -- двухслойная авторизация"
+        },
+        {
+          "id": "c",
+          "text": "Использовать только initData от Telegram"
+        },
+        {
+          "id": "d",
+          "text": "Авторизация не нужна внутри Mini App"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Комбинированная авторизация: (1) initData (HMAC-SHA256 валидация) подтверждает Telegram-идентичность -- кто этот пользователь (user.id, first_name), (2) ton_proof подтверждает владение TON-кошельком -- какой адрес принадлежит этому пользователю. Вместе они связывают Telegram-аккаунт с TON-адресом.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m08-05-q3",
+      "type": "code-challenge",
+      "question": "Напишите функцию detectBridge(), которая проверяет наличие JS Bridge (window.tonconnect) и возвращает 'js' или 'http'. Затем напишите getConnectConfig(), которая возвращает объект конфигурации с полем bridgeType и manifestUrl.",
+      "language": "javascript",
+      "starterCode": "// Эмуляция среды Mini App с JS Bridge\nwindow = { tonconnect: { send: function() {} } };\n\nfunction detectBridge() {\n  // Проверьте наличие window.tonconnect\n  // Верните 'js' если есть, иначе 'http'\n}\n\nfunction getConnectConfig(manifestUrl) {\n  // Верните { bridgeType: detectBridge(), manifestUrl }\n}\n\nconst config = getConnectConfig('https://myapp.com/tonconnect-manifest.json');\nconsole.log(JSON.stringify(config));",
+      "solutionCode": "window = { tonconnect: { send: function() {} } };\n\nfunction detectBridge() {\n  if (window.tonconnect) {\n    return 'js';\n  }\n  return 'http';\n}\n\nfunction getConnectConfig(manifestUrl) {\n  return {\n    bridgeType: detectBridge(),\n    manifestUrl: manifestUrl\n  };\n}\n\nconst config = getConnectConfig('https://myapp.com/tonconnect-manifest.json');\nconsole.log(JSON.stringify(config));",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Обнаружение JS Bridge",
+          "expectedOutput": "{\"bridgeType\":\"js\",\"manifestUrl\":\"https://myapp.com/tonconnect-manifest.json\"}",
+          "matchMode": "exact",
+          "hidden": false
+        }
+      ],
+      "explanation": "В Mini App сначала проверяем наличие JS Bridge через window.tonconnect. Если встроенный кошелёк есть -- подключение мгновенное (без QR, без сети). Если нет -- fallback на HTTP Bridge с QR-кодом для внешнего кошелька. Приоритет JS Bridge обеспечивает лучший UX внутри Telegram.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    },
+    {
+      "id": "tonbc-ton-m08-05-q4",
+      "type": "multiple-choice",
+      "question": "Почему в Mini App рекомендуется приоритизировать JS Bridge перед HTTP Bridge?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JS Bridge более безопасен"
+        },
+        {
+          "id": "b",
+          "text": "HTTP Bridge не работает внутри WebView"
+        },
+        {
+          "id": "c",
+          "text": "JS Bridge обеспечивает мгновенное подключение без сканирования QR и без сетевого round-trip -- бесшовный UX, пользователь не покидает Telegram"
+        },
+        {
+          "id": "d",
+          "text": "JS Bridge дешевле по газу"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "JS Bridge -- прямой вызов метода в том же процессе (WebView), поэтому: (1) мгновенное подключение -- нет QR-сканирования, (2) нет сетевого round-trip -- не нужен bridge-сервер, (3) бесшовный UX -- пользователь не переходит в другое приложение. HTTP Bridge работает как fallback, когда встроенного кошелька нет.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

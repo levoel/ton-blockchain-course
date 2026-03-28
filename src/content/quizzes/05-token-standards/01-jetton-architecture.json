@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "05-token-standards/01-jetton-architecture",
+  "moduleId": "05-token-standards",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m05-01",
+    "description": "Use IDs: ton-m05-01-q1, ton-m05-01-q2, ... for MC/TF; ton-m05-01-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m05-01-q1",
+      "type": "multiple-choice",
+      "question": "Почему хранение всех балансов токена в одном контракте (как ERC-20) невозможно по архитектуре TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Контракты в TON изолированы по шардам: один контракт = один шард, создающий узкое место при параллельной обработке"
+        },
+        {
+          "id": "b",
+          "text": "TVM не поддерживает маппинги большого размера"
+        },
+        {
+          "id": "c",
+          "text": "TON не поддерживает стандарты токенов"
+        },
+        {
+          "id": "d",
+          "text": "Валидаторы ограничивают размер состояния контракта"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "В TON контракты распределены по шардчейнам без синхронного доступа к чужому состоянию. Один контракт с mappingом всех балансов стал бы bottleneck -- все операции с токеном попадали бы в один шард, нарушая принцип параллелизма.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m05-01-q2",
+      "type": "multiple-choice",
+      "question": "Jetton 2.0 состоит из двух типов контрактов. Что хранит Jetton Master?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Балансы всех пользователей"
+        },
+        {
+          "id": "b",
+          "text": "Metadata (имя, символ), total_supply, owner, но НЕ балансы пользователей"
+        },
+        {
+          "id": "c",
+          "text": "Только адреса всех Jetton Wallet"
+        },
+        {
+          "id": "d",
+          "text": "Историю всех транзакций с токеном"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Jetton Master хранит метаданные токена (TEP-64), total_supply (общее количество), owner и mintable flag. Балансы пользователей хранятся в отдельных Jetton Wallet контрактах -- по одному на каждого владельца токена.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-01-q3",
+      "type": "true-false",
+      "question": "Jetton Wallet развёрнут в шардчейне своего владельца, что обеспечивает максимальную скорость обработки операций с токеном.",
+      "correctAnswer": true,
+      "explanation": "Ключевое свойство Jetton 2.0: контракт баланса (Jetton Wallet) находится в шардчейне владельца. Операции пользователя с его токенами обрабатываются в том же шарде, где и его кошелёк -- минимальная latency и forwarding fees.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-01-q4",
+      "type": "multiple-choice",
+      "question": "У токена 1 миллион держателей. Сколько контрактов задействовано в системе Jetton 2.0 для этого токена?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1 контракт (Jetton Master)"
+        },
+        {
+          "id": "b",
+          "text": "2 контракта (Jetton Master + один Jetton Wallet)"
+        },
+        {
+          "id": "c",
+          "text": "1,000,001 контракт (1 Jetton Master + 1,000,000 Jetton Wallet)"
+        },
+        {
+          "id": "d",
+          "text": "Количество определяется числом шардов"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Каждый держатель токена имеет свой собственный Jetton Wallet контракт. При 1 миллионе держателей: 1 Jetton Master + 1,000,000 Jetton Wallet = 1,000,001 контракт. Это обеспечивает масштабируемость через шардирование.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

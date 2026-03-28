@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "07-ton-connect/02-wallet-integration",
+  "moduleId": "07-ton-connect",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m07-02",
+    "description": "Use IDs: ton-m07-02-q1, ton-m07-02-q2, ... for MC/TF; ton-m07-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m07-02-q1",
+      "type": "multiple-choice",
+      "question": "Какие три обязательных поля должен содержать файл tonconnect-manifest.json?",
+      "options": [
+        {
+          "id": "a",
+          "text": "name, version, description"
+        },
+        {
+          "id": "b",
+          "text": "clientId, bridgeUrl, apiKey"
+        },
+        {
+          "id": "c",
+          "text": "url (HTTPS, без trailing slash), name (название для кошелька), iconUrl (PNG/JPG, минимум 180x180px, абсолютный URL)"
+        },
+        {
+          "id": "d",
+          "text": "walletAddress, network, chainId"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "tonconnect-manifest.json описывает dApp для кошелька: url -- HTTPS-адрес приложения (без trailing slash), name -- название, отображаемое при запросе подключения, iconUrl -- абсолютный URL иконки (PNG/JPG, минимум 180x180px). Манифест размещается в public/ и проверяется кошельком на совпадение домена.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m07-02-q2",
+      "type": "multiple-choice",
+      "question": "Почему важно проверять useIsConnectionRestored() перед отображением UI, зависящего от кошелька?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Без проверки приложение вызовет ошибку JavaScript"
+        },
+        {
+          "id": "b",
+          "text": "Без проверки SDK не сможет подключиться к bridge"
+        },
+        {
+          "id": "c",
+          "text": "useIsConnectionRestored() проверяет баланс кошелька"
+        },
+        {
+          "id": "d",
+          "text": "SDK асинхронно проверяет localStorage на сохранённую сессию; без проверки пользователь увидит flash -- кратковременное 'не подключён', которое сменится на 'подключён' после восстановления"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "При загрузке страницы SDK проверяет localStorage на наличие сохранённой сессии. До завершения проверки useTonWallet() возвращает null, даже если сессия существует. Без useIsConnectionRestored() пользователь увидит flash -- кратковременное отображение 'кошелёк не подключён', которое тут же сменится на подключённое состояние.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m07-02-q3",
+      "type": "multiple-choice",
+      "question": "Какие три источника кошельков поддерживает SDK при показе списка доступных кошельков?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Injected wallets (расширения браузера через window.ton), external wallets (мобильные через bridge + QR), deeplink wallets (на том же устройстве через ton://)"
+        },
+        {
+          "id": "b",
+          "text": "Только мобильные кошельки через QR-код"
+        },
+        {
+          "id": "c",
+          "text": "Только Tonkeeper и MyTonWallet"
+        },
+        {
+          "id": "d",
+          "text": "Hardware wallets, software wallets, paper wallets"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "SDK автоматически обнаруживает кошельки из трёх источников: (1) injected -- расширения браузера, определяются через window.ton или window.tonconnect, (2) external -- мобильные кошельки (Tonkeeper, MyTonWallet), подключаются через bridge + QR-код/Universal Link, (3) deeplink -- кошельки на том же устройстве через ton:// протокол.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m07-02-q4",
+      "type": "multiple-choice",
+      "question": "Что происходит при вызове tonConnectUI.disconnect()?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только UI обновляется, сессия сохраняется в localStorage"
+        },
+        {
+          "id": "b",
+          "text": "SDK удаляет сессию из localStorage, уведомляет bridge о разрыве соединения, обновляет состояние всех хуков (useTonWallet() возвращает null)"
+        },
+        {
+          "id": "c",
+          "text": "Кошелёк блокируется и требует повторной авторизации"
+        },
+        {
+          "id": "d",
+          "text": "Отправляется транзакция разрыва в блокчейн"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "disconnect() выполняет три действия: (1) удаляет сохранённую сессию из localStorage браузера, (2) уведомляет bridge-сервер о разрыве соединения, (3) обновляет реактивное состояние -- все хуки (useTonWallet(), useTonAddress()) немедленно отражают отключение. При следующем визите потребуется новое подключение через QR-код.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

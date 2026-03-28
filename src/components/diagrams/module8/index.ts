@@ -1,0 +1,11 @@
+export { MiniAppLifecycleDiagram } from './MiniAppLifecycleDiagram';
+export { MiniAppWebViewDiagram } from './MiniAppWebViewDiagram';
+export { WebAppAPIDiagram } from './WebAppAPIDiagram';
+export { MiniAppBackendDiagram } from './MiniAppBackendDiagram';
+export { MainButtonDiagram, BackButtonDiagram } from './ButtonDiagrams';
+export { TonConnectExternalDiagram, TonConnectEmbeddedDiagram } from './TonConnectDiagrams';
+export { IdentityLinkDiagram, AuthFlowDiagram } from './IdentityDiagrams';
+export { BotArchitectureDiagram } from './BotArchitectureDiagram';
+export { BotUserFlowDiagram } from './BotUserFlowDiagram';
+export { StarsPaymentFlowDiagram } from './StarsPaymentFlowDiagram';
+export { StarsMiniAppFlowDiagram } from './StarsMiniAppFlowDiagram';

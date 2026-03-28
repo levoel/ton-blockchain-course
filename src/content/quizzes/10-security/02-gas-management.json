@@ -1,0 +1,108 @@
+{
+  "lessonSlug": "10-security/02-gas-management",
+  "moduleId": "10-security",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m10-02",
+    "description": "Use IDs: ton-m10-02-q1, ton-m10-02-q2, ... for MC/TF; ton-m10-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m10-02-q1",
+      "type": "multiple-choice",
+      "question": "Чем модель газа TON отличается от Ethereum, и почему это создаёт специфические уязвимости?",
+      "options": [
+        {
+          "id": "a",
+          "text": "В TON газ дешевле, поэтому уязвимости менее критичны"
+        },
+        {
+          "id": "b",
+          "text": "Модель газа идентична Ethereum"
+        },
+        {
+          "id": "c",
+          "text": "В TON газ оплачивается только валидаторами"
+        },
+        {
+          "id": "d",
+          "text": "В TON газ передаётся между контрактами через msg_value; если контракт не проверяет входящий газ, операция может упасть на середине (состояние частично изменено), а если не возвращает излишки -- пользователи теряют средства"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "В Ethereum пользователь оплачивает весь газ заранее через gasLimit. В TON газ передаётся между контрактами внутри msg_value. Две уязвимости: (1) без проверки context().value контракт может начать выполнение и упасть на середине -- состояние частично изменено, (2) без возврата excesses остаток msg_value остаётся на балансе получателя, а не возвращается отправителю.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-02-q2",
+      "type": "code-challenge",
+      "question": "Исправьте уязвимый контракт: добавьте проверку msg_value >= MIN_GAS перед выполнением операции. MIN_GAS = ton('0.05'). Используйте require() с сообщением 'Insufficient gas'.",
+      "language": "tolk",
+      "starterCode": "// УЯЗВИМЫЙ КОД -- нет проверки msg_value\nconst MIN_GAS: int = 50000000; // ton('0.05') в nanoTON\n\nfun handleOrder(msgValue: int, orderId: int): int {\n    // TODO: добавьте проверку что msgValue >= MIN_GAS\n    // используйте assert(условие, код_ошибки)\n    \n    // Обработка заказа\n    return orderId * 2;\n}\n\n// Тест 1: достаточно газа\nvar result1 = handleOrder(100000000, 42);\nassert(result1 == 84, 201);\n\n// Тест 2: недостаточно газа -- должен упасть\nvar failed = false;\ntry { handleOrder(10000000, 42); } catch { failed = true; }\nassert(failed, 202);",
+      "solutionCode": "const MIN_GAS: int = 50000000;\n\nfun handleOrder(msgValue: int, orderId: int): int {\n    assert(msgValue >= MIN_GAS, 100);\n    return orderId * 2;\n}\n\nvar result1 = handleOrder(100000000, 42);\nassert(result1 == 84, 201);\n\nvar failed = false;\ntry { handleOrder(10000000, 42); } catch { failed = true; }\nassert(failed, 202);",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Компиляция и выполнение gas check",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        }
+      ],
+      "explanation": "Валидация msg_value -- первое, что должен делать каждый handler. Без проверки контракт может начать выполнение (изменить состояние) и упасть на середине из-за нехватки газа для исходящих сообщений. Паттерн: require(context().value >= MIN_GAS, 'Insufficient gas') или assert(msgValue >= MIN_GAS, errorCode) в начале handler.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    },
+    {
+      "id": "tonbc-ton-m10-02-q3",
+      "type": "multiple-choice",
+      "question": "Что такое op-код 0xd53276db (excesses) и зачем контракт должен его отправлять?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Это стандартный op-код для возврата неиспользованного газа отправителю; без отправки excesses пользователь теряет весь msg_value, который остался после выполнения операции"
+        },
+        {
+          "id": "b",
+          "text": "Это код ошибки, отправляемый при переполнении"
+        },
+        {
+          "id": "c",
+          "text": "Это запрос на дополнительный газ у валидатора"
+        },
+        {
+          "id": "d",
+          "text": "Это подтверждение успешного выполнения транзакции"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "0xd53276db -- стандартный op-код 'excesses' в экосистеме TON. Контракт отправляет его обратно инициатору с mode SendRemainingValue, чтобы вернуть весь неиспользованный msg_value. Без этого остаток газа останется на балансе контракта, а пользователь потеряет средства при каждом взаимодействии.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m10-02-q4",
+      "type": "multiple-choice",
+      "question": "Из каких трёх компонентов складывается стоимость газа в TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Base fee, priority fee, tip (как в Ethereum EIP-1559)"
+        },
+        {
+          "id": "b",
+          "text": "Computation fee (выполнение TVM-инструкций), storage fee (хранение данных контракта), forwarding fee (пересылка сообщений между контрактами)"
+        },
+        {
+          "id": "c",
+          "text": "Gas price, gas limit, gas used"
+        },
+        {
+          "id": "d",
+          "text": "Transaction fee, network fee, validator fee"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Газ в TON: (1) computation fee -- стоимость выполнения инструкций TVM (аналог gas в Ethereum), (2) storage fee -- плата за хранение данных контракта (cells, bits), взимается при каждой транзакции, (3) forwarding fee -- стоимость пересылки сообщений между контрактами (зависит от размера сообщения). Отправитель должен покрыть все три через msg_value.",
+      "bloomLevel": "conceptual"
+    }
+  ]
+}

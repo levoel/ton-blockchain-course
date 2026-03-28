@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "10-security/04-async-race-conditions",
+  "moduleId": "10-security",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m10-04",
+    "description": "Use IDs: ton-m10-04-q1, ton-m10-04-q2, ... for MC/TF; ton-m10-04-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m10-04-q1",
+      "type": "multiple-choice",
+      "question": "Что такое TOCTOU (Time of Check, Time of Use) в контексте TON и почему эта уязвимость особенно опасна?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TOCTOU -- уязвимость файловой системы, не применимая к блокчейну"
+        },
+        {
+          "id": "b",
+          "text": "Проверка условия и использование результата разнесены во времени; в TON между отправкой запроса (check) и получением ответа (use) другие контракты могут изменить состояние системы"
+        },
+        {
+          "id": "c",
+          "text": "TOCTOU -- атака на DNS-резолвер TON"
+        },
+        {
+          "id": "d",
+          "text": "TOCTOU -- проблема только при использовании оракулов"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "TOCTOU в TON: контракт A проверяет цену (check), отправляет сообщение контракту B для покупки (use). Между check и use другой пользователь может изменить цену. В Ethereum cross-contract вызовы атомарны (в одной транзакции). В TON каждое сообщение -- отдельная транзакция, поэтому TOCTOU -- фундаментальная проблема.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-04-q2",
+      "type": "multiple-choice",
+      "question": "Как защитить DEX от TOCTOU-атаки при исполнении swap?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Использовать мьютекс для блокировки контракта"
+        },
+        {
+          "id": "b",
+          "text": "Кэшировать цену на 10 блоков вперёд"
+        },
+        {
+          "id": "c",
+          "text": "Выполнять проверку цены и обмен в одном handler (одной транзакции): прочитать актуальное состояние, проверить условие и выполнить действие атомарно"
+        },
+        {
+          "id": "d",
+          "text": "Использовать timestamp для блокировки"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Единственный способ гарантировать атомарность в TON -- выполнить check и use в одном handler, в одной транзакции. Пример: receive(msg: Swap) { let price = self.price; require(price <= msg.maxPrice); self.executeSwap(msg.amount, price); } -- всё в одной транзакции контракта Pool.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m10-04-q3",
+      "type": "multiple-choice",
+      "question": "Чем race condition в TON отличается от reentrancy в Ethereum?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Это одна и та же уязвимость с разным названием"
+        },
+        {
+          "id": "b",
+          "text": "В TON reentrancy невозможен, поэтому уязвимостей нет"
+        },
+        {
+          "id": "c",
+          "text": "Race condition менее опасен, чем reentrancy"
+        },
+        {
+          "id": "d",
+          "text": "Reentrancy (Ethereum) -- вложенный вызов внутри одной транзакции; race condition (TON) -- параллельные потоки сообщений между транзакциями, где состояние может измениться между отправкой и получением ответа"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Reentrancy (Ethereum): контракт A вызывает B, B вызывает A обратно до завершения первого вызова -- всё в одной транзакции. Race condition (TON): контракт A отправляет сообщение B и ждёт ответа; в промежутке любой контракт C может отправить сообщение A и изменить его состояние. Разная природа: синхронная рекурсия vs асинхронные параллельные потоки.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-04-q4",
+      "type": "multiple-choice",
+      "question": "Как seqno защищает от replay-атаки при обработке внешних сообщений?",
+      "options": [
+        {
+          "id": "a",
+          "text": "seqno -- счётчик в контракте; каждое внешнее сообщение содержит seqno, контракт проверяет msg.seqno == self.seqno и инкрементирует self.seqno после обработки; повторная отправка с тем же seqno будет отклонена"
+        },
+        {
+          "id": "b",
+          "text": "seqno шифрует сообщение для защиты от перехвата"
+        },
+        {
+          "id": "c",
+          "text": "seqno ограничивает частоту сообщений (rate limiting)"
+        },
+        {
+          "id": "d",
+          "text": "seqno -- идентификатор сессии между кошельком и контрактом"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Replay protection через seqno: (1) контракт хранит счётчик self.seqno, (2) внешнее сообщение содержит msg.seqno, (3) контракт проверяет msg.seqno == self.seqno, (4) после успешной обработки self.seqno += 1. Повторная отправка того же сообщения будет отклонена, потому что self.seqno уже инкрементирован. Это стандартный паттерн кошельков TON.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

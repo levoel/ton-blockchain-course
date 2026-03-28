@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "05-token-standards/04-nft-collections",
+  "moduleId": "05-token-standards",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m05-04",
+    "description": "Use IDs: ton-m05-04-q1, ton-m05-04-q2, ... for MC/TF; ton-m05-04-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m05-04-q1",
+      "type": "multiple-choice",
+      "question": "Коллекция из 10,000 NFT на TON (TEP-62). Сколько контрактов задействовано?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10,001 контракт (1 Collection + 10,000 NFT Item)"
+        },
+        {
+          "id": "b",
+          "text": "1 контракт (как ERC-721 в Ethereum)"
+        },
+        {
+          "id": "c",
+          "text": "2 контракта (Collection + один общий Item)"
+        },
+        {
+          "id": "d",
+          "text": "10,000 контрактов (только Item, без Collection)"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "В TEP-62 каждый NFT -- отдельный контракт (NFT Item). Коллекция из 10,000 NFT = 1 NFT Collection контракт + 10,000 NFT Item контрактов. Collection -- фабрика/индекс, а не хранилище элементов.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-04-q2",
+      "type": "multiple-choice",
+      "question": "Какова роль NFT Collection в TON: хранить элементы или деплоить их?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Хранить все NFT элементы в маппинге tokenId => owner"
+        },
+        {
+          "id": "b",
+          "text": "Деплоить новые NFT Item контракты и предоставлять индексирование, но НЕ хранить элементы"
+        },
+        {
+          "id": "c",
+          "text": "Управлять правами доступа к NFT"
+        },
+        {
+          "id": "d",
+          "text": "Хранить метаданные и медиа-файлы каждого NFT"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "NFT Collection -- фабрика, а не хранилище. Она деплоит новые NFT Item при вызове deploy_nft_item(), вычисляет адрес Item по индексу (get_nft_address_by_index), хранит общие метаданные коллекции и определяет royalty.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m05-04-q3",
+      "type": "true-false",
+      "question": "NFT Item в TON (TEP-62) может быть передан другому владельцу, так как поле owner в Item контракте изменяемо.",
+      "correctAnswer": true,
+      "explanation": "В отличие от SBT (TEP-85), обычный NFT по TEP-62 transferable -- owner может быть изменён через transfer сообщение. Новый владелец получает контроль над Item контрактом.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m05-04-q4",
+      "type": "multiple-choice",
+      "question": "Почему шардированная модель NFT (отдельный контракт на каждый элемент) эффективнее единого контракта с маппингом в контексте TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Шардированная модель дешевле по gas"
+        },
+        {
+          "id": "b",
+          "text": "Шардированная модель проще в разработке"
+        },
+        {
+          "id": "c",
+          "text": "Каждый Item живёт в шардчейне владельца, операции параллелизуются, и нет bottleneck при массовых трансферах"
+        },
+        {
+          "id": "d",
+          "text": "Маппинг в одном контракте ограничен 1000 элементами"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Каждый NFT Item развёрнут в шардчейне владельца. При 10,000 одновременных трансферов каждый обрабатывается в шарде владельца параллельно. В модели с одним контрактом все 10,000 операций попали бы в один шард -- bottleneck.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

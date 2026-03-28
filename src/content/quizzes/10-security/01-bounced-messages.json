@@ -1,0 +1,108 @@
+{
+  "lessonSlug": "10-security/01-bounced-messages",
+  "moduleId": "10-security",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m10-01",
+    "description": "Use IDs: ton-m10-01-q1, ton-m10-01-q2, ... for MC/TF; ton-m10-01-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m10-01-q1",
+      "type": "multiple-choice",
+      "question": "Что произойдёт с токенами, если Jetton Wallet уменьшил баланс отправителя и отправил transfer, но получатель выбросил исключение, а bounced-handler отсутствует?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Токены фактически сгорят: баланс отправителя уже уменьшен, получатель их не получил, а без bounced-handler нет механизма восстановления"
+        },
+        {
+          "id": "b",
+          "text": "Баланс автоматически восстановится через консенсус"
+        },
+        {
+          "id": "c",
+          "text": "Транзакция будет повторена автоматически"
+        },
+        {
+          "id": "d",
+          "text": "Токены вернутся на баланс Jetton Master"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Это классическая уязвимость: состояние изменено ДО отправки сообщения (баланс уменьшен), но получатель не смог обработать сообщение. Bounced-сообщение приходит обратно, но без bounced-handler контракт его игнорирует. Токены списаны у отправителя, но не зачислены получателю -- фактически уничтожены.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m10-01-q2",
+      "type": "multiple-choice",
+      "question": "При каких условиях отправляется bounced-сообщение в TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только при недостаточном балансе получателя"
+        },
+        {
+          "id": "b",
+          "text": "Когда получатель выбрасывает исключение, когда недостаточно газа для выполнения, или когда контракт не развёрнут -- при условии что в исходном сообщении bounce: true"
+        },
+        {
+          "id": "c",
+          "text": "При любой ошибке, включая логические"
+        },
+        {
+          "id": "d",
+          "text": "Bounce отправляется всегда как подтверждение получения"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Bounce возникает при трёх условиях: (1) получатель выбрасывает исключение (require/throw), (2) msg_value недостаточен для выполнения, (3) адрес получателя -- пустой аккаунт без кода. Важно: bounce происходит только при флаге bounce: true в исходном сообщении (по умолчанию true для внутренних сообщений).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m10-01-q3",
+      "type": "code-challenge",
+      "question": "Напишите bounced-handler на Tolk для Jetton Wallet, который восстанавливает баланс при получении bounced InternalTransfer. Handler должен: (1) прочитать op-код (32 бита) и query_id (64 бита), (2) прочитать amount (coins), (3) добавить amount к self.balance.",
+      "language": "tolk",
+      "starterCode": "// Bounced handler для восстановления баланса\n// При bounce от InternalTransfer нужно восстановить списанный баланс\n\n// Предположим что self.balance доступен как глобальная переменная\nvar selfBalance: int = 1000;\n\nfun handleBounce(bouncedBody: slice) {\n    // 1. Пропустить op (32 бита) и query_id (64 бита)\n    // 2. Прочитать amount через loadCoins()\n    // 3. Восстановить баланс: selfBalance += amount\n}\n\n// Тест: bounce от transfer на 500 токенов\nvar testSlice = beginCell()\n    .storeUint(0x178d4519, 32)  // op: internal_transfer\n    .storeUint(0, 64)           // query_id\n    .storeCoins(500)            // amount\n    .endCell().beginParse();\n\nhandleBounce(testSlice);\nassert(selfBalance == 1500, 101);",
+      "solutionCode": "var selfBalance: int = 1000;\n\nfun handleBounce(bouncedBody: slice) {\n    bouncedBody.loadUint(32);  // skip op\n    bouncedBody.loadUint(64);  // skip query_id\n    val amount = bouncedBody.loadCoins();\n    selfBalance += amount;\n}\n\nvar testSlice = beginCell()\n    .storeUint(0x178d4519, 32)\n    .storeUint(0, 64)\n    .storeCoins(500)\n    .endCell().beginParse();\n\nhandleBounce(testSlice);\nassert(selfBalance == 1500, 101);",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Компиляция и выполнение bounced handler",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        }
+      ],
+      "explanation": "Bounced handler восстанавливает состояние при ошибке: если InternalTransfer не был обработан получателем, баланс отправителя должен быть восстановлен. Паттерн: skip op и query_id (первые 96 бит bounced body), прочитать amount, добавить к балансу. Без этого handler токены 'сгорают' при любой ошибке получателя.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    },
+    {
+      "id": "tonbc-ton-m10-01-q4",
+      "type": "multiple-choice",
+      "question": "Почему в bounced-handler для Jetton Wallet нужно пропустить первые 96 бит (32 бита op + 64 бита query_id)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Эти биты повреждены при bounce и содержат мусор"
+        },
+        {
+          "id": "b",
+          "text": "96 бит -- это заголовок шифрования"
+        },
+        {
+          "id": "c",
+          "text": "Bounced body содержит начало исходного сообщения; op и query_id не нужны для восстановления баланса, а amount (coins) -- нужен для определения суммы восстановления"
+        },
+        {
+          "id": "d",
+          "text": "TON автоматически добавляет 96-битный prefix к bounced сообщениям"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Bounced body содержит начало тела исходного сообщения (InternalTransfer). Первые 32 бита -- op-код (0x178d4519), следующие 64 бита -- query_id. Для восстановления баланса нужен только amount (записанный как coins после query_id). Поэтому пропускаем первые 96 бит и читаем amount.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

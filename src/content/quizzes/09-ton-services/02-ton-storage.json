@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "09-ton-services/02-ton-storage",
+  "moduleId": "09-ton-services",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m09-02",
+    "description": "Use IDs: ton-m09-02-q1, ton-m09-02-q2, ... for MC/TF; ton-m09-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m09-02-q1",
+      "type": "multiple-choice",
+      "question": "Как идентифицируется контейнер файлов (Bag) в TON Storage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "По URL-адресу сервера хранения"
+        },
+        {
+          "id": "b",
+          "text": "По Bag ID = SHA256(torrent description) -- 256-битный хеш, вычисленный из описания торрента (список файлов, размеры, хеши частей)"
+        },
+        {
+          "id": "c",
+          "text": "По UUID, генерируемому случайно при загрузке"
+        },
+        {
+          "id": "d",
+          "text": "По адресу смарт-контракта на блокчейне"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Bag ID = SHA256(torrent description) -- уникальный 256-битный (32 байта) идентификатор. Torrent description содержит список файлов, их размеры и хеши частей. Зная Bag ID, любой узел может найти Storage Nodes через DHT и скачать файлы. Подход аналогичен infohash в BitTorrent.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m09-02-q2",
+      "type": "multiple-choice",
+      "question": "Какую роль играет DHT в TON Storage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DHT хранит сами файлы в распределённой таблице"
+        },
+        {
+          "id": "b",
+          "text": "DHT шифрует файлы перед передачей"
+        },
+        {
+          "id": "c",
+          "text": "DHT связывает Bag ID с ADNL-адресами Storage Nodes, которые хранят этот Bag -- сервис обнаружения, а не хранения"
+        },
+        {
+          "id": "d",
+          "text": "DHT управляет оплатой за хранение"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "DHT (Distributed Hash Table) -- сервис обнаружения в сети TON. Он связывает Bag ID с списком ADNL-адресов Storage Nodes, которые хранят части этого Bag. DHT не хранит файлы -- только маппинг 'что где находится'. Сами файлы передаются по протоколу RLDP поверх ADNL напрямую между узлами.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m09-02-q3",
+      "type": "multiple-choice",
+      "question": "Чем TON Storage отличается от IPFS по модели обнаружения и транспорта?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON Storage и IPFS используют одинаковые протоколы"
+        },
+        {
+          "id": "b",
+          "text": "IPFS не поддерживает файлы больше 1 MB"
+        },
+        {
+          "id": "c",
+          "text": "TON Storage централизован, IPFS децентрализован"
+        },
+        {
+          "id": "d",
+          "text": "TON Storage использует собственный стек (ADNL + DHT + RLDP) с 256-битной абстрактной адресацией и end-to-end шифрованием; IPFS использует libp2p и CID (content-addressed identifiers)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "TON Storage использует собственный сетевой стек TON: ADNL (абстрактная адресация, скрытие IP), DHT (обнаружение узлов), RLDP (надёжная передача больших данных поверх ADNL). IPFS использует libp2p для транспорта и CID (Content Identifier) для адресации контента. Оба децентрализованы, но построены на разных протоколах.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m09-02-q4",
+      "type": "multiple-choice",
+      "question": "Как TON Storage связан с NFT-метаданными на блокчейне TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NFT-контракт хранит Bag ID в DNS-записи или в content cell; клиенты скачивают метаданные (изображения, JSON) из TON Storage по Bag ID через DHT"
+        },
+        {
+          "id": "b",
+          "text": "NFT-метаданные хранятся напрямую в ячейках (cells) блокчейна"
+        },
+        {
+          "id": "c",
+          "text": "NFT и TON Storage никак не связаны"
+        },
+        {
+          "id": "d",
+          "text": "TON Storage автоматически создаёт NFT для каждого загруженного файла"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Хранить изображения и метаданные NFT в ячейках блокчейна дорого и непрактично. Вместо этого NFT-контракт хранит ссылку на TON Storage (Bag ID). Клиенты находят Storage Nodes через DHT и скачивают метаданные по протоколу RLDP. Аналогично связка NFT + IPFS на Ethereum, но с собственным стеком протоколов.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

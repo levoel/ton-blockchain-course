@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/04-ton-payments-stars",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-04",
+    "description": "Use IDs: ton-m08-04-q1, ton-m08-04-q2, ... for MC/TF; ton-m08-04-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-04-q1",
+      "type": "multiple-choice",
+      "question": "Для каких товаров обязательно использование Telegram Stars (XTR) внутри Telegram?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только для цифровых товаров (подписки, контент, игровые предметы); для физических товаров разрешены стандартные платёжные провайдеры"
+        },
+        {
+          "id": "b",
+          "text": "Для всех товаров и услуг без исключения"
+        },
+        {
+          "id": "c",
+          "text": "Stars не обязательны -- это просто альтернативный способ оплаты"
+        },
+        {
+          "id": "d",
+          "text": "Только для товаров дороже $10"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Telegram Stars обязательны исключительно для цифровых товаров внутри Telegram: подписки, премиум-контент, игровые предметы, премиум-функции. Для физических товаров (одежда, электроника и т.д.) разрешено использовать стандартных провайдеров: Stripe, ЮKassa и др. Stars покупаются через App Store / Google Play, выводятся через Fragment.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m08-04-q2",
+      "type": "multiple-choice",
+      "question": "Какую роль играет pre_checkout_query в платёжном потоке Telegram Stars?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Telegram отправляет пользователю запрос на подтверждение оплаты"
+        },
+        {
+          "id": "b",
+          "text": "Telegram спрашивает бота, можно ли завершить платёж; бот проверяет наличие товара и отвечает answerPreCheckoutQuery(ok=true) или отклоняет"
+        },
+        {
+          "id": "c",
+          "text": "pre_checkout_query -- это уведомление об успешной оплате"
+        },
+        {
+          "id": "d",
+          "text": "Этот шаг опционален и нужен только для подписок"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "pre_checkout_query -- это возможность бота проверить перед финальным списанием: есть ли товар в наличии, актуальна ли цена, валиден ли payload. Бот должен ответить answerPreCheckoutQuery(ok=true) в течение 10 секунд, иначе платёж отменится. Это обязательный шаг -- без ответа бота Telegram не завершит транзакцию.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-04-q3",
+      "type": "multiple-choice",
+      "question": "Какие 7 шагов составляют полный платёжный поток через Telegram Stars?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Бот отправляет инвойс -> пользователь платит -> бот получает уведомление"
+        },
+        {
+          "id": "b",
+          "text": "Создание кошелька -> пополнение Stars -> выбор товара -> оплата"
+        },
+        {
+          "id": "c",
+          "text": "sendInvoice -> показ инвойса -> нажатие 'Оплатить' -> pre_checkout_query -> answerPreCheckoutQuery -> обработка платежа -> successful_payment (charge_id) -> доставка товара"
+        },
+        {
+          "id": "d",
+          "text": "Бот списывает Stars напрямую через Bot API без подтверждения"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Полный поток: (1) бот отправляет sendInvoice с title, description, payload, currency='XTR', prices, (2) Telegram показывает инвойс пользователю, (3) пользователь нажимает 'Оплатить', (4) Telegram отправляет pre_checkout_query боту, (5) бот отвечает answerPreCheckoutQuery(ok=true), (6) Telegram обрабатывает платёж, (7) бот получает successful_payment с charge_id и доставляет товар.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m08-04-q4",
+      "type": "multiple-choice",
+      "question": "Чем платежи через Telegram Stars отличаются от платежей через TON Connect в Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stars и TON Connect -- одно и то же, просто разные названия"
+        },
+        {
+          "id": "b",
+          "text": "TON Connect не работает внутри Mini App"
+        },
+        {
+          "id": "c",
+          "text": "Stars дешевле TON Connect по комиссиям"
+        },
+        {
+          "id": "d",
+          "text": "Stars -- централизованные платежи через Telegram (XTR валюта, Bot API, App Store/Google Play); TON Connect -- децентрализованные блокчейн-транзакции (нативные TON/Jetton, подпись кошельком, запись в блокчейн)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Stars -- централизованная система: виртуальная валюта XTR, покупается через App Store/Google Play, обрабатывается Bot API, обязательна для цифровых товаров. TON Connect -- децентрализованная: нативные TON или Jetton, транзакция подписывается криптографическим кошельком, записывается в блокчейн. Оба механизма могут сосуществовать в одном Mini App.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

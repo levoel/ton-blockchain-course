@@ -1,0 +1,20 @@
+# Blueprint Development Lab - TON Smart Contracts
+# Provides Node.js environment for compiling, testing, and deploying
+# Tact and Tolk smart contracts using Blueprint toolchain
+
+services:
+  blueprint:
+    image: node:20-alpine
+    container_name: ton-blueprint
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "${BLUEPRINT_PORT:-8080}:8080"
+    command: tail -f /dev/null
+    healthcheck:
+      test: ["CMD", "node", "--version"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

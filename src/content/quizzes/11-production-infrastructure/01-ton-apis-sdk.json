@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "11-production-infrastructure/01-ton-apis-sdk",
+  "moduleId": "11-production-infrastructure",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m11-01",
+    "description": "Use IDs: ton-m11-01-q1, ton-m11-01-q2, ..."
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m11-01-q1",
+      "type": "multiple-choice",
+      "question": "Какая из характеристик является ключевым отличием TonAPI (tonapi.io) от TON Center?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TonAPI работает быстрее за счёт более мощных серверов"
+        },
+        {
+          "id": "b",
+          "text": "TonAPI не требует API-ключа для любого объёма запросов"
+        },
+        {
+          "id": "c",
+          "text": "TonAPI -- единственный API, который поддерживает тестнет"
+        },
+        {
+          "id": "d",
+          "text": "TonAPI предоставляет обогащённые данные (метаданные Jetton/NFT) и streaming через SSE/webhooks, в отличие от сырых данных TON Center"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "TonAPI автоматически резолвит метаданные Jetton (имя, символ, decimals) и NFT (изображения, атрибуты), предоставляет SSE и webhooks для real-time мониторинга. TON Center возвращает сырые данные блокчейна без обогащения и не поддерживает streaming (только polling).",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m11-01-q2",
+      "type": "multiple-choice",
+      "question": "Разработчик строит биржевой сервис, которому нужно отслеживать Jetton-депозиты в реальном времени. Какую комбинацию инструментов он должен использовать?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Webhooks TonAPI для real-time уведомлений + polling TON Center как fallback для пропущенных событий"
+        },
+        {
+          "id": "b",
+          "text": "Только TON Center v2 с polling каждые 30 секунд"
+        },
+        {
+          "id": "c",
+          "text": "Только @ton/core SDK без API-провайдера"
+        },
+        {
+          "id": "d",
+          "text": "TonAPI SSE без какого-либо fallback-механизма"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Для production-сервиса рекомендуется комбинация: webhooks TonAPI обеспечивают real-time уведомления (задержка < 1 сек), а polling TON Center служит fallback для надёжности -- если webhook пропущен, polling обнаружит транзакцию. @ton/core -- SDK для работы с примитивами, он не заменяет API-провайдера.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m11-01-q3",
+      "type": "multiple-choice",
+      "question": "Разработчик отправляет запросы к TON Center без API-ключа и получает HTTP 429. Какова причина и как это решить?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ошибка аутентификации; нужно использовать OAuth2"
+        },
+        {
+          "id": "b",
+          "text": "Превышен rate limit (1 запрос/сек без ключа); получить бесплатный ключ через @tonapibot для увеличения до 10 запросов/сек и реализовать exponential backoff"
+        },
+        {
+          "id": "c",
+          "text": "TON Center временно недоступен; повторить запрос через час"
+        },
+        {
+          "id": "d",
+          "text": "Адрес контракта невалиден; нужно использовать raw-формат"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Без API-ключа TON Center разрешает только 1 запрос/сек. HTTP 429 -- стандартный код rate limiting. Решение: получить бесплатный ключ через Telegram-бота @tonapibot (Free tier = 10 запросов/сек) и реализовать exponential backoff при получении 429.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m11-01-q4",
+      "type": "multiple-choice",
+      "question": "Почему для production-приложения на TON может быть оправданным развёртывание собственного TON Center вместо использования публичного API?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Self-hosted TON Center быстрее публичного в 10 раз"
+        },
+        {
+          "id": "b",
+          "text": "Публичный TON Center не поддерживает mainnet"
+        },
+        {
+          "id": "c",
+          "text": "Self-hosted TON Center обеспечивает полную независимость от внешних сервисов, отсутствие rate limits и контроль над инфраструктурой, что критично для финансовых приложений"
+        },
+        {
+          "id": "d",
+          "text": "Публичный API не поддерживает sendBoc для отправки транзакций"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Self-hosted TON Center (open source) устраняет зависимость от внешнего провайдера: нет rate limits, нет рисков отключения сервиса, полный контроль над инфраструктурой. Для финансовых приложений (биржи, платёжные сервисы) это критично -- простой внешнего API означает остановку бизнеса.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

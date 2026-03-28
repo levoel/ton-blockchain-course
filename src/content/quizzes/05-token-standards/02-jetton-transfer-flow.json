@@ -1,0 +1,126 @@
+{
+  "lessonSlug": "05-token-standards/02-jetton-transfer-flow",
+  "moduleId": "05-token-standards",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m05-02",
+    "description": "Use IDs: ton-m05-02-q1, ton-m05-02-q2, ... for MC/TF; ton-m05-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m05-02-q1",
+      "type": "multiple-choice",
+      "question": "User A хочет перевести Jetton токены User B. Куда User A отправляет сообщение transfer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Напрямую в Jetton Wallet User B"
+        },
+        {
+          "id": "b",
+          "text": "В Jetton Master контракт"
+        },
+        {
+          "id": "c",
+          "text": "В masterchain для маршрутизации"
+        },
+        {
+          "id": "d",
+          "text": "В свой собственный Jetton Wallet A"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "User A отправляет transfer в свой Jetton Wallet A (не получателю!). Это ключевое отличие от ERC-20: в TON каждый пользователь взаимодействует только со своим Jetton Wallet. Wallet A уменьшает баланс и пересылает internal_transfer в Wallet B.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-02-q2",
+      "type": "multiple-choice",
+      "question": "Перевод Jetton -- цепочка из 4 сообщений. Какой шаг отвечает за уведомление получателя о поступлении токенов?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Шаг 3: transfer_notification (0x7362d09c)"
+        },
+        {
+          "id": "b",
+          "text": "Шаг 2: internal_transfer"
+        },
+        {
+          "id": "c",
+          "text": "Шаг 1: transfer (0xf8a7ea5)"
+        },
+        {
+          "id": "d",
+          "text": "Шаг 4: excesses (0xd53276db)"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "transfer_notification (шаг 3) отправляется из Jetton Wallet B контракту/кошельку User B, уведомляя о поступлении токенов. Этот шаг включает forward_payload -- произвольные данные от отправителя (например, комментарий к платежу).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m05-02-q3",
+      "type": "code-challenge",
+      "question": "Напишите JavaScript функцию, которая создаёт объект конфигурации Jetton transfer сообщения. Функция принимает destination (строка), amount (число), forwardAmount (число) и возвращает JSON.stringify объекта с полями: opcode (0xf8a7ea5), destination, amount, response_destination (равен 'sender'), forward_ton_amount.",
+      "language": "javascript",
+      "starterCode": "function solve(destination, amount, forwardAmount) {\n  // Create Jetton transfer message config\n  // opcode: 0xf8a7ea5\n  // destination: address of TON wallet of recipient\n  // amount: number of tokens to transfer\n  // response_destination: 'sender' (where to return excesses)\n  // forward_ton_amount: TON to forward with notification\n  // Return JSON.stringify of the config object\n}",
+      "solutionCode": "function solve(destination, amount, forwardAmount) {\n  const config = {\n    opcode: 0xf8a7ea5,\n    destination: destination,\n    amount: Number(amount),\n    response_destination: 'sender',\n    forward_ton_amount: Number(forwardAmount)\n  };\n  return JSON.stringify(config);\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Contains correct opcode",
+          "input": "EQBxyz,100,50000",
+          "expectedOutput": "0xf8a7ea5",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Contains destination",
+          "input": "EQBabc,500,10000",
+          "expectedOutput": "EQBabc",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Contains response_destination",
+          "input": "EQBtest,200,5000",
+          "expectedOutput": "sender",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "Transfer сообщение Jetton содержит: opcode (0xf8a7ea5 идентифицирует тип), destination (адрес TON-кошелька получателя), amount (количество токенов), response_destination (куда вернуть неиспользованный TON -- обычно отправителю), forward_ton_amount (TON для notification).",
+      "bloomLevel": "applied",
+      "useTonHelpers": true
+    },
+    {
+      "id": "tonbc-ton-m05-02-q4",
+      "type": "multiple-choice",
+      "question": "Что такое excesses (шаг 4 в потоке перевода Jetton) и зачем это сообщение нужно?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Это комиссия маркетплейса за перевод токенов"
+        },
+        {
+          "id": "b",
+          "text": "Возврат неиспользованного TON (сдачи) отправителю после оплаты gas всей цепочки сообщений"
+        },
+        {
+          "id": "c",
+          "text": "Подтверждение получателю, что перевод завершён"
+        },
+        {
+          "id": "d",
+          "text": "Логирование транзакции для блокчейн-эксплорера"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Excesses (0xd53276db) -- возврат 'сдачи'. Отправитель прикрепляет TON для оплаты gas всей цепочки (4 сообщения). После обработки оставшийся TON возвращается на response_destination. Без excesses лишний TON остался бы на Jetton Wallet получателя.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

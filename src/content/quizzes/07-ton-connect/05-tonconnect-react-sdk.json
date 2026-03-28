@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "07-ton-connect/05-tonconnect-react-sdk",
+  "moduleId": "07-ton-connect",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m07-05",
+    "description": "Use IDs: ton-m07-05-q1, ton-m07-05-q2, ... for MC/TF; ton-m07-05-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m07-05-q1",
+      "type": "multiple-choice",
+      "question": "Какой хук из @tonconnect/ui-react используется для отправки транзакций и управления подключением?",
+      "options": [
+        {
+          "id": "a",
+          "text": "useTonConnectUI() -- возвращает [TonConnectUI, setOptions] с методами sendTransaction(), disconnect(), openModal()"
+        },
+        {
+          "id": "b",
+          "text": "useTonWallet() -- возвращает объект Wallet с методами send и disconnect"
+        },
+        {
+          "id": "c",
+          "text": "useTonAddress() -- возвращает адрес с методом send()"
+        },
+        {
+          "id": "d",
+          "text": "useIsConnectionRestored() -- после восстановления даёт доступ к транзакциям"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "useTonConnectUI() -- главный хук SDK. Возвращает [TonConnectUI, setOptions]. TonConnectUI предоставляет: sendTransaction(tx) -- отправка транзакции, disconnect() -- отключение кошелька, openModal()/closeModal() -- управление UI, onStatusChange(cb) -- подписка на изменения, setConnectRequestParameters() -- настройка ton_proof.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m07-05-q2",
+      "type": "multiple-choice",
+      "question": "В каком порядке нужно проверять состояние в React-компоненте, зависящем от кошелька?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Сначала wallet, потом connectionRestored"
+        },
+        {
+          "id": "b",
+          "text": "Сначала useIsConnectionRestored() (показать загрузку пока false), потом useTonWallet() (null = не подключён, объект = подключён)"
+        },
+        {
+          "id": "c",
+          "text": "Проверять не нужно -- SDK гарантирует корректное начальное состояние"
+        },
+        {
+          "id": "d",
+          "text": "Сначала address, потом wallet"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Правильный паттерн: (1) if (!connectionRestored) return <Loading />; -- ждём завершения проверки localStorage, (2) if (!wallet) return <ConnectPage />; -- сессия не найдена, (3) return <Dashboard wallet={wallet} />; -- кошелёк подключён. Без шага 1 пользователь увидит flash неподключённого состояния.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m07-05-q3",
+      "type": "multiple-choice",
+      "question": "Чем useTonAddress(true) отличается от useTonAddress() (без аргумента)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "useTonAddress(true) возвращает адрес в верхнем регистре"
+        },
+        {
+          "id": "b",
+          "text": "useTonAddress(true) проверяет валидность адреса через блокчейн"
+        },
+        {
+          "id": "c",
+          "text": "useTonAddress() возвращает raw-адрес (0:ca6e321c...), useTonAddress(true) -- user-friendly формат (EQBYivdc...); оба возвращают пустую строку если не подключён"
+        },
+        {
+          "id": "d",
+          "text": "Нет различий -- аргумент игнорируется"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "useTonAddress() без аргумента возвращает raw-адрес формата 0:ca6e321c... (workchain:hash). useTonAddress(true) конвертирует в user-friendly формат EQBYivdc... (base64-кодированный с чексуммой). Оба возвращают пустую строку '' если кошелёк не подключён. Хук -- сокращение для доступа только к адресу без полного объекта Wallet.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m07-05-q4",
+      "type": "multiple-choice",
+      "question": "Какой паттерн рекомендуется для обработки отключения кошелька (например, очистка авторизации)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Проверять useTonWallet() в setInterval каждую секунду"
+        },
+        {
+          "id": "b",
+          "text": "Обрабатывать событие window.onbeforeunload"
+        },
+        {
+          "id": "c",
+          "text": "Ловить ошибки sendTransaction через try/catch"
+        },
+        {
+          "id": "d",
+          "text": "Подписаться на tonConnectUI.onStatusChange(callback): если wallet === null -- очистить localStorage auth_token и перенаправить на страницу входа"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "onStatusChange(callback) -- подписка на все изменения состояния подключения. Callback получает wallet (объект или null). При wallet === null кошелёк отключён -- нужно очистить auth_token из localStorage и перенаправить на логин. Подписку нужно оформить в useEffect с cleanup (return unsubscribe).",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

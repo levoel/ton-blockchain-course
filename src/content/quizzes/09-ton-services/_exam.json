@@ -1,0 +1,329 @@
+{
+  "lessonSlug": "09-ton-services/_exam",
+  "moduleId": "09-ton-services",
+  "_meta": {
+    "idPrefix": "tonbc-ton-exam-m09",
+    "description": "Use IDs: ton-exam-m09-q1, ton-exam-m09-q2, ... (8-12 analytical questions)"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-exam-m09-q1",
+      "type": "multiple-choice",
+      "question": "Пользователь зарегистрировал домен myapp.ton и хочет привязать к нему свой смарт-контракт. Какова цепочка резолвинга DNS-запроса в TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Запрос идёт к централизованному DNS-серверу TON Foundation"
+        },
+        {
+          "id": "b",
+          "text": "Root DNS контракт -> .ton DNS Collection (NFT-коллекция) -> myapp.ton DNS Item (NFT) -> get_static_data()/resolve() возвращает DNS-записи (wallet, site, storage) из data Cell контракта"
+        },
+        {
+          "id": "c",
+          "text": "Запрос обрабатывается валидаторами через консенсус"
+        },
+        {
+          "id": "d",
+          "text": "DNS работает через DHT таблицу без смарт-контрактов"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "TON DNS -- иерархия смарт-контрактов: (1) Root DNS (фиксированный адрес в masterchain config) -> (2) .ton Collection (NFT-коллекция доменов первого уровня) -> (3) конкретный DNS Item NFT. DNS Item хранит записи в data Cell: sha256('wallet') -> адрес кошелька, sha256('site') -> ADNL-адрес сайта, sha256('storage') -> Bag ID. Резолвинг -- цепочка get-методов resolve(domain, category).",
+      "hint": "Вспомните трёхуровневую иерархию DNS-контрактов и роль sha256 для индексации записей.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/01-ton-dns",
+      "studyHint": "Повторите урок 1: TON DNS — раздел «Иерархия DNS-контрактов и resolve()»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q2",
+      "type": "multiple-choice",
+      "question": "Разработчик загрузил файл 500MB в TON Storage и получил Bag ID. Как другие узлы находят и скачивают этот файл?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bag ID -- это URL на централизованный сервер хранения"
+        },
+        {
+          "id": "b",
+          "text": "Файл хранится в блокчейне TON как серия транзакций"
+        },
+        {
+          "id": "c",
+          "text": "Bag ID = Merkle-хеш содержимого; узел публикует запись в DHT (Bag ID -> ADNL-адрес сидера); клиент ищет в DHT сидеров по Bag ID, устанавливает RLDP-соединение через ADNL overlay, скачивает чанки с Merkle-верификацией каждого"
+        },
+        {
+          "id": "d",
+          "text": "Bag ID отправляется в Telegram-бот, который возвращает файл"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "TON Storage -- P2P система, аналог BitTorrent на стеке TON: (1) файл разбивается на чанки, строится Merkle-дерево, корень = Bag ID, (2) сидер публикует в DHT запись 'я храню Bag ID X, мой ADNL-адрес Y', (3) клиент ищет в DHT по Bag ID, находит сидеров, (4) устанавливает RLDP (Reliable Large Datagram Protocol) соединение через ADNL, (5) скачивает чанки с верификацией по Merkle-proof.",
+      "hint": "Вспомните роль DHT для обнаружения, ADNL для транспорта и Merkle-дерева для верификации целостности.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/02-ton-storage",
+      "studyHint": "Повторите урок 2: TON Storage — раздел «P2P обнаружение через DHT и Merkle-верификация»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q3",
+      "type": "multiple-choice",
+      "question": "Сайт размещён через TON Proxy (ADNL-адрес привязан к DNS-домену). Почему его невозможно заблокировать по IP-адресу?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON Proxy использует VPN для скрытия IP"
+        },
+        {
+          "id": "b",
+          "text": "TON Proxy работает только в даркнете"
+        },
+        {
+          "id": "c",
+          "text": "Telegram защищает все TON-сайты от блокировок"
+        },
+        {
+          "id": "d",
+          "text": "ADNL-адрес -- 256-bit абстрактный идентификатор, не привязанный к IP; реальный IP сервера скрыт за ADNL overlay, трафик шифруется и маршрутизируется через узлы сети; блокировка конкретного IP бесполезна -- сервер может сменить IP, сохранив ADNL-адрес"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Уровни абстракции: (1) ADNL-адрес = SHA256(public_key) -- криптографический идентификатор, не содержит информации об IP, (2) ADNL overlay маршрутизирует пакеты через сеть узлов, скрывая реальный IP сервера, (3) при смене IP сервер публикует новую DHT-запись (ADNL -> новый IP), но ADNL-адрес остаётся прежним. DNS-запись (домен.ton -> ADNL) тоже не меняется.",
+      "hint": "Вспомните стек ADNL: абстрактный адрес -> DHT mapping -> реальный IP и роль overlay.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/03-ton-proxy-sites",
+      "studyHint": "Повторите урок 3: TON Proxy и TON Sites — раздел «ADNL-адрес и censorship resistance»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q4",
+      "type": "multiple-choice",
+      "question": "NFT-коллекция хранит метаданные (изображения, описания) в TON Storage вместо IPFS. Какие преимущества и недостатки этого решения?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Преимущества: нативная интеграция (Bag ID в on-chain данных NFT), верификация через Merkle-proof, единый стек. Недостатки: меньшая экосистема сидеров (меньше надёжность хранения), нет pinning-сервисов уровня Pinata/Infura, зависимость от TON-сети"
+        },
+        {
+          "id": "b",
+          "text": "Только преимущества -- TON Storage лучше IPFS во всём"
+        },
+        {
+          "id": "c",
+          "text": "TON Storage не поддерживает хранение изображений"
+        },
+        {
+          "id": "d",
+          "text": "Недостатков нет, IPFS устарел"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Trade-off анализ: TON Storage преимущества -- on-chain Bag ID как ссылка на off-chain данные, Merkle-верификация каждого чанка, ADNL-транспорт. Недостатки -- IPFS имеет огромную экосистему (Filecoin, Pinata, Infura для гарантированного хранения), больше узлов, проверенная надёжность. TON Storage -- молодая система с меньшим количеством сидеров и без SLA по доступности.",
+      "hint": "Сравните зрелость экосистем: количество узлов, pinning-сервисы, SLA по доступности.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/02-ton-storage",
+      "studyHint": "Повторите урок 2: TON Storage — раздел «Сравнение с IPFS: экосистема и надёжность»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q5",
+      "type": "multiple-choice",
+      "question": "Домен myapp.ton продаётся на маркетплейсе как NFT. Покупатель хочет убедиться, что домен действительно указывает на заявленный кошелёк. Как верифицировать?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Проверить WHOIS-запись домена"
+        },
+        {
+          "id": "b",
+          "text": "Вызвать get-метод resolve('wallet', sha256('wallet')) на DNS Item контракте и сравнить возвращённый адрес с заявленным; DNS Item -- это NFT, и его owner (текущий продавец) может изменить DNS-записи до продажи"
+        },
+        {
+          "id": "c",
+          "text": "Спросить продавца и доверять его ответу"
+        },
+        {
+          "id": "d",
+          "text": "Домены .ton не могут содержать DNS-записей"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Верификация: (1) получить адрес DNS Item через Collection.get_nft_address_by_index(sha256('myapp')), (2) вызвать resolve() на DNS Item для получения текущих DNS-записей, (3) ВАЖНО: owner DNS Item NFT может изменить записи в любой момент, включая период между проверкой и покупкой. Покупатель должен проверять записи и понимать, что владелец может их изменить до передачи NFT.",
+      "hint": "Вспомните, что DNS Item -- это NFT с изменяемыми DNS-записями, и owner контролирует содержимое.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/01-ton-dns",
+      "studyHint": "Повторите урок 1: TON DNS — раздел «DNS-записи и верификация NFT-доменов»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q6",
+      "type": "multiple-choice",
+      "question": "Какую роль играет ADNL в архитектуре сервисов TON и почему он используется вместо TCP/IP?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ADNL быстрее TCP/IP за счёт UDP"
+        },
+        {
+          "id": "b",
+          "text": "ADNL -- замена DNS для TON"
+        },
+        {
+          "id": "c",
+          "text": "ADNL абстрагирует сетевой адрес от физического: 256-bit адрес = SHA256(pubkey) обеспечивает шифрование по умолчанию, аутентификацию без PKI, мобильность узлов (смена IP без потери идентичности), основу для DHT/overlay/RLDP"
+        },
+        {
+          "id": "d",
+          "text": "TCP/IP запрещён в сети TON по протоколу консенсуса"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "ADNL (Abstract Datagram Network Layer) -- фундамент сетевого стека TON: (1) адрес = SHA256(public_key), не привязан к IP, (2) все пакеты шифруются по умолчанию (X25519 key agreement), (3) аутентификация через публичный ключ без сертификатов, (4) мобильность -- узел меняет IP, обновляет DHT, сохраняет ADNL-адрес. На ADNL построены: DHT, Overlay, RLDP, TON Storage, TON Proxy, TON Sites.",
+      "hint": "Вспомните четыре свойства ADNL: шифрование, аутентификация, мобильность, абстракция адреса.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/03-ton-proxy-sites",
+      "studyHint": "Повторите урок 3: TON Proxy и TON Sites — раздел «Свойства ADNL: шифрование, аутентификация, мобильность»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q7",
+      "type": "multiple-choice",
+      "question": "Разработчик хочет создать субдомен api.myapp.ton. Как реализовать поддоменное разрешение в TON DNS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Добавить TXT-запись в DNS Item myapp.ton"
+        },
+        {
+          "id": "b",
+          "text": "Нужно купить отдельный домен api-myapp.ton"
+        },
+        {
+          "id": "c",
+          "text": "Субдомены не поддерживаются в TON DNS"
+        },
+        {
+          "id": "d",
+          "text": "DNS Item myapp.ton должен вернуть 'next resolver' контракт для поддоменов; resolve('api.myapp', category) на Root DNS дойдёт до myapp.ton, который обработает оставшуюся часть 'api' через свой resolver или вернёт DNS-запись напрямую"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "TON DNS поддерживает иерархическое разрешение: resolve() обрабатывает домен справа налево. Для api.myapp.ton: (1) Root DNS -> .ton Collection -> myapp.ton DNS Item, (2) DNS Item myapp.ton может вернуть 'dns_next_resolver' -- адрес контракта, который обрабатывает поддомены, (3) этот контракт получает 'api' и возвращает финальную DNS-запись. Разработчик деплоит свой resolver-контракт и прописывает его как next_resolver.",
+      "hint": "Вспомните поле dns_next_resolver в DNS-записях и рекурсивный алгоритм resolve().",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/01-ton-dns",
+      "studyHint": "Повторите урок 1: TON DNS — раздел «Поддомены и dns_next_resolver»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q8",
+      "type": "multiple-choice",
+      "question": "DHT (Distributed Hash Table) используется в TON Storage для обнаружения сидеров и в ADNL для маппинга адресов. Какой алгоритм определяет, какой DHT-узел хранит конкретную запись?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kademlia-подобный алгоритм: XOR-расстояние между ключом записи и ID узла; запись хранится на K ближайших узлах по XOR-метрике; поиск за O(log N) шагов через маршрутные таблицы"
+        },
+        {
+          "id": "b",
+          "text": "Запись хранится на всех узлах DHT (полная репликация)"
+        },
+        {
+          "id": "c",
+          "text": "Случайное распределение с перебалансировкой каждый час"
+        },
+        {
+          "id": "d",
+          "text": "Централизованный индекс-сервер распределяет записи"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "TON DHT основан на Kademlia: (1) каждый узел имеет 256-bit ID, (2) XOR-расстояние d(a,b) = a XOR b определяет 'близость', (3) запись с ключом K хранится на K ближайших узлах (по XOR), (4) поиск: узел запрашивает ближайших известных, те -- ещё ближайших, за O(log N) шагов находит целевой узел. Это обеспечивает децентрализованное хранение без единой точки отказа.",
+      "hint": "Вспомните XOR-метрику Kademlia и как она определяет маршрутизацию запросов.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/02-ton-storage",
+      "studyHint": "Повторите урок 2: TON Storage — раздел «Kademlia: XOR-метрика и маршрутизация»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q9",
+      "type": "multiple-choice",
+      "question": "Пользователь заходит на TON Site через обычный браузер без TON Proxy. Как он получает доступ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Доступ невозможен без установки TON Proxy"
+        },
+        {
+          "id": "b",
+          "text": "HTTP-шлюзы (ton.run, tonsite.io) выступают прокси: браузер обращается к шлюзу по HTTPS, шлюз резолвит .ton домен через DNS-контракт, устанавливает ADNL-соединение с сервером сайта и проксирует трафик; компромисс -- шлюз видит трафик, теряется censorship resistance"
+        },
+        {
+          "id": "c",
+          "text": "Браузер автоматически поддерживает ADNL-протокол"
+        },
+        {
+          "id": "d",
+          "text": ".ton домены работают через стандартный DNS"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Два способа доступа: (1) нативный -- установить TON Proxy как SOCKS5/HTTP proxy в браузере, полная децентрализация, (2) через шлюз -- ton.run/myapp.ton или myapp.ton.run, шлюз проксирует HTTPS <-> ADNL. Компромисс шлюза: удобство vs decentralization -- шлюз может быть заблокирован, видит трафик, является единой точкой отказа. Нативный прокси сохраняет все свойства ADNL.",
+      "hint": "Вспомните два способа доступа к TON Sites и trade-off между удобством и децентрализацией.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/03-ton-proxy-sites",
+      "studyHint": "Повторите урок 3: TON Proxy и TON Sites — раздел «HTTP-шлюзы vs нативный TON Proxy»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q10",
+      "type": "multiple-choice",
+      "question": "Почему SHA256 используется для индексации DNS-записей (sha256('wallet'), sha256('site')) вместо строковых ключей?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SHA256 обеспечивает шифрование DNS-записей"
+        },
+        {
+          "id": "b",
+          "text": "SHA256 быстрее строкового сравнения в TVM"
+        },
+        {
+          "id": "c",
+          "text": "TVM Cell хранит данные в формате фиксированных 256-bit ключей (HashMap<uint256, Cell>); sha256 строки даёт фиксированный 256-bit ключ для dictionary lookup; это стандартный паттерн хранения в TVM -- компактный и эффективный для on-chain словарей"
+        },
+        {
+          "id": "d",
+          "text": "Строки не поддерживаются в смарт-контрактах TON"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "TVM использует Cell-based хранилище с HashMap<uint256, Cell> для словарей. Строки произвольной длины неудобны как ключи: (1) разная длина требует сложной сериализации, (2) HashMap оптимизирован для фиксированных ключей. sha256(строка) -> 256-bit хеш = идеальный ключ для TVM dictionary. Стандарт TEP-81 определяет: sha256('wallet') = 0xe8d4...  как ключ для записи кошелька.",
+      "hint": "Вспомните структуру данных HashMap в TVM и почему фиксированные ключи эффективнее строковых.",
+      "bloomLevel": "analytical",
+      "lessonSlug": "09-ton-services/01-ton-dns",
+      "studyHint": "Повторите урок 1: TON DNS — раздел «Индексация записей через sha256 и HashMap»"
+    },
+    {
+      "id": "tonbc-ton-exam-m09-q11",
+      "type": "multiple-choice",
+      "question": "Алиса открыла платёжный канал с Бобом и провела 100 off-chain переводов. Затем Алиса пытается закрыть канал с устаревшим состоянием (seqno=50 вместо актуального seqno=100), чтобы присвоить средства. Какие механизмы защищают Боба?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Блокчейн автоматически обнаружит мошенничество"
+        },
+        {
+          "id": "b",
+          "text": "Средства автоматически делятся поровну"
+        },
+        {
+          "id": "c",
+          "text": "Боб должен обратиться в суд"
+        },
+        {
+          "id": "d",
+          "text": "Некооперативное закрытие включает grace period: Боб может оспорить состояние через challenge_quarantined_state, предоставив подписанное Алисой состояние с seqno=100 (более высокий seqno = более свежее); попытка мошенничества влечёт штрафные санкции"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Защита: (1) grace period (карантин) после start_uncooperative_close даёт Бобу время оспорить, (2) Боб хранит подписанные Алисой обновления состояния -- предоставляет состояние с seqno=100, (3) seqno монотонно растёт -- более высокий seqno всегда означает более свежее состояние, (4) попытка закрыть с устаревшим состоянием влечёт штраф, делая мошенничество экономически невыгодным.",
+      "bloomLevel": "analytical",
+      "hint": "Вспомните процесс некооперативного закрытия: grace period, challenge, штрафные санкции и роль seqno.",
+      "lessonSlug": "09-ton-services/04-payment-channels",
+      "studyHint": "Повторите урок 4: Платёжные каналы — раздел «Некооперативное закрытие: grace period и challenge»"
+    }
+  ]
+}

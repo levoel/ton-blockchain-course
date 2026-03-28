@@ -1,0 +1,107 @@
+{
+  "lessonSlug": "03-smart-contracts-tact/06-get-methods",
+  "moduleId": "03-smart-contracts-tact",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m03-06",
+    "description": "Use IDs: ton-m03-06-q1, ton-m03-06-q2, ... for MC/TF; ton-m03-06-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m03-06-q1",
+      "type": "multiple-choice",
+      "question": "Get-метод `get fun counter(): Int` вызывается из TypeScript через wrapper. Где физически выполняется код get-метода?",
+      "options": [
+        {
+          "id": "a",
+          "text": "В браузере пользователя на клиентской стороне"
+        },
+        {
+          "id": "b",
+          "text": "На ноде TON -- TVM запускает код локально, без создания транзакции"
+        },
+        {
+          "id": "c",
+          "text": "В отдельной транзакции на блокчейне, оплачиваемой вызывающим"
+        },
+        {
+          "id": "d",
+          "text": "На валидаторе, обрабатывающем текущий блок"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "Get-методы выполняются off-chain: TVM запускает код локально на ноде, не создавая транзакцию. Вызов бесплатен, не требует gas и не изменяет состояние контракта. Это аналог view-функций Solidity.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-06-q2",
+      "type": "code-challenge",
+      "question": "Напишите Tolk get-метод, который загружает два uint32 значения (balance и totalDeposits) из contract data и возвращает их разность (balance - totalDeposits).",
+      "language": "tolk",
+      "starterCode": "// Get-method: return balance - totalDeposits\n// Contract data stores: uint32 balance, uint32 totalDeposits\n\nget fun availableFunds(): int {\n    // TODO: load contract data\n    // TODO: read balance (uint32) and totalDeposits (uint32)\n    // TODO: return difference\n    return 0;\n}",
+      "solutionCode": "get fun availableFunds(): int {\n    val ds = getContractData().beginParse();\n    val balance = ds.loadUint(32);\n    val totalDeposits = ds.loadUint(32);\n    return balance - totalDeposits;\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Contains get fun declaration",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Loads two values from contract data",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "Get-метод читает данные из contract data: getContractData().beginParse() создаёт Slice, затем последовательно loadUint(32) для каждого поля. Порядок чтения должен совпадать с порядком записи. Возвращается вычисленная разность.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-06-q3",
+      "type": "true-false",
+      "question": "Get-методы в Tact могут изменять состояние контракта, если вызвать self.counter += 1 внутри get fun.",
+      "correctAnswer": false,
+      "explanation": "Get-методы -- read-only: они выполняются off-chain без создания транзакции. Даже если код содержит операцию изменения, она не будет зафиксирована в блокчейне. Tact запрещает мутацию состояния внутри get fun на уровне компилятора.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-06-q4",
+      "type": "multiple-choice",
+      "question": "Разработчик вызывает get-метод контракта через TypeScript wrapper. Контракт сейчас обрабатывает транзакцию, изменяющую counter. Какое значение вернёт get-метод?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Значение после завершения текущей транзакции"
+        },
+        {
+          "id": "b",
+          "text": "Ошибку, так как контракт занят"
+        },
+        {
+          "id": "c",
+          "text": "Значение на момент последнего подтверждённого состояния -- get-метод не ждёт завершения текущей транзакции"
+        },
+        {
+          "id": "d",
+          "text": "Среднее между старым и новым значениями"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Get-методы работают с последним подтверждённым состоянием контракта на ноде. Если транзакция ещё обрабатывается, get-метод вернёт значение до этой транзакции. Это аналогично чтению из кеша -- данные могут быть 'устаревшими' на несколько секунд.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

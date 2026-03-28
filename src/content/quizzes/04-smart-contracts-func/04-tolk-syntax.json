@@ -1,0 +1,125 @@
+{
+  "lessonSlug": "04-smart-contracts-func/04-tolk-syntax",
+  "moduleId": "04-smart-contracts-func",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m04-04",
+    "description": "Use IDs: ton-m04-04-q1, ton-m04-04-q2, ... for MC/TF; ton-m04-04-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m04-04-q1",
+      "type": "multiple-choice",
+      "question": "В Tolk объявлена переменная `val x = 42;`. Можно ли изменить её значение позже?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Да -- val и var эквивалентны"
+        },
+        {
+          "id": "b",
+          "text": "Да, но только через специальную функцию mutate()"
+        },
+        {
+          "id": "c",
+          "text": "Нет -- val объявляет неизменяемую переменную, для изменяемой нужен var"
+        },
+        {
+          "id": "d",
+          "text": "Зависит от типа переменной"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "val объявляет неизменяемую (immutable) переменную -- попытка присвоить новое значение вызовет ошибку компиляции. var объявляет изменяемую (mutable) переменную. Рекомендуется использовать val по умолчанию для безопасности.",
+      "bloomLevel": "conceptual"
+    },
+    {
+      "id": "tonbc-ton-m04-04-q2",
+      "type": "code-challenge",
+      "question": "Напишите Tolk-функцию, которая принимает два int параметра и возвращает их сумму. Затем объявите get-метод sum, который вызывает эту функцию с аргументами 10 и 20.",
+      "language": "tolk",
+      "starterCode": "// Define a function add(a, b) and a get-method sum()\n\n// TODO: write fun add(a: int, b: int): int\n\nget fun sum(): int {\n    // TODO: return add(10, 20)\n    return 0;\n}",
+      "solutionCode": "fun add(a: int, b: int): int {\n    return a + b;\n}\n\nget fun sum(): int {\n    return add(10, 20);\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Contains fun declaration",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Contains get fun sum",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "В Tolk функции объявляются через fun name(param: type): returnType. Get-методы -- через get fun name(): type. Вывод типов автоматический, но явные типы рекомендуются для читаемости. Функция add -- обычная helper, вызываемая из get-метода.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-04-q3",
+      "type": "multiple-choice",
+      "question": "Какой тип в Tolk используется для построения новой ячейки данных?",
+      "options": [
+        {
+          "id": "a",
+          "text": "cell -- неизменяемая ячейка"
+        },
+        {
+          "id": "b",
+          "text": "slice -- курсор чтения"
+        },
+        {
+          "id": "c",
+          "text": "tuple -- упорядоченная коллекция"
+        },
+        {
+          "id": "d",
+          "text": "builder -- буфер для последовательной записи данных"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "builder -- тип для создания новой Cell. Паттерн: beginCell() создаёт builder, storeUint/storeAddress записывают данные, endCell() завершает и возвращает Cell. Slice -- для чтения, Cell -- готовый результат, builder -- промежуточный буфер записи.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m04-04-q4",
+      "type": "multiple-choice",
+      "question": "В Tolk точка входа контракта -- `fun onInternalMessage(...)`. Какая функция используется для обработки external сообщений?",
+      "options": [
+        {
+          "id": "a",
+          "text": "fun onExternalMessage(inMsg: slice)"
+        },
+        {
+          "id": "b",
+          "text": "fun handleExternal(msg: cell)"
+        },
+        {
+          "id": "c",
+          "text": "receive external(msg: Slice)"
+        },
+        {
+          "id": "d",
+          "text": "External сообщения не поддерживаются в Tolk"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "fun onExternalMessage(inMsg: slice) -- точка входа для external-in сообщений в Tolk. Внутри необходимо вызвать acceptMessage() после проверки подписи, чтобы подтвердить оплату gas из баланса контракта.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

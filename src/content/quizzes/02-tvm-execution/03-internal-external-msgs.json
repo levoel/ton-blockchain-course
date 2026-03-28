@@ -1,0 +1,96 @@
+{
+  "lessonSlug": "02-tvm-execution/03-internal-external-msgs",
+  "moduleId": "02-tvm-execution",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m02-03",
+    "description": "Use IDs: ton-m02-03-q1, ton-m02-03-q2, ... for MC/TF; ton-m02-03-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m02-03-q1",
+      "type": "multiple-choice",
+      "question": "Пользователь отправляет транзакцию через Tonkeeper. Какой тип сообщения используется для доставки этой транзакции в блокчейн?",
+      "options": [
+        {
+          "id": "a",
+          "text": "External-in сообщение из off-chain в wallet contract"
+        },
+        {
+          "id": "b",
+          "text": "Internal сообщение от кошелька к контракту"
+        },
+        {
+          "id": "c",
+          "text": "External-out сообщение для логирования"
+        },
+        {
+          "id": "d",
+          "text": "Broadcast сообщение всем валидаторам"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Пользователь подписывает транзакцию в Tonkeeper и отправляет external-in сообщение в свой wallet contract. Wallet contract проверяет подпись и создаёт internal сообщения для дальнейшей обработки.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m02-03-q2",
+      "type": "multiple-choice",
+      "question": "Кто оплачивает gas при обработке external-in сообщения в TON?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Отправитель сообщения (как в Ethereum)"
+        },
+        {
+          "id": "b",
+          "text": "Контракт-получатель из своего баланса (после acceptMessage())"
+        },
+        {
+          "id": "c",
+          "text": "Валидатор, включивший транзакцию в блок"
+        },
+        {
+          "id": "d",
+          "text": "Gas оплачивается из специального фонда masterchain"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "В TON wallet contract оплачивает gas за обработку external-in из своего баланса. Контракт вызывает acceptMessage() после проверки подписи, подтверждая готовность оплатить вычисления. Это отличается от Ethereum, где gas оплачивается EOA.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m02-03-q3",
+      "type": "multiple-choice",
+      "question": "Какой тип сообщения в TON является аналогом events в Ethereum?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Internal сообщение с пустым телом"
+        },
+        {
+          "id": "b",
+          "text": "External-in сообщение с флагом log"
+        },
+        {
+          "id": "c",
+          "text": "External-out сообщение -- записывается в блок и читается off-chain"
+        },
+        {
+          "id": "d",
+          "text": "Bounce-сообщение с данными для логирования"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "External-out сообщения -- аналог events в Ethereum. Контракт отправляет их во внешний мир (off-chain). Они записываются в блок и могут быть прочитаны indexerами и UI, но не доставляются другим контрактам.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m02-03-q4",
+      "type": "true-false",
+      "question": "К external-in сообщению можно прикрепить TON для оплаты gas контракта-получателя.",
+      "correctAnswer": false,
+      "explanation": "External-in сообщения всегда имеют value = 0 TON. Нельзя прикрепить TON извне -- контракт-получатель оплачивает gas из собственного баланса. Только internal сообщения (между контрактами) могут нести TON.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

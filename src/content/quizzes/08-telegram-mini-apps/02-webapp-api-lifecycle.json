@@ -1,0 +1,108 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/02-webapp-api-lifecycle",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-02",
+    "description": "Use IDs: ton-m08-02-q1, ton-m08-02-q2, ... for MC/TF; ton-m08-02-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-02-q1",
+      "type": "multiple-choice",
+      "question": "Почему важно вызвать WebApp.ready() как можно раньше при загрузке Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ready() инициализирует объект WebApp -- без него API недоступен"
+        },
+        {
+          "id": "b",
+          "text": "ready() подключает Mini App к интернету"
+        },
+        {
+          "id": "c",
+          "text": "Telegram показывает спиннер загрузки до вызова ready(); если приложение долго грузится без ready(), пользователь видит только крутящийся индикатор и может закрыть Mini App"
+        },
+        {
+          "id": "d",
+          "text": "ready() необходим для работы CSS-переменных темы"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Telegram показывает placeholder с спиннером до вызова WebApp.ready(). Если приложение долго загружает данные перед ready() -- пользователь видит только индикатор загрузки и может закрыть Mini App. Рекомендация: вызывайте ready() сразу после базовой инициализации, не дожидаясь загрузки всех данных.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-02-q2",
+      "type": "multiple-choice",
+      "question": "Что содержит свойство WebApp.initData и для чего оно используется?",
+      "options": [
+        {
+          "id": "a",
+          "text": "JSON-объект с информацией о боте для отображения в UI"
+        },
+        {
+          "id": "b",
+          "text": "ID сессии для WebSocket-соединения"
+        },
+        {
+          "id": "c",
+          "text": "Зашифрованный приватный ключ пользователя"
+        },
+        {
+          "id": "d",
+          "text": "Строка с URL-encoded данными (user, chat, auth_date, hash) для серверной валидации подлинности запуска через HMAC-SHA256"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "initData -- строка формата query_string (user=...&chat_type=...&auth_date=...&hash=...). Она используется для серверной валидации: бэкенд проверяет hash через HMAC-SHA256 с токеном бота, подтверждая, что запуск действительно произошёл из Telegram. initDataUnsafe -- распарсенная версия (не для валидации).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-02-q3",
+      "type": "code-challenge",
+      "question": "Напишите функцию initMiniApp(), которая: (1) получает объект WebApp из window.Telegram.WebApp, (2) извлекает user из initDataUnsafe, (3) вызывает ready(), (4) возвращает объект {userId, firstName, platform}.",
+      "language": "javascript",
+      "starterCode": "// Эмуляция window.Telegram.WebApp для тестирования\nwindow = { Telegram: { WebApp: {\n  initDataUnsafe: { user: { id: 12345, first_name: 'Alice' } },\n  platform: 'android',\n  ready: function() { this._ready = true; }\n}}};\n\nfunction initMiniApp() {\n  // 1. Получите WebApp из window.Telegram.WebApp\n  // 2. Извлеките user из initDataUnsafe\n  // 3. Вызовите ready()\n  // 4. Верните { userId, firstName, platform }\n}\n\nconst result = initMiniApp();\nconsole.log(JSON.stringify(result));",
+      "solutionCode": "window = { Telegram: { WebApp: {\n  initDataUnsafe: { user: { id: 12345, first_name: 'Alice' } },\n  platform: 'android',\n  ready: function() { this._ready = true; }\n}}};\n\nfunction initMiniApp() {\n  const webApp = window.Telegram.WebApp;\n  const user = webApp.initDataUnsafe.user;\n  webApp.ready();\n  return {\n    userId: user.id,\n    firstName: user.first_name,\n    platform: webApp.platform\n  };\n}\n\nconst result = initMiniApp();\nconsole.log(JSON.stringify(result));",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Корректная инициализация Mini App",
+          "expectedOutput": "{\"userId\":12345,\"firstName\":\"Alice\",\"platform\":\"android\"}",
+          "matchMode": "exact",
+          "hidden": false
+        }
+      ],
+      "explanation": "Инициализация Mini App следует паттерну: (1) получить WebApp объект, (2) извлечь данные пользователя из initDataUnsafe (user.id, user.first_name), (3) вызвать ready() для скрытия спиннера загрузки, (4) использовать данные для персонализации. На сервере initData (не initDataUnsafe) валидируется через HMAC-SHA256.",
+      "bloomLevel": "applied",
+      "correctAnswer": "code"
+    },
+    {
+      "id": "tonbc-ton-m08-02-q4",
+      "type": "multiple-choice",
+      "question": "Каков правильный порядок фаз жизненного цикла Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Launch (нажатие кнопки) -> Loading (WebView + инъекция скрипта) -> Init (WebApp доступен) -> Ready (ready() вызван, спиннер скрыт) -> Interaction -> Close"
+        },
+        {
+          "id": "b",
+          "text": "Ready -> Launch -> Init -> Interaction -> Close"
+        },
+        {
+          "id": "c",
+          "text": "Init -> Ready -> Launch -> Interaction"
+        },
+        {
+          "id": "d",
+          "text": "Loading -> Interaction -> Ready -> Close"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Жизненный цикл: (1) Launch -- пользователь нажимает кнопку/ссылку, (2) Loading -- Telegram открывает URL в WebView и инъектирует telegram-web-app.js, (3) Init -- window.Telegram.WebApp доступен, можно читать initData и themeParams, (4) Ready -- приложение вызывает ready(), спиннер исчезает, (5) Interaction -- пользователь работает с Mini App, (6) Close -- close() или кнопка закрытия.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

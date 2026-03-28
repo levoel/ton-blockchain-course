@@ -1,0 +1,107 @@
+{
+  "lessonSlug": "03-smart-contracts-tact/05-messages-bouncing",
+  "moduleId": "03-smart-contracts-tact",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m03-05",
+    "description": "Use IDs: ton-m03-05-q1, ton-m03-05-q2, ... for MC/TF; ton-m03-05-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m03-05-q1",
+      "type": "multiple-choice",
+      "question": "Контракт SafeWallet отправляет Transfer-сообщение получателю с `bounce: true`. Получатель не может обработать сообщение. Что произойдёт?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Сообщение будет потеряно, средства исчезнут"
+        },
+        {
+          "id": "b",
+          "text": "Средства автоматически вернутся на счёт отправителя без участия кода"
+        },
+        {
+          "id": "c",
+          "text": "Валидатор попробует доставить сообщение повторно"
+        },
+        {
+          "id": "d",
+          "text": "Сообщение 'отскочит' обратно к SafeWallet, и bounced receiver может восстановить баланс"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "При bounce: true неудачная доставка генерирует bounced-сообщение, которое отправляется обратно. SafeWallet должен иметь bounced receiver для обработки возврата -- например, восстановления списанного баланса. Без bounced receiver средства будут потеряны.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-05-q2",
+      "type": "code-challenge",
+      "question": "Напишите Tolk-функцию, которая отправляет internal сообщение на указанный адрес. Функция принимает destination address и amount, формирует и отправляет сообщение с пустым body.",
+      "language": "tolk",
+      "starterCode": "// Send internal message to destination\n// Use sendMessage() with mode 64 (carry remaining value)\n\nfun onInternalMessage(myBalance: int, msgValue: int, msgFull: cell, msgBody: slice) {\n    val cs = msgFull.beginParse();\n    val flags = cs.loadUint(4);\n    if (flags & 1) { return; }\n    val sender = cs.loadAddress();\n\n    // Read destination from message body\n    val dest = msgBody.loadAddress();\n    val amount = msgBody.loadCoins();\n\n    // TODO: construct and send message to dest with amount\n    // Use beginCell(), storeUint for flags, storeAddress, storeCoins\n    // sendMessage(msg, mode)\n}",
+      "solutionCode": "fun onInternalMessage(myBalance: int, msgValue: int, msgFull: cell, msgBody: slice) {\n    val cs = msgFull.beginParse();\n    val flags = cs.loadUint(4);\n    if (flags & 1) { return; }\n    val sender = cs.loadAddress();\n\n    val dest = msgBody.loadAddress();\n    val amount = msgBody.loadCoins();\n\n    val msg = beginCell()\n        .storeUint(0x18, 6)\n        .storeAddress(dest)\n        .storeCoins(amount)\n        .storeUint(0, 107)\n        .endCell();\n    sendMessage(msg, 64);\n}",
+      "testCases": [
+        {
+          "id": "tc1",
+          "description": "Code compiles successfully",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc2",
+          "description": "Contains sendMessage call",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": false
+        },
+        {
+          "id": "tc3",
+          "description": "Uses storeAddress",
+          "input": "",
+          "expectedOutput": "Compiled",
+          "matchMode": "contains",
+          "hidden": true
+        }
+      ],
+      "correctAnswer": "code",
+      "explanation": "Отправка internal сообщения в Tolk: построить Cell с флагами (0x18 = non-bounce internal), адресом получателя, суммой и пустым body. sendMessage(msg, 64) отправляет сообщение с mode 64 (carry remaining value).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m03-05-q3",
+      "type": "true-false",
+      "question": "Если контракт не реализует bounced receiver, bounced-сообщения будут просто проигнорированы без последствий.",
+      "correctAnswer": false,
+      "explanation": "Отсутствие bounced receiver -- опасная ошибка. Если контракт отправил TON другому контракту и тот не смог принять, средства 'отскочат' назад. Без bounced receiver контракт получит bounce-сообщение, но не сможет его обработать -- баланс не восстановится, средства будут потеряны.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m03-05-q4",
+      "type": "multiple-choice",
+      "question": "В контракте SafeWallet паттерн 'pendingTransfer': перед отправкой баланс уменьшается, а при bounce -- восстанавливается. Зачем нужна промежуточная переменная pendingTransfer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bounced-сообщение содержит только первые 256 бит body, что может не вместить полную сумму, поэтому сумма сохраняется заранее"
+        },
+        {
+          "id": "b",
+          "text": "Для оптимизации газа -- чтобы не хранить полную историю переводов"
+        },
+        {
+          "id": "c",
+          "text": "Tact не позволяет читать данные из bounced-сообщений"
+        },
+        {
+          "id": "d",
+          "text": "Переменная нужна только для логирования"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Bounced-сообщение содержит усечённое тело (первые 256 бит). Если структура Transfer содержит несколько полей, не все данные могут быть доступны в bounce. Паттерн pendingTransfer сохраняет сумму в состоянии контракта до подтверждения успешной доставки.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}

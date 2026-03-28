@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "09-ton-services/01-ton-dns",
+  "moduleId": "09-ton-services",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m09-01",
+    "description": "Use IDs: ton-m09-01-q1, ton-m09-01-q2, ... for MC/TF; ton-m09-01-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m09-01-q1",
+      "type": "multiple-choice",
+      "question": "Чем TON DNS принципиально отличается от традиционной системы DNS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "TON DNS быстрее благодаря кэшированию"
+        },
+        {
+          "id": "b",
+          "text": "В TON DNS нет центрального регистратора (ICANN), серверов имён и WHOIS; вместо этого -- смарт-контракты на блокчейне, а домены -- это NFT (TEP-62)"
+        },
+        {
+          "id": "c",
+          "text": "TON DNS использует IP-адреса вместо имён"
+        },
+        {
+          "id": "d",
+          "text": "TON DNS работает только внутри мессенджера Telegram"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "TON DNS полностью децентрализован: Root DNS Resolver -- контракт на masterchain (config param #4), .ton Collection -- NFT-коллекция (TEP-62), каждый домен -- NFT item с DNS-записями. Нет ICANN, нет серверов имён, нет WHOIS. Домены торгуются на NFT-маркетплейсах наравне с другими NFT.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m09-01-q2",
+      "type": "multiple-choice",
+      "question": "Из каких трёх уровней состоит архитектура TON DNS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DNS-сервер, кэш, клиент"
+        },
+        {
+          "id": "b",
+          "text": "Регистратор, реестр, резолвер"
+        },
+        {
+          "id": "c",
+          "text": "Root DNS Resolver (masterchain, config #4) -> .ton Collection (NFT Collection + DNS Resolver) -> Domain NFT (NFT Item с DNS-записями)"
+        },
+        {
+          "id": "d",
+          "text": "Primary DNS, Secondary DNS, Cache DNS"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Три уровня: (1) Root DNS Resolver -- единственный контракт на masterchain, перенаправляет к зонам (.ton, .t.me), (2) .ton Collection -- NFT-коллекция и DNS-резолвер, находит домен по index = sha256(name), (3) Domain NFT -- конкретный домен как NFT item (TEP-62) с DNS-записями: wallet address, ADNL address, Storage Bag ID, next resolver (субдомены).",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m09-01-q3",
+      "type": "multiple-choice",
+      "question": "Как TON DNS резолвер находит контракт домена 'alice.ton'?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Перебирает все зарегистрированные домены последовательно"
+        },
+        {
+          "id": "b",
+          "text": "Использует DHT для поиска в P2P-сети"
+        },
+        {
+          "id": "c",
+          "text": "Запрашивает внешний API с DNS-записями"
+        },
+        {
+          "id": "d",
+          "text": "Вычисляет index = sha256('alice') и по этому индексу определяет адрес NFT item -- детерминистический поиск без перебора"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": ".ton Collection (NFT Collection) использует детерминистический индекс: index = sha256('alice'). По этому индексу вычисляется адрес NFT item через стандартную формулу state_init (код + данные). Нет перебора, нет внешних API -- чистая on-chain математика. Это следует стандарту TEP-62 для NFT Collections.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m09-01-q4",
+      "type": "multiple-choice",
+      "question": "Какие DNS-записи может хранить Domain NFT в TON DNS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wallet address (для переводов по имени), ADNL address (для TON Sites/Proxy), Storage Bag ID (для файлов), next resolver (для субдоменов)"
+        },
+        {
+          "id": "b",
+          "text": "Только IP-адрес, как в традиционном DNS"
+        },
+        {
+          "id": "c",
+          "text": "Только wallet address"
+        },
+        {
+          "id": "d",
+          "text": "MX, CNAME, A-записи как в обычном DNS"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Domain NFT хранит записи, специфичные для экосистемы TON: (1) wallet address -- для переводов TON по имени (alice.ton), (2) ADNL address -- для доступа к TON Sites через TON Proxy, (3) Storage Bag ID -- для связи с файлами в TON Storage, (4) next resolver -- для делегирования субдоменов (mail.alice.ton) отдельному резолверу.",
+      "bloomLevel": "applied"
+    }
+  ]
+}

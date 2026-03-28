@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/06-bot-integration",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-06",
+    "description": "Use IDs: ton-m08-06-q1, ton-m08-06-q2, ... for MC/TF; ton-m08-06-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-06-q1",
+      "type": "multiple-choice",
+      "question": "Какую роль играет бот Telegram по отношению к Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Бот -- опциональный компонент, Mini App может работать без него"
+        },
+        {
+          "id": "b",
+          "text": "Бот и Mini App -- одно и то же приложение"
+        },
+        {
+          "id": "c",
+          "text": "Бот только отображает кнопку запуска Mini App"
+        },
+        {
+          "id": "d",
+          "text": "Бот -- обязательная серверная сторона: регистрируется через BotFather, принимает данные, валидирует initData через HMAC-SHA256, обрабатывает платежи, отправляет уведомления"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Каждое Mini App привязано к боту Telegram. Бот выполняет роль бэкенда: (1) регистрация URL через BotFather, (2) валидация initData через HMAC-SHA256 с токеном бота (подтверждение подлинности запуска), (3) обработка платежей (sendInvoice, pre_checkout_query), (4) уведомления через Bot API. Mini App не может существовать без бота.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-06-q2",
+      "type": "multiple-choice",
+      "question": "Как валидируется initData на бэкенде для подтверждения подлинности запуска Mini App?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Вычисляется HMAC-SHA256 от отсортированных полей initData с ключом, производным от токена бота; результат сравнивается с полем hash"
+        },
+        {
+          "id": "b",
+          "text": "Сравнивается с предыдущим сохранённым initData"
+        },
+        {
+          "id": "c",
+          "text": "initData отправляется в Telegram API для проверки"
+        },
+        {
+          "id": "d",
+          "text": "Проверяется подпись Ed25519 от кошелька пользователя"
+        }
+      ],
+      "correctAnswer": "a",
+      "explanation": "Валидация initData: (1) извлечь все поля кроме hash, (2) отсортировать по ключу, (3) объединить в строку формата key=value через \\n, (4) вычислить secret_key = HMAC-SHA256('WebAppData', bot_token), (5) вычислить hash = HMAC-SHA256(secret_key, data_check_string), (6) сравнить с полем hash из initData. Совпадение подтверждает, что запуск произошёл из Telegram.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m08-06-q3",
+      "type": "multiple-choice",
+      "question": "Что такое start_param в контексте Direct Link запуска Mini App и как он используется?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Токен авторизации для API-запросов"
+        },
+        {
+          "id": "b",
+          "text": "Параметр в URL t.me/bot/app?startapp=value, передаваемый в initData для deep linking -- открытие конкретного экрана или контента Mini App"
+        },
+        {
+          "id": "c",
+          "text": "Версия Mini App для обновления"
+        },
+        {
+          "id": "d",
+          "text": "ID чата, в котором запущено Mini App"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "start_param -- параметр deep linking. Ссылка t.me/bot/app?startapp=product_123 передаёт 'product_123' в initData как start_param. Mini App может использовать его для открытия конкретного товара, экрана или применения реферального кода. Доступен только при запуске через Direct Link.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-06-q4",
+      "type": "multiple-choice",
+      "question": "Какие три способа запуска Mini App предоставляют контекст chat_type и chat_instance в initData?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Все четыре способа запуска"
+        },
+        {
+          "id": "b",
+          "text": "Только menu button"
+        },
+        {
+          "id": "c",
+          "text": "Menu button, inline button и keyboard button -- запуск из контекста чата; Direct Link не предоставляет chat-контекст"
+        },
+        {
+          "id": "d",
+          "text": "Ни один -- chat-контекст недоступен в Mini App"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "Menu button, inline button и keyboard button запускают Mini App из чата с ботом, поэтому initData содержит chat_type ('sender', 'private', 'group', 'supergroup') и chat_instance (уникальный ID чата). Direct Link (t.me/bot/app) запускает Mini App вне контекста конкретного чата, поэтому chat-данные недоступны, но доступен start_param.",
+      "bloomLevel": "analytical"
+    }
+  ]
+}
