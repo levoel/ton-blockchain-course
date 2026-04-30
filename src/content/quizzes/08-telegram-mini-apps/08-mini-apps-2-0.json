@@ -108,7 +108,7 @@
       ],
       "correctAnswer": "b",
       "explanation": "На момент релиза Bot API 8.0 (ноябрь 2024) единственное допустимое значение subscription_period -- 2592000 секунд (30 × 24 × 60 × 60 = 30 дней), то есть месячная подписка. Telegram автоматически списывает указанное количество Stars каждые 30 дней, продлевая подписку. Подписки на цифровые товары внутри Telegram должны идти только через Stars (XTR) -- это требование App Store / Play Store.",
-      "bloomLevel": "factual"
+      "bloomLevel": "conceptual"
     }
   ]
 }
