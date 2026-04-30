@@ -67,6 +67,12 @@
     "smart-contracts",
     "tvm"
   ],
+  "prerequisites": {
+    "courses": [
+      {"slug": "crypto-fundamentals", "level": "required"}
+    ],
+    "external": ["модули Bitcoin и Ethereum из crypto-fundamentals — минимум"]
+  },
   "estimatedHours": 60,
   "pricing": {
     "type": "free"
