@@ -173,6 +173,15 @@ uri: "https://example.com/token-metadata.json"
 3. Не верифицируют, что Jetton Wallet действительно принадлежит заявленному Jetton Master, что позволяет фишинговым токенам подделывать метаданные.
 4. Забывают, что total_supply в Jetton Master обновляется асинхронно: в момент чтения он может не отражать все pending-операции mint/burn.
 
+Jetton -- частный случай более широкого паттерна "system design токена": от выбора структуры (один master + N wallet vs альтернативы) до экономики и upgrade-стратегии. Системный взгляд на проектирование токенов на TON есть в курсе по System Design.
+
+<CrossCourseRef
+  courseId="sd-ton-developer"
+  lessonSlug="08-token-design/01-token-system-design"
+  label="System Design: проектирование токена на TON"
+  preview="Архитектура Jetton-подобных систем, экономика токена, upgrade-паттерны и trade-offs"
+/>
+
 ---
 
 <KnowledgeCheck

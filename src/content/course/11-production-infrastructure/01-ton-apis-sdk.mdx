@@ -290,6 +290,15 @@ async function fetchWithRetry(url: string, maxRetries = 3): Promise<Response> {
 3. Путают TonCenter API v2 и v3: они имеют разные эндпоинты, форматы ответов и возможности.
 4. Не кешируют результаты get-методов: одни и те же данные запрашиваются повторно при каждом рендере, быстро исчерпывая лимиты.
 
+Знание API-провайдеров -- лишь стартовая точка. Production-инфраструктура TON-приложения требует решений по мониторингу, инцидент-менеджменту, capacity planning, фолбэкам между провайдерами и графам деплоя. Эти вопросы разобраны в курсе по System Design TON.
+
+<CrossCourseRef
+  courseId="sd-ton-developer"
+  lessonSlug="12-production-ops/01-production-operations"
+  label="System Design: production operations"
+  preview="Мониторинг, инцидент-менеджмент, capacity planning, фолбэки между провайдерами и стратегии деплоя для TON-сервисов"
+/>
+
 ---
 
 <KnowledgeCheck

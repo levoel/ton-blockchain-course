@@ -157,6 +157,15 @@ Mini App работает только внутри контролируемог
 3. Забывают вызвать Telegram.WebApp.ready() при загрузке: без этого Telegram не скроет загрузочный экран.
 4. Не валидируют initData на сервере: данные инициализации можно подделать на клиенте, что открывает возможности для атак.
 
+После понимания технической архитектуры Mini App возникает вопрос системного дизайна: как разделить логику между ботом, бэкендом и контрактом, как продумать платежи (Stars, TON, Jetton), retention-петли и многошаговые сценарии. Это уровень System Design Mini Apps.
+
+<CrossCourseRef
+  courseId="sd-ton-developer"
+  lessonSlug="09-mini-apps/01-mini-apps-architecture"
+  label="System Design: архитектура Mini Apps"
+  preview="Разделение ответственности между ботом, бэкендом и контрактом; платежи Stars/TON/Jetton; retention и многошаговые сценарии"
+/>
+
 ---
 
 <KnowledgeCheck

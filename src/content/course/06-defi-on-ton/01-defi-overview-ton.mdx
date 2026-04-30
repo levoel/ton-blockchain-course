@@ -123,6 +123,15 @@ User -> msg1 -> DEX Router -> msg2 -> Pool -> msg3 -> Jetton Wallet -> ...
 3. Игнорируют TVL и ликвидность конкретных пулов перед интеграцией: низкая ликвидность ведёт к высокому slippage.
 4. Не закладывают обработку проскальзывания (slippage protection): без min_amount_out пользователь может получить значительно меньше ожидаемого.
 
+После обзора протоколов остаётся вопрос архитектуры: как именно проектировать AMM, оракулы и lending под TON. Системный разбор design-решений (split per pool vs single pool, push vs pull oracles, обработка частичных сбоев в цепочке сообщений) -- в System Design TON.
+
+<CrossCourseRef
+  courseId="sd-ton-developer"
+  lessonSlug="07-defi-design/01-defi-overview"
+  label="System Design: DeFi-архитектура на TON"
+  preview="AMM, оракулы, lending под асинхронные сообщения и actor-model TON"
+/>
+
 ---
 
 <KnowledgeCheck
