@@ -1,0 +1,114 @@
+{
+  "lessonSlug": "08-telegram-mini-apps/08-mini-apps-2-0",
+  "moduleId": "08-telegram-mini-apps",
+  "_meta": {
+    "idPrefix": "tonbc-ton-m08-08",
+    "description": "Use IDs: ton-m08-08-q1, ton-m08-08-q2, ... for MC/TF; ton-m08-08-code-1 for code challenges"
+  },
+  "questions": [
+    {
+      "id": "tonbc-ton-m08-08-q1",
+      "type": "multiple-choice",
+      "question": "Зачем перед вызовом WebApp.requestFullscreen() обязательно использовать WebApp.isVersionAtLeast('8.0')?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Это требование Apple App Store -- без проверки версии Mini App не пройдёт ревью"
+        },
+        {
+          "id": "b",
+          "text": "isVersionAtLeast обновляет WebApp до новой версии"
+        },
+        {
+          "id": "c",
+          "text": "requestFullscreen появился только в Bot API 8.0; на старых клиентах метод отсутствует или игнорируется -- isVersionAtLeast делает feature detection и позволяет сделать graceful fallback на expand()"
+        },
+        {
+          "id": "d",
+          "text": "isVersionAtLeast включает full-screen режим автоматически"
+        }
+      ],
+      "correctAnswer": "c",
+      "explanation": "requestFullscreen, exitFullscreen, isFullscreen и связанные с ними события появились в Mini Apps 2.0 (Bot API 8.0, ноябрь 2024). На клиентах Telegram с более старой версией метод либо отсутствует на объекте WebApp (вызов бросит TypeError), либо игнорируется. isVersionAtLeast позволяет проверить поддержку и предложить fallback -- например, классический WebApp.expand().",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-08-q2",
+      "type": "multiple-choice",
+      "question": "Чем SecureStorage (Bot API 9.0) принципиально отличается от CloudStorage и почему приватный ключ TON-кошелька следует хранить именно в SecureStorage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SecureStorage поддерживает больше ключей, чем CloudStorage"
+        },
+        {
+          "id": "b",
+          "text": "CloudStorage синхронизирует данные через серверы Telegram (1024 ключа × 4 КБ); SecureStorage хранит данные локально в системном Keychain (iOS) или Keystore (Android), значения зашифрованы средствами ОС, лимит 10 ключей -- это единственное встроенное API, дающее гарантию что секрет не покинет устройство"
+        },
+        {
+          "id": "c",
+          "text": "SecureStorage работает быстрее, но менее надёжно"
+        },
+        {
+          "id": "d",
+          "text": "SecureStorage и CloudStorage функционально эквивалентны, разница только в названии"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "CloudStorage передаёт данные через серверы Telegram для синхронизации между устройствами; шифрование обеспечивается Telegram, лимит 1024 ключа по 4 КБ. SecureStorage добавлен в Bot API 9.0 и использует системный безопасный стор (iOS Keychain / Android Keystore) -- значения зашифрованы средствами ОС, недоступны другим приложениям, не уходят на сервер; лимит 10 ключей. Приватный ключ кошелька -- это секрет, который никогда не должен покидать устройство пользователя.",
+      "bloomLevel": "analytical"
+    },
+    {
+      "id": "tonbc-ton-m08-08-q3",
+      "type": "multiple-choice",
+      "question": "Какой правильный порядок шагов корректного flow биометрической авторизации через BiometricManager?",
+      "options": [
+        {
+          "id": "a",
+          "text": "BiometricManager.authenticate -> BiometricManager.init -> BiometricManager.requestAccess"
+        },
+        {
+          "id": "b",
+          "text": "BiometricManager.requestAccess -> BiometricManager.authenticate (init не нужен)"
+        },
+        {
+          "id": "c",
+          "text": "BiometricManager.init({reason}) -> BiometricManager.authenticate -- requestAccess вызывается автоматически"
+        },
+        {
+          "id": "d",
+          "text": "BiometricManager.init(callback) -> BiometricManager.requestAccess({reason}, cb) (один раз) -> BiometricManager.authenticate({reason}, cb) (на каждое чувствительное действие)"
+        }
+      ],
+      "correctAnswer": "d",
+      "explanation": "Порядок: (1) init(callback) узнаёт, поддерживается ли биометрия и какого типа -- isInited станет true; (2) requestAccess({reason}, cb) один раз спрашивает разрешение использовать биометрию (Telegram показывает системный диалог); (3) authenticate({reason}, cb) запрашивает подтверждение для каждого чувствительного действия (платёж, разблокировка кошелька). Без init isInited останется false и authenticate провалится; без requestAccess нет разрешения.",
+      "bloomLevel": "applied"
+    },
+    {
+      "id": "tonbc-ton-m08-08-q4",
+      "type": "multiple-choice",
+      "question": "Какое значение subscription_period допустимо в createInvoiceLink для Star Subscriptions в Bot API 8.0?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Любое значение в секундах от 60 (1 минута) до 31536000 (1 год)"
+        },
+        {
+          "id": "b",
+          "text": "Только 2592000 секунд (30 дней) -- единственный поддерживаемый период подписки на момент Bot API 8.0"
+        },
+        {
+          "id": "c",
+          "text": "604800 (неделя) или 2592000 (месяц)"
+        },
+        {
+          "id": "d",
+          "text": "Период задаётся в днях, не в секундах -- допустимо 7, 30 или 365"
+        }
+      ],
+      "correctAnswer": "b",
+      "explanation": "На момент релиза Bot API 8.0 (ноябрь 2024) единственное допустимое значение subscription_period -- 2592000 секунд (30 × 24 × 60 × 60 = 30 дней), то есть месячная подписка. Telegram автоматически списывает указанное количество Stars каждые 30 дней, продлевая подписку. Подписки на цифровые товары внутри Telegram должны идти только через Stars (XTR) -- это требование App Store / Play Store.",
+      "bloomLevel": "factual"
+    }
+  ]
+}
