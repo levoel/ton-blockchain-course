@@ -113,6 +113,102 @@ jetton_wallet_address = hash(
 
 ---
 
+## TEP-89: Discoverable Jettons Wallets
+
+Детерминистическая формула адреса Jetton Wallet элегантна, но создаёт проблему интеграции: чтобы вычислить адрес, dApp должен знать **точный код Jetton Wallet** мастер-контракта (он может отличаться от референсной реализации) и формат init-данных. Любое расхождение версий -- и адрес получится "не тот", сообщения уйдут в пустоту.
+
+**TEP-89 (Discoverable Jettons Wallets)** -- расширение TEP-74, которое решает проблему стандартизованным **on-chain RPC**: вместо ручного вычисления dApp просто **спрашивает** Jetton Master о адресе кошелька конкретного владельца.
+
+### Протокол: provide / take
+
+TEP-89 определяет два opcode-сообщения:
+
+| Opcode | Имя | Направление | Назначение |
+|--------|-----|-------------|------------|
+| `0x2c76b973` | `provide_wallet_address` | dApp -> Jetton Master | "Дай адрес Jetton Wallet для этого владельца" |
+| `0xd1735400` | `take_wallet_address` | Jetton Master -> dApp | "Вот адрес Jetton Wallet" (ответ) |
+
+Поток выглядит так:
+
+```
+dApp (контракт) -> Jetton Master:
+  op: 0x2c76b973 (provide_wallet_address)
+  query_id: uint64
+  owner_address: Address
+  include_address: Bool   // включать ли owner_address в ответ?
+
+Jetton Master -> dApp:
+  op: 0xd1735400 (take_wallet_address)
+  query_id: uint64
+  jetton_wallet_address: Address
+  owner_address: Address?  // если include_address = true
+```
+
+### Зачем это нужно
+
+Без TEP-89 dApp обязан **сам реализовать вычисление адреса**: хранить копию `jetton_wallet_code`, корректно собирать init-Cell, вызывать `contractAddress()`. Это:
+
+- Хрупко: при апгрейде кошелька (изменение кода) формула ломается.
+- Сложно для on-chain интеграции: смарт-контракту неудобно тащить с собой код всех Jetton Wallet, с которыми он работает.
+- Несовместимо с кастомными мастерами, у которых нестандартный init.
+
+С TEP-89 dApp **передаёт ответственность** мастеру: тот знает свой код и сам вычисляет адрес. Это особенно важно для on-chain DEX, multisig и эскроу-контрактов, которые принимают произвольные Jetton.
+
+<Callout type="note">
+**TEP-89 vs off-chain SDK**
+
+Off-chain SDK (например, `@ton/ton`, `tonweb`) обычно вычисляют адрес локально по жёстко зашитому коду референсного Jetton Wallet. Это работает для стандартных Jetton, но для on-chain контракта (где нет JS-runtime) TEP-89 -- единственный способ получить адрес безопасно.
+</Callout>
+
+### Реализация в Tact
+
+Стандартный trait `Jetton` в `@stdlib/jetton` уже включает обработчик `provide_wallet_address`. Минимальный пример обработки на стороне Master:
+
+```tact
+message(0x2c76b973) ProvideWalletAddress {
+    queryId: Int as uint64;
+    ownerAddress: Address;
+    includeAddress: Bool;
+}
+
+message(0xd1735400) TakeWalletAddress {
+    queryId: Int as uint64;
+    walletAddress: Address;
+    ownerAddress: Slice as remaining;  // either<None, Address>
+}
+
+contract MyJettonMaster {
+    // ... остальные поля и receivers
+
+    receive(msg: ProvideWalletAddress) {
+        let walletInit: StateInit = initOf MyJettonWallet(msg.ownerAddress, myAddress());
+        let walletAddress: Address = contractAddress(walletInit);
+
+        let ownerSlice: Builder = beginCell();
+        if (msg.includeAddress) {
+            ownerSlice = ownerSlice.storeUint(0x400, 11).storeAddress(msg.ownerAddress);
+        } else {
+            ownerSlice = ownerSlice.storeUint(0, 2);  // None tag
+        }
+
+        send(SendParameters{
+            to: sender(),
+            value: 0,
+            mode: SendRemainingValue,
+            body: TakeWalletAddress{
+                queryId: msg.queryId,
+                walletAddress: walletAddress,
+                ownerAddress: ownerSlice.endCell().asSlice(),
+            }.toCell(),
+        });
+    }
+}
+```
+
+DEX, агрегаторы и payment-процессоры **обязаны** реализовывать TEP-89 -- иначе их Jetton не получится использовать в on-chain интеграциях. При написании собственного Jetton Master добавляйте этот receiver сразу.
+
+---
+
 ## Metadata по стандарту TEP-64
 
 Jetton Master хранит метаданные токена в формате TEP-64. Существуют два подхода:
