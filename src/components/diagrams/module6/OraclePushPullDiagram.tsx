@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * OraclePushPullDiagram - Push vs Pull oracle models
  */
@@ -12,8 +13,8 @@ export function OraclePushPullDiagram() {
   return (
     <DiagramContainer title="Push-модель vs Pull-модель оракулов" color="blue">
       <FlowRow gap={32} align="start">
-        <FlowColumn gap={10} style={{ flex: 1 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'rgba(96, 165, 250, 0.9)', textAlign: 'center' }}>
+        <FlowColumn gap={10} style={{ flex: '1' }}>
+          <div style={{ 'font-size': '12px', 'font-weight': '600', color: 'rgba(96, 165, 250, 0.9)', 'text-align': 'center' }}>
             Push-модель (Chainlink-стиль)
           </div>
           <FlowNode variant="monitoring" size="sm">Oracle Nodes</FlowNode>
@@ -21,8 +22,8 @@ export function OraclePushPullDiagram() {
           <FlowNode variant="service" size="sm">On-chain Contract</FlowNode>
         </FlowColumn>
 
-        <FlowColumn gap={10} style={{ flex: 1 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'rgba(52, 211, 153, 0.9)', textAlign: 'center' }}>
+        <FlowColumn gap={10} style={{ flex: '1' }}>
+          <div style={{ 'font-size': '12px', 'font-weight': '600', color: 'rgba(52, 211, 153, 0.9)', 'text-align': 'center' }}>
             Pull-модель (RedStone/Pyth)
           </div>
           <FlowNode variant="monitoring" size="sm">Oracle Nodes</FlowNode>

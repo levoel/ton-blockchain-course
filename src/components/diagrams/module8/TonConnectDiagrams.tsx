@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * TonConnectExternalDiagram - External wallet connection flow via bridge
  */
@@ -22,22 +23,22 @@ export function TonConnectExternalDiagram() {
           { from: 0, label: 'SSE subscribe', dir: 'right' as const },
           { from: 2, label: 'scan + connect', dir: 'left' as const },
           { from: 1, label: 'encrypted response', dir: 'left' as const },
-        ].map((step, i) => (
-          <div key={i} style={{
-            fontSize: 11,
+        ].map((step) => (
+          <div style={{
+            'font-size': '11px',
             color: 'rgba(255,255,255,0.6)',
-            fontFamily: 'monospace',
-            textAlign: 'center',
+            'font-family': 'monospace',
+            'text-align': 'center',
             padding: '4px 0',
           }}>
             {step.label}
           </div>
         ))}
         <div style={{
-          textAlign: 'center',
-          fontSize: 11,
+          'text-align': 'center',
+          'font-size': '11px',
           color: 'rgba(52, 211, 153, 0.8)',
-          fontWeight: 600,
+          'font-weight': '600',
           padding: '8px 0',
         }}>
           Сессия установлена
@@ -58,15 +59,15 @@ export function TonConnectEmbeddedDiagram() {
         <FlowNode variant="app" size="md">Mini App (в WebView)</FlowNode>
         <Arrow direction="down" label="window.tonconnect.send(request)" />
         <FlowNode variant="security" size="md">
-          <div style={{ fontWeight: 600 }}>Встроенный кошелёк Telegram</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>(в том же клиенте)</div>
+          <div style={{ 'font-weight': '600' }}>Встроенный кошелёк Telegram</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>(в том же клиенте)</div>
         </FlowNode>
         <Arrow direction="up" label="response" />
         <div style={{
-          textAlign: 'center',
-          fontSize: 11,
+          'text-align': 'center',
+          'font-size': '11px',
           color: 'rgba(52, 211, 153, 0.8)',
-          fontWeight: 600,
+          'font-weight': '600',
         }}>
           Нет сети, нет QR, нет bridge
         </div>

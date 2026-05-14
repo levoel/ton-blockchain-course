@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * JettonFlowDiagram - Interactive Jetton 2.0 architecture visualization
  *
@@ -10,10 +11,9 @@
  * Follows MessageRoutingDiagram.tsx pattern exactly.
  */
 
-import { useState } from 'react';
+import { createSignal, type JSX } from 'solid-js';
 import { DiagramContainer } from '@primitives/DiagramContainer';
 import { DiagramTooltip } from '@primitives/Tooltip';
-import { FlowNode } from '@primitives/FlowNode';
 import { Arrow } from '@primitives/Arrow';
 import { DataBox } from '@primitives/DataBox';
 import { colors, glassStyle } from '@primitives/shared';
@@ -120,24 +120,24 @@ const VIEW_LABELS: Record<ViewMode, string> = {
 };
 
 export function JettonFlowDiagram() {
-  const [view, setView] = useState<ViewMode>('architecture');
-  const [step, setStep] = useState(0);
+  const [view, setView] = createSignal<ViewMode>('architecture');
+  const [step, setStep] = createSignal(0);
 
-  const steps = view === 'transfer' ? TRANSFER_STEPS : MINT_STEPS;
-  const current = steps[step];
+  const steps = () => (view() === 'transfer' ? TRANSFER_STEPS : MINT_STEPS);
+  const current = () => steps()[step()];
 
   const handleViewChange = (newView: ViewMode) => {
     setView(newView);
     setStep(0);
   };
 
-  const contractStyle = (index: number): React.CSSProperties => {
-    if (view === 'architecture') {
+  const contractStyle = (index: number): JSX.CSSProperties => {
+    if (view() === 'architecture') {
       return {
         ...glassStyle,
         padding: '16px 20px',
-        textAlign: 'center' as const,
-        minWidth: '120px',
+        'text-align': 'center',
+        'min-width': '120px',
         flex: '1 1 0',
         border: `1px solid ${colors.border}`,
         background: 'rgba(255, 255, 255, 0.03)',
@@ -145,15 +145,15 @@ export function JettonFlowDiagram() {
       };
     }
 
-    const isFrom = current?.from === index;
-    const isTo = current?.to === index;
+    const isFrom = current()?.from === index;
+    const isTo = current()?.to === index;
     const isActive = isFrom || isTo;
 
     return {
       ...glassStyle,
       padding: '16px 20px',
-      textAlign: 'center' as const,
-      minWidth: '120px',
+      'text-align': 'center',
+      'min-width': '120px',
       flex: '1 1 0',
       border: `1px solid ${isActive ? colors.warning + '80' : colors.border}`,
       background: isActive ? `${colors.warning}15` : 'rgba(255, 255, 255, 0.03)',
@@ -162,13 +162,13 @@ export function JettonFlowDiagram() {
   };
 
   const getArrowOpacity = (arrowIndex: number): number => {
-    if (arrowIndex === step) return 1;
-    if (arrowIndex < step) return 0.3;
+    if (arrowIndex === step()) return 1;
+    if (arrowIndex < step()) return 0.3;
     return 0.1;
   };
 
   const getFromLabel = (from: number): string => {
-    if (from === -1) return view === 'mint' ? 'Owner' : 'User A';
+    if (from === -1) return view() === 'mint' ? 'Owner' : 'User A';
     if (from === -2) return 'User B';
     return CONTRACTS[from]?.name ?? '';
   };
@@ -181,22 +181,21 @@ export function JettonFlowDiagram() {
 
   return (
     <DiagramContainer title="Jetton 2.0: шардированная архитектура токенов" color="blue">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '16px' }}>
         {/* View selector tabs */}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: '8px', 'justify-content': 'center' }}>
           {(Object.keys(VIEW_LABELS) as ViewMode[]).map((v) => (
             <button
-              key={v}
               onClick={() => handleViewChange(v)}
               style={{
                 ...glassStyle,
                 padding: '8px 20px',
                 cursor: 'pointer',
-                fontSize: 13,
-                fontWeight: v === view ? 600 : 400,
-                color: v === view ? colors.text : colors.textMuted,
-                border: `1px solid ${v === view ? colors.accent + '80' : colors.border}`,
-                background: v === view ? `${colors.accent}15` : 'rgba(255, 255, 255, 0.02)',
+                'font-size': '13px',
+                'font-weight': v === view() ? '600' : '400',
+                color: v === view() ? colors.text : colors.textMuted,
+                border: `1px solid ${v === view() ? colors.accent + '80' : colors.border}`,
+                background: v === view() ? `${colors.accent}15` : 'rgba(255, 255, 255, 0.02)',
                 transition: 'all 300ms ease',
               }}
             >
@@ -206,14 +205,14 @@ export function JettonFlowDiagram() {
         </div>
 
         {/* Contract nodes */}
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: '12px', 'flex-wrap': 'wrap', 'justify-content': 'center' }}>
           {CONTRACTS.map((contract, i) => (
-            <DiagramTooltip key={contract.name} content={contract.role}>
+            <DiagramTooltip content={contract.role}>
               <div style={contractStyle(i)}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: colors.text }}>
+                <div style={{ 'font-size': '13px', 'font-weight': '600', color: colors.text }}>
                   {contract.name}
                 </div>
-                <div style={{ fontSize: 10, color: colors.textMuted, marginTop: 4 }}>
+                <div style={{ 'font-size': '10px', color: colors.textMuted, 'margin-top': '4px' }}>
                   {i === 0 ? 'Мастер' : `Шардчейн ${i === 1 ? 'A' : 'B'}`}
                 </div>
               </div>
@@ -222,38 +221,38 @@ export function JettonFlowDiagram() {
         </div>
 
         {/* Architecture view: static data boxes */}
-        {view === 'architecture' && (
+        {view() === 'architecture' && (
           <>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', flex: '1 1 0' }}>
+            <div style={{ display: 'flex', gap: '12px', 'flex-wrap': 'wrap', 'justify-content': 'center' }}>
+              <div style={{ display: 'flex', 'flex-direction': 'column', gap: '8px', 'align-items': 'center', flex: '1 1 0' }}>
                 <DataBox label="Total Supply" value="1,000,000" />
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', flex: '1 1 0' }}>
+              <div style={{ display: 'flex', 'flex-direction': 'column', gap: '8px', 'align-items': 'center', flex: '1 1 0' }}>
                 <DataBox label="Balance A" value="600,000" />
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', flex: '1 1 0' }}>
+              <div style={{ display: 'flex', 'flex-direction': 'column', gap: '8px', 'align-items': 'center', flex: '1 1 0' }}>
                 <DataBox label="Balance B" value="400,000" />
               </div>
             </div>
 
             {/* Architecture arrows showing relationships */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', 'flex-direction': 'column', gap: '8px' }}>
               <div style={{
                 ...glassStyle,
                 padding: '10px 14px',
                 display: 'flex',
-                alignItems: 'center',
-                gap: 10,
+                'align-items': 'center',
+                gap: '10px',
                 border: `1px solid ${colors.border}`,
               }}>
-                <div style={{ fontSize: 11, color: colors.textMuted, minWidth: 100 }}>
+                <div style={{ 'font-size': '11px', color: colors.textMuted, 'min-width': '100px' }}>
                   Jetton Master
                 </div>
                 <Arrow direction="right" />
-                <div style={{ fontSize: 11, color: colors.textMuted, minWidth: 100 }}>
+                <div style={{ 'font-size': '11px', color: colors.textMuted, 'min-width': '100px' }}>
                   Jetton Wallet A
                 </div>
-                <div style={{ fontSize: 11, fontFamily: 'monospace', color: colors.textMuted, flex: 1 }}>
+                <div style={{ 'font-size': '11px', 'font-family': 'monospace', color: colors.textMuted, flex: '1' }}>
                   deploys / manages
                 </div>
               </div>
@@ -261,18 +260,18 @@ export function JettonFlowDiagram() {
                 ...glassStyle,
                 padding: '10px 14px',
                 display: 'flex',
-                alignItems: 'center',
-                gap: 10,
+                'align-items': 'center',
+                gap: '10px',
                 border: `1px solid ${colors.border}`,
               }}>
-                <div style={{ fontSize: 11, color: colors.textMuted, minWidth: 100 }}>
+                <div style={{ 'font-size': '11px', color: colors.textMuted, 'min-width': '100px' }}>
                   Jetton Master
                 </div>
                 <Arrow direction="right" />
-                <div style={{ fontSize: 11, color: colors.textMuted, minWidth: 100 }}>
+                <div style={{ 'font-size': '11px', color: colors.textMuted, 'min-width': '100px' }}>
                   Jetton Wallet B
                 </div>
-                <div style={{ fontSize: 11, fontFamily: 'monospace', color: colors.textMuted, flex: 1 }}>
+                <div style={{ 'font-size': '11px', 'font-family': 'monospace', color: colors.textMuted, flex: '1' }}>
                   deploys / manages
                 </div>
               </div>
@@ -280,10 +279,10 @@ export function JettonFlowDiagram() {
 
             {/* Key insight */}
             <div style={{
-              fontSize: 11,
+              'font-size': '11px',
               color: colors.accent,
-              textAlign: 'center',
-              lineHeight: 1.5,
+              'text-align': 'center',
+              'line-height': '1.5',
               padding: '8px 12px',
               ...glassStyle,
               border: `1px solid ${colors.accent}20`,
@@ -296,57 +295,56 @@ export function JettonFlowDiagram() {
         )}
 
         {/* Transfer / Mint step views */}
-        {view !== 'architecture' && current && (
+        {view() !== 'architecture' && current() && (
           <>
             {/* Message flow arrows */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {steps.map((s, i) => (
+            <div style={{ display: 'flex', 'flex-direction': 'column', gap: '8px' }}>
+              {steps().map((s, i) => (
                 <div
-                  key={s.id}
                   style={{
                     ...glassStyle,
                     padding: '10px 14px',
                     display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
+                    'align-items': 'center',
+                    gap: '10px',
                     opacity: getArrowOpacity(i),
-                    border: `1px solid ${i === step ? colors.warning + '60' : colors.border}`,
-                    background: i === step ? `${colors.warning}10` : 'rgba(255, 255, 255, 0.02)',
+                    border: `1px solid ${i === step() ? colors.warning + '60' : colors.border}`,
+                    background: i === step() ? `${colors.warning}10` : 'rgba(255, 255, 255, 0.02)',
                     transition: 'all 300ms ease',
                   }}
                 >
                   <div style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: i === step ? colors.warning : colors.textMuted,
-                    minWidth: 20,
+                    'font-size': '11px',
+                    'font-weight': '700',
+                    color: i === step() ? colors.warning : colors.textMuted,
+                    'min-width': '20px',
                   }}>
                     {s.id}
                   </div>
                   <div style={{
-                    fontSize: 11,
+                    'font-size': '11px',
                     color: colors.textMuted,
-                    minWidth: 80,
+                    'min-width': '80px',
                   }}>
                     {getFromLabel(s.from)}
                   </div>
                   <Arrow
                     direction="right"
-                    style={{ opacity: i === step ? 1 : 0.4 }}
-                    color={i === step ? colors.warning : undefined}
+                    style={{ opacity: i === step() ? 1 : 0.4 }}
+                    color={i === step() ? colors.warning : undefined}
                   />
                   <div style={{
-                    fontSize: 11,
+                    'font-size': '11px',
                     color: colors.textMuted,
-                    minWidth: 80,
+                    'min-width': '80px',
                   }}>
                     {getToLabel(s.to)}
                   </div>
                   <div style={{
-                    fontSize: 11,
-                    fontFamily: 'monospace',
-                    color: i === step ? colors.text : colors.textMuted,
-                    flex: 1,
+                    'font-size': '11px',
+                    'font-family': 'monospace',
+                    color: i === step() ? colors.text : colors.textMuted,
+                    flex: '1',
                   }}>
                     {s.label}
                   </div>
@@ -357,84 +355,84 @@ export function JettonFlowDiagram() {
             {/* Current step details */}
             <div style={{
               ...glassStyle,
-              padding: 14,
+              padding: '14px',
               border: `1px solid ${colors.warning}30`,
             }}>
               <div style={{
-                fontSize: 11,
+                'font-size': '11px',
                 color: colors.warning,
-                marginBottom: 8,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                fontWeight: 600,
+                'margin-bottom': '8px',
+                'text-transform': 'uppercase',
+                'letter-spacing': '0.05em',
+                'font-weight': '600',
               }}>
-                {view === 'transfer' ? 'Перевод' : 'Минтинг'} — Шаг {step + 1} / {steps.length}
+                {view() === 'transfer' ? 'Перевод' : 'Минтинг'} — Шаг {step() + 1} / {steps().length}
               </div>
-              <div style={{ fontSize: 13, color: colors.text, lineHeight: 1.6, marginBottom: 12 }}>
-                {current.description}
+              <div style={{ 'font-size': '13px', color: colors.text, 'line-height': '1.6', 'margin-bottom': '12px' }}>
+                {current().description}
               </div>
 
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
                 <DataBox
                   label="Тип сообщения"
-                  value={current.messageType}
+                  value={current().messageType}
                 />
                 <DataBox
                   label="Отправитель"
-                  value={getFromLabel(current.from)}
+                  value={getFromLabel(current().from)}
                 />
                 <DataBox
                   label="Получатель"
-                  value={getToLabel(current.to)}
+                  value={getToLabel(current().to)}
                 />
               </div>
             </div>
 
             {/* Key insight for transfer/mint */}
             <div style={{
-              fontSize: 11,
+              'font-size': '11px',
               color: colors.accent,
-              textAlign: 'center',
-              lineHeight: 1.5,
+              'text-align': 'center',
+              'line-height': '1.5',
               padding: '8px 12px',
               ...glassStyle,
               border: `1px solid ${colors.accent}20`,
             }}>
-              {view === 'transfer'
+              {view() === 'transfer'
                 ? 'Перевод Jetton — это 4 отдельных транзакции между разными контрактами в разных шардчейнах.'
                 : 'Минтинг создаёт новые токены через Jetton Master и пересылает их в Jetton Wallet получателя.'}
             </div>
 
             {/* Step controls */}
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', 'justify-content': 'center', 'align-items': 'center', gap: '12px' }}>
               <button
-                onClick={() => setStep(Math.max(0, step - 1))}
-                disabled={step === 0}
+                onClick={() => setStep(Math.max(0, step() - 1))}
+                disabled={step() === 0}
                 style={{
                   ...glassStyle,
                   padding: '8px 20px',
-                  cursor: step === 0 ? 'not-allowed' : 'pointer',
-                  fontSize: 13,
-                  color: step === 0 ? colors.textMuted : colors.text,
-                  opacity: step === 0 ? 0.5 : 1,
+                  cursor: step() === 0 ? 'not-allowed' : 'pointer',
+                  'font-size': '13px',
+                  color: step() === 0 ? colors.textMuted : colors.text,
+                  opacity: step() === 0 ? '0.5' : '1',
                   border: `1px solid ${colors.border}`,
                 }}
               >
                 Назад
               </button>
-              <span style={{ fontSize: 12, color: colors.textMuted, fontFamily: 'monospace' }}>
-                Шаг {step + 1} / {steps.length}
+              <span style={{ 'font-size': '12px', color: colors.textMuted, 'font-family': 'monospace' }}>
+                Шаг {step() + 1} / {steps().length}
               </span>
               <button
-                onClick={() => setStep(Math.min(steps.length - 1, step + 1))}
-                disabled={step === steps.length - 1}
+                onClick={() => setStep(Math.min(steps().length - 1, step() + 1))}
+                disabled={step() === steps().length - 1}
                 style={{
                   ...glassStyle,
                   padding: '8px 20px',
-                  cursor: step === steps.length - 1 ? 'not-allowed' : 'pointer',
-                  fontSize: 13,
-                  color: step === steps.length - 1 ? colors.textMuted : colors.text,
-                  opacity: step === steps.length - 1 ? 0.5 : 1,
+                  cursor: step() === steps().length - 1 ? 'not-allowed' : 'pointer',
+                  'font-size': '13px',
+                  color: step() === steps().length - 1 ? colors.textMuted : colors.text,
+                  opacity: step() === steps().length - 1 ? '0.5' : '1',
                   border: `1px solid ${colors.border}`,
                 }}
               >

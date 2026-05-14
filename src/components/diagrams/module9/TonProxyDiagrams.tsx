@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * TON Proxy / Sites / ADNL diagrams
  */
@@ -13,17 +14,17 @@ export function IpVsAdnlDiagram() {
     <DiagramContainer title="Традиционный интернет vs ADNL" color="blue">
       <FlowRow gap={24}>
         <FlowNode variant="app" size="lg">
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>Интернет</div>
-          <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>IP-адрес</div>
-          <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>185.86.x.x</div>
-          <div style={{ fontSize: 10, opacity: 0.5, marginTop: 4 }}>Виден всем</div>
+          <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>Интернет</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>IP-адрес</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>185.86.x.x</div>
+          <div style={{ 'font-size': '10px', opacity: '0.5', 'margin-top': '4px' }}>Виден всем</div>
         </FlowNode>
         <FlowNode variant="security" size="lg">
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>ADNL</div>
-          <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>ADNL-адрес</div>
-          <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>a7f3b2c1...</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>(256 бит)</div>
-          <div style={{ fontSize: 10, opacity: 0.5, marginTop: 4 }}>IP скрыт</div>
+          <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>ADNL</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>ADNL-адрес</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>a7f3b2c1...</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>(256 бит)</div>
+          <div style={{ 'font-size': '10px', opacity: '0.5', 'margin-top': '4px' }}>IP скрыт</div>
         </FlowNode>
       </FlowRow>
     </DiagramContainer>
@@ -43,10 +44,10 @@ export function ProtocolStackDiagram() {
     <DiagramContainer title="Стек протоколов TON" color="purple">
       <FlowColumn gap={4}>
         {layers.map((layer) => (
-          <FlowNode key={layer.name} variant={layer.variant} size="md" style={{ width: '100%', textAlign: 'left' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{layer.name}</span>
-              <span style={{ fontSize: 11, opacity: 0.6 }}>{layer.desc}</span>
+          <FlowNode variant={layer.variant} size="md" style={{ width: '100%', 'text-align': 'left' }}>
+            <div style={{ display: 'flex', 'justify-content': 'space-between' }}>
+              <span style={{ 'font-family': 'monospace', 'font-size': '12px' }}>{layer.name}</span>
+              <span style={{ 'font-size': '11px', opacity: '0.6' }}>{layer.desc}</span>
             </div>
           </FlowNode>
         ))}
@@ -60,20 +61,20 @@ export function TonProxyFlowDiagram() {
     <DiagramContainer title="Доступ к .ton сайту через TON Proxy" color="emerald">
       <FlowRow gap={12}>
         <FlowNode variant="app" size="sm">
-          <div style={{ fontWeight: 600, fontSize: 11 }}>Браузер</div>
-          <div style={{ fontSize: 10, opacity: 0.7 }}>пользователя</div>
+          <div style={{ 'font-weight': '600', 'font-size': '11px' }}>Браузер</div>
+          <div style={{ 'font-size': '10px', opacity: '0.7' }}>пользователя</div>
         </FlowNode>
         <Arrow direction="right" label="HTTP" />
         <FlowNode variant="connector" size="sm">
-          <div style={{ fontWeight: 600, fontSize: 11 }}>TON Proxy</div>
-          <div style={{ fontSize: 10, opacity: 0.7 }}>1. DNS .ton</div>
-          <div style={{ fontSize: 10, opacity: 0.7 }}>2. ADNL</div>
-          <div style={{ fontSize: 10, opacity: 0.7 }}>3. RLDP</div>
+          <div style={{ 'font-weight': '600', 'font-size': '11px' }}>TON Proxy</div>
+          <div style={{ 'font-size': '10px', opacity: '0.7' }}>1. DNS .ton</div>
+          <div style={{ 'font-size': '10px', opacity: '0.7' }}>2. ADNL</div>
+          <div style={{ 'font-size': '10px', opacity: '0.7' }}>3. RLDP</div>
         </FlowNode>
         <Arrow direction="right" label="ADNL" />
         <FlowNode variant="service" size="sm">
-          <div style={{ fontWeight: 600, fontSize: 11 }}>TON Site</div>
-          <div style={{ fontSize: 10, opacity: 0.7 }}>(ADNL-сервер)</div>
+          <div style={{ 'font-weight': '600', 'font-size': '11px' }}>TON Site</div>
+          <div style={{ 'font-size': '10px', opacity: '0.7' }}>(ADNL-сервер)</div>
         </FlowNode>
       </FlowRow>
     </DiagramContainer>
@@ -87,7 +88,7 @@ export function DomainResolutionDiagram() {
         <FlowNode variant="database" size="sm">alice.ton</FlowNode>
         <Arrow direction="down" label="1. TON DNS resolve" />
         <FlowNode variant="security" size="sm">
-          <div style={{ fontFamily: 'monospace', fontSize: 11 }}>ADNL-адрес: a7f3b2c1d4e5...</div>
+          <div style={{ 'font-family': 'monospace', 'font-size': '11px' }}>ADNL-адрес: a7f3b2c1d4e5...</div>
         </FlowNode>
         <Arrow direction="down" label="2. DHT lookup: ADNL → IP" />
         <FlowNode variant="storage" size="sm">Storage Node / Site Server</FlowNode>
@@ -104,24 +105,24 @@ export function TonServicesStackDiagram() {
       <FlowColumn gap={12}>
         <FlowRow gap={12}>
           <FlowNode variant="service" size="md">
-            <div style={{ fontWeight: 600 }}>TON DNS</div>
-            <div style={{ fontSize: 11, opacity: 0.7 }}>.ton домены как NFT</div>
+            <div style={{ 'font-weight': '600' }}>TON DNS</div>
+            <div style={{ 'font-size': '11px', opacity: '0.7' }}>.ton домены как NFT</div>
           </FlowNode>
           <FlowNode variant="storage" size="md">
-            <div style={{ fontWeight: 600 }}>TON Storage</div>
-            <div style={{ fontSize: 11, opacity: 0.7 }}>Файлы по Bag ID</div>
+            <div style={{ 'font-weight': '600' }}>TON Storage</div>
+            <div style={{ 'font-size': '11px', opacity: '0.7' }}>Файлы по Bag ID</div>
           </FlowNode>
           <FlowNode variant="compute" size="md">
-            <div style={{ fontWeight: 600 }}>TON Sites</div>
-            <div style={{ fontSize: 11, opacity: 0.7 }}>Сайты на ADNL-сети</div>
+            <div style={{ 'font-weight': '600' }}>TON Sites</div>
+            <div style={{ 'font-size': '11px', opacity: '0.7' }}>Сайты на ADNL-сети</div>
           </FlowNode>
         </FlowRow>
 
         <Arrow direction="down" />
 
         <FlowNode variant="security" size="lg" style={{ width: '100%' }}>
-          <div style={{ fontWeight: 600 }}>ADNL</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>Шифрование · Адресация · Транспорт</div>
+          <div style={{ 'font-weight': '600' }}>ADNL</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>Шифрование · Адресация · Транспорт</div>
         </FlowNode>
       </FlowColumn>
     </DiagramContainer>

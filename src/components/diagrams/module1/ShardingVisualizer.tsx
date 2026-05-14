@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * ShardingVisualizer - Interactive sharding hierarchy visualization
  *
@@ -7,7 +8,7 @@
  * - DiagramTooltip on each node
  */
 
-import { useState } from 'react';
+import { createSignal, type JSX } from 'solid-js';
 import { DiagramContainer } from '@primitives/DiagramContainer';
 import { DiagramTooltip } from '@primitives/Tooltip';
 import { colors, glassStyle } from '@primitives/shared';
@@ -63,35 +64,35 @@ const TREE: ShardNode = {
 /*  Helper styles                                                       */
 /* ================================================================== */
 
-function nodeStyle(nodeColor: string, isExpanded: boolean, hasChildren: boolean): React.CSSProperties {
+function nodeStyle(nodeColor: string, isExpanded: boolean, hasChildren: boolean): JSX.CSSProperties {
   return {
     ...glassStyle,
     padding: '10px 16px',
-    textAlign: 'center' as const,
+    'text-align': 'center',
     cursor: hasChildren ? 'pointer' : 'default',
     color: nodeColor,
-    fontFamily: 'monospace',
-    fontSize: 13,
-    fontWeight: 600,
-    borderColor: nodeColor + '40',
+    'font-family': 'monospace',
+    'font-size': '13px',
+    'font-weight': '600',
+    'border-color': nodeColor + '40',
     background: nodeColor + '15',
     transition: 'all 0.2s ease',
-    userSelect: 'none' as const,
-    position: 'relative' as const,
-    minWidth: 140,
+    'user-select': 'none',
+    position: 'relative',
+    'min-width': '140px',
   };
 }
 
-function btnStyle(active: boolean, accentColor: string): React.CSSProperties {
+function btnStyle(active: boolean, accentColor: string): JSX.CSSProperties {
   return {
     ...glassStyle,
     padding: '8px 16px',
     cursor: active ? 'pointer' : 'not-allowed',
     color: active ? accentColor : colors.textMuted,
-    fontSize: 13,
-    opacity: active ? 1 : 0.5,
+    'font-size': '13px',
+    opacity: active ? '1' : '0.5',
     border: `1px solid ${active ? accentColor + '50' : colors.border}`,
-    borderRadius: 8,
+    'border-radius': '8px',
     background: active ? accentColor + '10' : 'rgba(255,255,255,0.03)',
   };
 }
@@ -101,8 +102,8 @@ function btnStyle(active: boolean, accentColor: string): React.CSSProperties {
 /* ================================================================== */
 
 export function ShardingVisualizer() {
-  const [expanded, setExpanded] = useState<Set<string>>(new Set(['masterchain', 'wc0']));
-  const [splitDemo, setSplitDemo] = useState(false);
+  const [expanded, setExpanded] = createSignal<Set<string>>(new Set(['masterchain', 'wc0']));
+  const [splitDemo, setSplitDemo] = createSignal(false);
 
   const toggleExpand = (id: string) => {
     setExpanded((prev) => {
@@ -116,25 +117,25 @@ export function ShardingVisualizer() {
     });
   };
 
-  const renderNode = (node: ShardNode, depth: number = 0): React.ReactNode => {
+  const renderNode = (node: ShardNode, depth: number = 0): JSX.Element => {
     const hasChildren = !!(node.children && node.children.length > 0);
-    const isExpanded = expanded.has(node.id);
-    const showChildren = hasChildren && isExpanded;
+    const isExpanded = () => expanded().has(node.id);
+    const showChildren = () => hasChildren && isExpanded();
 
     // For split demo: if this is shard-left and split is active, show sub-shards
-    const isSplitTarget = node.id === 'shard-left' && splitDemo;
+    const isSplitTarget = () => node.id === 'shard-left' && splitDemo();
 
     return (
-      <div key={node.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div style={{ display: 'flex', 'flex-direction': 'column', 'align-items': 'center' }}>
         {/* Node */}
         <DiagramTooltip content={node.tooltip} side="bottom">
           <div
-            style={nodeStyle(node.color, isExpanded, hasChildren)}
+            style={nodeStyle(node.color, isExpanded(), hasChildren)}
             onClick={hasChildren ? () => toggleExpand(node.id) : undefined}
           >
             {hasChildren && (
-              <span style={{ marginRight: 6, fontSize: 10, opacity: 0.7 }}>
-                {isExpanded ? '\u25BC' : '\u25B6'}
+              <span style={{ 'margin-right': '6px', 'font-size': '10px', opacity: '0.7' }}>
+                {isExpanded() ? '▼' : '▶'}
               </span>
             )}
             {node.label}
@@ -142,38 +143,38 @@ export function ShardingVisualizer() {
         </DiagramTooltip>
 
         {/* Connector line */}
-        {(showChildren || isSplitTarget) && (
+        {(showChildren() || isSplitTarget()) && (
           <div style={{
-            width: 2,
-            height: 20,
+            width: '2px',
+            height: '20px',
             background: `linear-gradient(to bottom, ${node.color}40, ${colors.border})`,
           }} />
         )}
 
         {/* Children */}
-        {showChildren && !isSplitTarget && (
+        {showChildren() && !isSplitTarget() && (
           <div style={{
             display: 'flex',
-            gap: 16,
-            justifyContent: 'center',
-            flexWrap: 'wrap',
+            gap: '16px',
+            'justify-content': 'center',
+            'flex-wrap': 'wrap',
             position: 'relative',
           }}>
             {/* Horizontal connector */}
             {node.children!.length > 1 && (
               <div style={{
                 position: 'absolute',
-                top: 0,
+                top: '0',
                 left: '25%',
                 right: '25%',
-                height: 2,
+                height: '2px',
                 background: colors.border,
               }} />
             )}
             {node.children!.map((child) => (
-              <div key={child.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <div style={{ display: 'flex', 'flex-direction': 'column', 'align-items': 'center' }}>
                 {node.children!.length > 1 && (
-                  <div style={{ width: 2, height: 16, background: colors.border }} />
+                  <div style={{ width: '2px', height: '16px', background: colors.border }} />
                 )}
                 {renderNode(child, depth + 1)}
               </div>
@@ -182,31 +183,31 @@ export function ShardingVisualizer() {
         )}
 
         {/* Split demo sub-shards */}
-        {isSplitTarget && (
+        {isSplitTarget() && (
           <div style={{
             display: 'flex',
-            gap: 12,
-            justifyContent: 'center',
+            gap: '12px',
+            'justify-content': 'center',
             animation: 'fadeIn 0.3s ease',
           }}>
             {[
               { id: 'sub-left', label: 'Shard 0...3fff', tooltip: 'Результат разделения: первая половина диапазона' },
               { id: 'sub-right', label: 'Shard 4000...7fff', tooltip: 'Результат разделения: вторая половина диапазона' },
             ].map((sub) => (
-              <div key={sub.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ width: 2, height: 16, background: colors.border }} />
+              <div style={{ display: 'flex', 'flex-direction': 'column', 'align-items': 'center' }}>
+                <div style={{ width: '2px', height: '16px', background: colors.border }} />
                 <DiagramTooltip content={sub.tooltip} side="bottom">
                   <div style={{
                     ...glassStyle,
                     padding: '8px 12px',
                     color: colors.warning,
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    fontWeight: 600,
-                    borderColor: colors.warning + '40',
+                    'font-family': 'monospace',
+                    'font-size': '11px',
+                    'font-weight': '600',
+                    'border-color': colors.warning + '40',
                     background: colors.warning + '15',
-                    minWidth: 120,
-                    textAlign: 'center',
+                    'min-width': '120px',
+                    'text-align': 'center',
                   }}>
                     {sub.label}
                   </div>
@@ -222,19 +223,19 @@ export function ShardingVisualizer() {
   return (
     <DiagramContainer title="Иерархия шардов TON" color="blue">
       {/* Legend */}
-      <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginBottom: 16, fontSize: 11, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '16px', 'justify-content': 'center', 'margin-bottom': '16px', 'font-size': '11px', 'flex-wrap': 'wrap' }}>
         {[
           { label: 'Masterchain', color: colors.info },
           { label: 'Workchain', color: colors.success },
           { label: 'Системные контракты', color: colors.secondary },
           { label: 'Шардчейн', color: '#64748b' },
         ].map((item) => (
-          <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <div style={{ display: 'flex', 'align-items': 'center', gap: '4px' }}>
             <div style={{
-              width: 10, height: 10, borderRadius: 3,
+              width: '10px', height: '10px', 'border-radius': '3px',
               background: item.color + '30', border: `1.5px solid ${item.color}`,
             }} />
-            <span style={{ color: colors.textMuted, fontFamily: 'monospace' }}>{item.label}</span>
+            <span style={{ color: colors.textMuted, 'font-family': 'monospace' }}>{item.label}</span>
           </div>
         ))}
       </div>
@@ -242,9 +243,9 @@ export function ShardingVisualizer() {
       {/* Tree */}
       <div style={{
         display: 'flex',
-        justifyContent: 'center',
+        'justify-content': 'center',
         padding: '8px 0 16px',
-        overflowX: 'auto',
+        'overflow-x': 'auto',
       }}>
         {renderNode(TREE)}
       </div>
@@ -252,25 +253,25 @@ export function ShardingVisualizer() {
       {/* Split/merge demo */}
       <div style={{
         display: 'flex',
-        gap: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginTop: 8,
-        paddingTop: 12,
-        borderTop: `1px solid ${colors.border}`,
+        gap: '12px',
+        'justify-content': 'center',
+        'align-items': 'center',
+        'margin-top': '8px',
+        'padding-top': '12px',
+        'border-top': `1px solid ${colors.border}`,
       }}>
-        <span style={{ color: colors.textMuted, fontSize: 12 }}>
+        <span style={{ color: colors.textMuted, 'font-size': '12px' }}>
           Демо шардирования:
         </span>
         <button
           onClick={() => {
-            if (!expanded.has('masterchain')) setExpanded((p) => new Set([...p, 'masterchain']));
-            if (!expanded.has('wc0')) setExpanded((p) => new Set([...p, 'wc0']));
+            if (!expanded().has('masterchain')) setExpanded((p) => new Set([...p, 'masterchain']));
+            if (!expanded().has('wc0')) setExpanded((p) => new Set([...p, 'wc0']));
             setSplitDemo((prev) => !prev);
           }}
-          style={btnStyle(true, splitDemo ? colors.danger : colors.success)}
+          style={btnStyle(true, splitDemo() ? colors.danger : colors.success)}
         >
-          {splitDemo ? 'Объединить шарды' : 'Разделить шард'}
+          {splitDemo() ? 'Объединить шарды' : 'Разделить шард'}
         </button>
       </div>
 
@@ -278,12 +279,12 @@ export function ShardingVisualizer() {
       <div style={{
         ...glassStyle,
         padding: '10px 14px',
-        marginTop: 12,
-        fontSize: 12,
+        'margin-top': '12px',
+        'font-size': '12px',
         color: colors.textMuted,
-        lineHeight: 1.6,
+        'line-height': '1.6',
       }}>
-        {splitDemo
+        {splitDemo()
           ? 'Когда нагрузка на шард растет, он автоматически разделяется на два дочерних шарда по диапазону адресов. Каждый новый шард обрабатывает половину аккаунтов.'
           : 'Нажмите на узлы для раскрытия дерева. Masterchain координирует workchains, каждый workchain делится на шардчейны по диапазону адресов аккаунтов.'
         }

@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * GetgemsMarketplaceDiagram - Getgems marketplace architecture
  */
@@ -20,19 +21,19 @@ export function GetgemsMarketplaceDiagram() {
   return (
     <DiagramContainer title="Getgems Marketplace" color="rose">
       <div style={{
-        fontFamily: 'monospace',
-        fontSize: 12,
-        lineHeight: 1.8,
+        'font-family': 'monospace',
+        'font-size': '12px',
+        'line-height': '1.8',
         padding: '12px 16px',
         background: 'rgba(255,255,255,0.03)',
-        borderRadius: 8,
+        'border-radius': '8px',
         border: '1px solid rgba(255,255,255,0.08)',
       }}>
         {lines.map((line, i) => (
-          <div key={i} style={{
-            paddingLeft: (line.indent || 0) * 16,
+          <div style={{
+            'padding-left': `${(line.indent || 0) * 16}px`,
             color: line.bold ? 'rgba(244, 114, 182, 0.9)' : line.dim ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.7)',
-            fontWeight: line.bold ? 600 : 400,
+            'font-weight': line.bold ? '600' : '400',
           }}>
             {line.indent ? (i < lines.length - 1 && (lines[i + 1]?.indent || 0) >= (line.indent || 0) ? '├── ' : '└── ') : ''}
             {line.text}

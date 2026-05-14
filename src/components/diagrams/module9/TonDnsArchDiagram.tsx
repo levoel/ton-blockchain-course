@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * TonDnsArchDiagram - Three-level TON DNS architecture
  */
@@ -12,16 +13,16 @@ export function TonDnsArchDiagram() {
     <DiagramContainer title="Трёхуровневая архитектура TON DNS" color="purple">
       <FlowColumn gap={12}>
         <FlowNode variant="cluster" size="lg" style={{ width: '100%' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+          <div style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'start' }}>
             <div>
-              <div style={{ fontWeight: 600, marginBottom: 4 }}>Root DNS Resolver</div>
-              <div style={{ fontSize: 11, opacity: 0.8 }}>(config param #4)</div>
-              <div style={{ fontSize: 11, opacity: 0.7, marginTop: 4, fontFamily: 'monospace' }}>
+              <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>Root DNS Resolver</div>
+              <div style={{ 'font-size': '11px', opacity: '0.8' }}>(config param #4)</div>
+              <div style={{ 'font-size': '11px', opacity: '0.7', 'margin-top': '4px', 'font-family': 'monospace' }}>
                 .ton → Collection
                 <br />.t.me → Collection
               </div>
             </div>
-            <div style={{ fontSize: 10, opacity: 0.5, textAlign: 'right' }}>
+            <div style={{ 'font-size': '10px', opacity: '0.5', 'text-align': 'right' }}>
               Masterchain<br />Один на всю сеть
             </div>
           </div>
@@ -30,9 +31,9 @@ export function TonDnsArchDiagram() {
         <Arrow direction="down" label='resolve("alice.ton")' />
 
         <FlowNode variant="database" size="lg" style={{ width: '100%' }}>
-          <div style={{ fontWeight: 600, marginBottom: 4 }}>.ton Collection</div>
-          <div style={{ fontSize: 11, opacity: 0.8 }}>DNS-резолвер зоны .ton + NFT-коллекция (TEP-62)</div>
-          <div style={{ fontSize: 11, opacity: 0.7, fontFamily: 'monospace', marginTop: 4 }}>
+          <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>.ton Collection</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8' }}>DNS-резолвер зоны .ton + NFT-коллекция (TEP-62)</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7', 'font-family': 'monospace', 'margin-top': '4px' }}>
             index = sha256("alice") → адрес NFT item
           </div>
         </FlowNode>
@@ -40,15 +41,15 @@ export function TonDnsArchDiagram() {
         <Arrow direction="down" />
 
         <FlowNode variant="service" size="lg" style={{ width: '100%' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+          <div style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'start' }}>
             <div>
-              <div style={{ fontWeight: 600, marginBottom: 4 }}>"alice.ton" Domain NFT</div>
-              <div style={{ fontSize: 11, opacity: 0.8 }}>(NFT Item)</div>
-              <div style={{ fontSize: 11, opacity: 0.7, marginTop: 4 }}>
+              <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>"alice.ton" Domain NFT</div>
+              <div style={{ 'font-size': '11px', opacity: '0.8' }}>(NFT Item)</div>
+              <div style={{ 'font-size': '11px', opacity: '0.7', 'margin-top': '4px' }}>
                 Owner: Alice | TEP-62 compatible | Tradeable
               </div>
             </div>
-            <div style={{ fontSize: 11, opacity: 0.6, textAlign: 'right', fontFamily: 'monospace' }}>
+            <div style={{ 'font-size': '11px', opacity: '0.6', 'text-align': 'right', 'font-family': 'monospace' }}>
               DNS-записи:<br />
               wallet address<br />
               ADNL address<br />

@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * MultisigFlowDiagram - Multisig wallet order flow
  *
@@ -30,10 +31,10 @@ export function MultisigFlowDiagram() {
         </FlowColumn>
 
         <FlowNode variant="security" size="lg">
-          <div style={{ fontWeight: 600 }}>MultisigWallet</div>
-          <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4 }}>threshold: 2</div>
-          <div style={{ fontSize: 11, opacity: 0.8 }}>signers: 3</div>
-          <div style={{ fontSize: 11, opacity: 0.8 }}>orders: map</div>
+          <div style={{ 'font-weight': '600' }}>MultisigWallet</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8', 'margin-top': '4px' }}>threshold: 2</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8' }}>signers: 3</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8' }}>orders: map</div>
         </FlowNode>
 
         <Arrow direction="right" label="Execute" />

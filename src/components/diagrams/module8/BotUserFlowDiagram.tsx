@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * BotUserFlowDiagram - Full user journey through bot + mini app
  */
@@ -20,18 +21,18 @@ export function BotUserFlowDiagram() {
   return (
     <DiagramContainer title="Полный путь пользователя" color="emerald">
       <div style={{
-        fontFamily: 'monospace',
-        fontSize: 12,
-        lineHeight: 1.8,
+        'font-family': 'monospace',
+        'font-size': '12px',
+        'line-height': '1.8',
         padding: '12px 16px',
         background: 'rgba(255,255,255,0.03)',
-        borderRadius: 8,
+        'border-radius': '8px',
         border: '1px solid rgba(255,255,255,0.08)',
       }}>
-        <div style={{ color: 'rgba(52, 211, 153, 0.9)', fontWeight: 600, marginBottom: 4 }}>Telegram User</div>
-        {steps.map((step, i) => (
-          <div key={i} style={{
-            paddingLeft: step.indent * 16,
+        <div style={{ color: 'rgba(52, 211, 153, 0.9)', 'font-weight': '600', 'margin-bottom': '4px' }}>Telegram User</div>
+        {steps.map((step) => (
+          <div style={{
+            'padding-left': `${step.indent * 16}px`,
             color: 'rgba(255,255,255,0.7)',
           }}>
             {step.last ? '└── ' : step.last2 ? '└── ' : '├── '}{step.text}

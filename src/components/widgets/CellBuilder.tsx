@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * CellBuilder - Interactive cell tree constructor widget
  *
@@ -9,7 +10,7 @@
  * Used in M10 to reinforce cell/BoC concepts from M01.
  */
 
-import { useState, useCallback } from 'react';
+import { createSignal } from 'solid-js';
 import { DiagramContainer } from '@primitives/DiagramContainer';
 import { colors, glassStyle } from '@primitives/shared';
 
@@ -143,49 +144,46 @@ const CELL_TYPE_COLORS: Record<string, string> = {
 /*  Sub-components                                                     */
 /* ================================================================== */
 
-function ToolbarButton({
-  label,
-  onClick,
-  disabled,
-  variant = 'default',
-}: {
+interface ToolbarButtonProps {
   label: string;
   onClick: () => void;
   disabled?: boolean;
   variant?: 'default' | 'danger' | 'muted';
-}) {
-  const variantColor =
-    variant === 'danger' ? colors.danger : variant === 'muted' ? colors.textMuted : colors.accent;
+}
+
+function ToolbarButton(props: ToolbarButtonProps) {
+  const variantColor = () =>
+    props.variant === 'danger' ? colors.danger : props.variant === 'muted' ? colors.textMuted : colors.accent;
   return (
     <button
-      onClick={onClick}
-      disabled={disabled}
+      onClick={props.onClick}
+      disabled={props.disabled}
       style={{
         ...glassStyle,
         padding: '6px 14px',
-        fontSize: 11,
-        fontFamily: 'monospace',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        color: disabled ? colors.textMuted + '60' : variantColor,
-        border: `1px solid ${disabled ? colors.border : variantColor + '40'}`,
-        opacity: disabled ? 0.5 : 1,
+        'font-size': '11px',
+        'font-family': 'monospace',
+        cursor: props.disabled ? 'not-allowed' : 'pointer',
+        color: props.disabled ? colors.textMuted + '60' : variantColor(),
+        border: `1px solid ${props.disabled ? colors.border : variantColor() + '40'}`,
+        opacity: props.disabled ? '0.5' : '1',
         transition: 'all 200ms ease',
-        whiteSpace: 'nowrap',
+        'white-space': 'nowrap',
       }}
     >
-      {label}
+      {props.label}
     </button>
   );
 }
 
-function BitsBar({ bits, color }: { bits: number; color: string }) {
-  const pct = Math.round((bits / MAX_BITS) * 100);
+function BitsBar(props: { bits: number; color: string }) {
+  const pct = () => Math.round((props.bits / MAX_BITS) * 100);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, color: colors.textMuted, fontFamily: 'monospace' }}>
-      <div style={{ flex: 1, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
-        <div style={{ width: `${pct}%`, height: '100%', borderRadius: 2, background: color, transition: 'width 0.3s ease' }} />
+    <div style={{ display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '10px', color: colors.textMuted, 'font-family': 'monospace' }}>
+      <div style={{ flex: '1', height: '4px', 'border-radius': '2px', background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+        <div style={{ width: `${pct()}%`, height: '100%', 'border-radius': '2px', background: props.color, transition: 'width 0.3s ease' }} />
       </div>
-      <span>{bits}/{MAX_BITS} бит</span>
+      <span>{props.bits}/{MAX_BITS} бит</span>
     </div>
   );
 }
@@ -194,15 +192,7 @@ function BitsBar({ bits, color }: { bits: number; color: string }) {
 /*  TreeNodeView                                                       */
 /* ================================================================== */
 
-function TreeNodeView({
-  node,
-  isRoot,
-  selectedId,
-  draggedId,
-  onSelect,
-  onDragStart,
-  onDrop,
-}: {
+interface TreeNodeViewProps {
   node: CellNode;
   isRoot: boolean;
   selectedId: string | null;
@@ -210,124 +200,118 @@ function TreeNodeView({
   onSelect: (id: string) => void;
   onDragStart: (id: string) => void;
   onDrop: (targetId: string) => void;
-}) {
-  const [dragOver, setDragOver] = useState(false);
-  const cellColor = CELL_TYPE_COLORS[node.cellType] || colors.text;
-  const isSelected = selectedId === node.id;
-  const canDrop = draggedId !== null && draggedId !== node.id && node.children.length < MAX_REFS;
+}
 
-  const handleDragOver = useCallback(
-    (e: React.DragEvent) => {
-      if (!canDrop) return;
+function TreeNodeView(props: TreeNodeViewProps) {
+  const [dragOver, setDragOver] = createSignal(false);
+  const cellColor = () => CELL_TYPE_COLORS[props.node.cellType] || colors.text;
+  const isSelected = () => props.selectedId === props.node.id;
+  const canDrop = () =>
+    props.draggedId !== null && props.draggedId !== props.node.id && props.node.children.length < MAX_REFS;
+
+  const handleDragOver = (e: DragEvent) => {
+    if (!canDrop()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = () => setDragOver(false);
+
+  const handleDrop = (e: DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOver(false);
+    if (canDrop()) props.onDrop(props.node.id);
+  };
+
+  const handleDragStart = (e: DragEvent) => {
+    if (props.isRoot) {
       e.preventDefault();
-      e.stopPropagation();
-      setDragOver(true);
-    },
-    [canDrop],
-  );
-
-  const handleDragLeave = useCallback(() => setDragOver(false), []);
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setDragOver(false);
-      if (canDrop) onDrop(node.id);
-    },
-    [canDrop, node.id, onDrop],
-  );
-
-  const handleDragStart = useCallback(
-    (e: React.DragEvent) => {
-      if (isRoot) {
-        e.preventDefault();
-        return;
-      }
-      e.stopPropagation();
-      onDragStart(node.id);
-    },
-    [isRoot, node.id, onDragStart],
-  );
+      return;
+    }
+    e.stopPropagation();
+    props.onDragStart(props.node.id);
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div style={{ display: 'flex', 'flex-direction': 'column', 'align-items': 'center' }}>
       {/* Cell node */}
       <div
-        draggable={!isRoot}
+        draggable={!props.isRoot}
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        onClick={() => onSelect(node.id)}
+        onClick={() => props.onSelect(props.node.id)}
         style={{
           ...glassStyle,
           padding: '8px 12px',
           cursor: 'pointer',
-          borderColor: dragOver ? colors.accent : isSelected ? cellColor : cellColor + '30',
-          borderWidth: isSelected || dragOver ? 2 : 1,
-          background: dragOver
+          'border-color': dragOver() ? colors.accent : isSelected() ? cellColor() : cellColor() + '30',
+          'border-width': isSelected() || dragOver() ? '2px' : '1px',
+          background: dragOver()
             ? colors.accent + '20'
-            : isSelected
-              ? cellColor + '20'
-              : cellColor + '08',
+            : isSelected()
+              ? cellColor() + '20'
+              : cellColor() + '08',
           transition: 'all 0.2s ease',
-          minWidth: 120,
-          textAlign: 'center',
-          userSelect: 'none',
+          'min-width': '120px',
+          'text-align': 'center',
+          'user-select': 'none',
         }}
       >
         <div
           style={{
-            color: cellColor,
-            fontFamily: 'monospace',
-            fontSize: 11,
-            fontWeight: 600,
-            marginBottom: 4,
+            color: cellColor(),
+            'font-family': 'monospace',
+            'font-size': '11px',
+            'font-weight': '600',
+            'margin-bottom': '4px',
             overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            maxWidth: 110,
+            'text-overflow': 'ellipsis',
+            'white-space': 'nowrap',
+            'max-width': '110px',
           }}
         >
-          {node.label}
+          {props.node.label}
         </div>
-        <BitsBar bits={node.bits} color={cellColor} />
-        <div style={{ fontSize: 10, color: colors.textMuted, fontFamily: 'monospace', marginTop: 3 }}>
-          {node.children.length}/{MAX_REFS} ссылок
+        <BitsBar bits={props.node.bits} color={cellColor()} />
+        <div style={{ 'font-size': '10px', color: colors.textMuted, 'font-family': 'monospace', 'margin-top': '3px' }}>
+          {props.node.children.length}/{MAX_REFS} ссылок
         </div>
       </div>
 
       {/* Connector + children */}
-      {node.children.length > 0 && (
+      {props.node.children.length > 0 && (
         <>
-          <div style={{ width: 2, height: 14, background: `linear-gradient(to bottom, ${cellColor}40, ${colors.border})` }} />
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', position: 'relative' }}>
-            {node.children.length > 1 && (
+          <div style={{ width: '2px', height: '14px', background: `linear-gradient(to bottom, ${cellColor()}40, ${colors.border})` }} />
+          <div style={{ display: 'flex', gap: '10px', 'justify-content': 'center', 'flex-wrap': 'wrap', position: 'relative' }}>
+            {props.node.children.length > 1 && (
               <div
                 style={{
                   position: 'absolute',
-                  top: 0,
+                  top: '0',
                   left: '15%',
                   right: '15%',
-                  height: 2,
+                  height: '2px',
                   background: colors.border,
                 }}
               />
             )}
-            {node.children.map((child) => (
-              <div key={child.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                {node.children.length > 1 && (
-                  <div style={{ width: 2, height: 10, background: colors.border }} />
+            {props.node.children.map((child) => (
+              <div style={{ display: 'flex', 'flex-direction': 'column', 'align-items': 'center' }}>
+                {props.node.children.length > 1 && (
+                  <div style={{ width: '2px', height: '10px', background: colors.border }} />
                 )}
                 <TreeNodeView
                   node={child}
                   isRoot={false}
-                  selectedId={selectedId}
-                  draggedId={draggedId}
-                  onSelect={onSelect}
-                  onDragStart={onDragStart}
-                  onDrop={onDrop}
+                  selectedId={props.selectedId}
+                  draggedId={props.draggedId}
+                  onSelect={props.onSelect}
+                  onDragStart={props.onDragStart}
+                  onDrop={props.onDrop}
                 />
               </div>
             ))}
@@ -351,80 +335,74 @@ const INITIAL_TREE: CellNode = {
 };
 
 export function CellBuilder() {
-  const [tree, setTree] = useState<CellNode>(INITIAL_TREE);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [moveMode, setMoveMode] = useState(false);
+  const [tree, setTree] = createSignal<CellNode>(INITIAL_TREE);
+  const [selectedId, setSelectedId] = createSignal<string | null>(null);
+  const [draggedId, setDraggedId] = createSignal<string | null>(null);
+  const [moveMode, setMoveMode] = createSignal(false);
 
-  const selected = selectedId ? findNode(tree, selectedId) : null;
-  const canAddChild = selected !== null && selected.children.length < MAX_REFS;
-  const canRemove = selected !== null && selected.id !== 'root';
+  const selected = () => (selectedId() ? findNode(tree(), selectedId()!) : null);
+  const canAddChild = () => selected() !== null && selected()!.children.length < MAX_REFS;
+  const canRemove = () => selected() !== null && selected()!.id !== 'root';
 
   /* ---- Actions ---- */
 
-  const handleAdd = useCallback(() => {
-    if (!selectedId) return;
-    setTree((t) => addChild(t, selectedId));
-  }, [selectedId]);
+  const handleAdd = () => {
+    if (!selectedId()) return;
+    setTree((t) => addChild(t, selectedId()!));
+  };
 
-  const handleRemove = useCallback(() => {
-    if (!selectedId || selectedId === 'root') return;
-    setTree((t) => removeNode(t, selectedId));
+  const handleRemove = () => {
+    if (!selectedId() || selectedId() === 'root') return;
+    setTree((t) => removeNode(t, selectedId()!));
     setSelectedId(null);
-  }, [selectedId]);
+  };
 
-  const handleReset = useCallback(() => {
+  const handleReset = () => {
     nextId = 1;
     setTree({ ...INITIAL_TREE, id: 'root', children: [] });
     setSelectedId(null);
     setDraggedId(null);
     setMoveMode(false);
-  }, []);
+  };
 
-  const handleSelect = useCallback((id: string) => {
+  const handleSelect = (id: string) => {
     setSelectedId((prev) => (prev === id ? null : id));
     setMoveMode(false);
-  }, []);
+  };
 
-  const handleDragStart = useCallback((id: string) => {
+  const handleDragStart = (id: string) => {
     setDraggedId(id);
-  }, []);
+  };
 
-  const handleDrop = useCallback(
-    (targetId: string) => {
-      if (!draggedId) return;
-      setTree((t) => reparentNode(t, draggedId, targetId));
-      setDraggedId(null);
-    },
-    [draggedId],
-  );
-
-  const handleDragEnd = useCallback(() => {
+  const handleDrop = (targetId: string) => {
+    if (!draggedId()) return;
+    setTree((t) => reparentNode(t, draggedId()!, targetId));
     setDraggedId(null);
-  }, []);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedId(null);
+  };
 
   /* Touch fallback: move selected to target */
-  const handleMoveToTarget = useCallback(
-    (targetId: string) => {
-      if (!selectedId) return;
-      setTree((t) => reparentNode(t, selectedId, targetId));
-      setMoveMode(false);
-    },
-    [selectedId],
-  );
+  const handleMoveToTarget = (targetId: string) => {
+    if (!selectedId()) return;
+    setTree((t) => reparentNode(t, selectedId()!, targetId));
+    setMoveMode(false);
+  };
 
-  const validTargets = moveMode && selectedId ? getValidTargets(tree, selectedId) : [];
+  const validTargets = () => (moveMode() && selectedId() ? getValidTargets(tree(), selectedId()!) : []);
 
   return (
     <DiagramContainer title="Cell Builder" color="emerald">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} onDragEnd={handleDragEnd}>
+      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }} onDragEnd={handleDragEnd}>
         {/* Toolbar */}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <ToolbarButton label="+ Добавить ячейку" onClick={handleAdd} disabled={!canAddChild} />
-          <ToolbarButton label="Удалить" onClick={handleRemove} disabled={!canRemove} variant="danger" />
-          {canRemove && (
+        <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap', 'justify-content': 'center' }}>
+          <ToolbarButton label="+ Добавить ячейку" onClick={handleAdd} disabled={!canAddChild()} />
+          <ToolbarButton label="Удалить" onClick={handleRemove} disabled={!canRemove()} variant="danger" />
+          {canRemove() && (
             <ToolbarButton
-              label={moveMode ? 'Отмена' : 'Переместить в...'}
+              label={moveMode() ? 'Отмена' : 'Переместить в...'}
               onClick={() => setMoveMode((m) => !m)}
               variant="muted"
             />
@@ -433,30 +411,29 @@ export function CellBuilder() {
         </div>
 
         {/* Move-to target list (touch fallback) */}
-        {moveMode && validTargets.length > 0 && (
+        {moveMode() && validTargets().length > 0 && (
           <div
             style={{
               ...glassStyle,
               padding: '8px 12px',
               border: `1px solid ${colors.accent}30`,
               display: 'flex',
-              flexDirection: 'column',
-              gap: 4,
+              'flex-direction': 'column',
+              gap: '4px',
             }}
           >
-            <div style={{ fontSize: 10, color: colors.textMuted, fontFamily: 'monospace', marginBottom: 2 }}>
+            <div style={{ 'font-size': '10px', color: colors.textMuted, 'font-family': 'monospace', 'margin-bottom': '2px' }}>
               Выберите нового родителя:
             </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {validTargets.map((t) => (
+            <div style={{ display: 'flex', gap: '6px', 'flex-wrap': 'wrap' }}>
+              {validTargets().map((t) => (
                 <button
-                  key={t.id}
                   onClick={() => handleMoveToTarget(t.id)}
                   style={{
                     ...glassStyle,
                     padding: '4px 10px',
-                    fontSize: 11,
-                    fontFamily: 'monospace',
+                    'font-size': '11px',
+                    'font-family': 'monospace',
                     cursor: 'pointer',
                     color: colors.accent,
                     border: `1px solid ${colors.accent}40`,
@@ -468,19 +445,19 @@ export function CellBuilder() {
             </div>
           </div>
         )}
-        {moveMode && validTargets.length === 0 && (
-          <div style={{ fontSize: 11, color: colors.textMuted, textAlign: 'center', fontFamily: 'monospace' }}>
+        {moveMode() && validTargets().length === 0 && (
+          <div style={{ 'font-size': '11px', color: colors.textMuted, 'text-align': 'center', 'font-family': 'monospace' }}>
             Нет доступных целей для перемещения.
           </div>
         )}
 
         {/* Tree */}
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0', overflowX: 'auto' }}>
+        <div style={{ display: 'flex', 'justify-content': 'center', padding: '8px 0', 'overflow-x': 'auto' }}>
           <TreeNodeView
-            node={tree}
+            node={tree()}
             isRoot={true}
-            selectedId={selectedId}
-            draggedId={draggedId}
+            selectedId={selectedId()}
+            draggedId={draggedId()}
             onSelect={handleSelect}
             onDragStart={handleDragStart}
             onDrop={handleDrop}
@@ -488,34 +465,34 @@ export function CellBuilder() {
         </div>
 
         {/* Editor panel */}
-        {selected && (
+        {selected() && (
           <div
             style={{
               ...glassStyle,
               padding: '12px 14px',
-              borderLeft: `3px solid ${CELL_TYPE_COLORS[selected.cellType] || colors.text}`,
+              'border-left': `3px solid ${CELL_TYPE_COLORS[selected()!.cellType] || colors.text}`,
               display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
+              'flex-direction': 'column',
+              gap: '10px',
             }}
           >
-            <div style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 600, color: CELL_TYPE_COLORS[selected.cellType] || colors.text }}>
-              Редактирование: {selected.label}
+            <div style={{ 'font-family': 'monospace', 'font-size': '12px', 'font-weight': '600', color: CELL_TYPE_COLORS[selected()!.cellType] || colors.text }}>
+              Редактирование: {selected()!.label}
             </div>
 
             {/* Label input */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label style={{ fontSize: 10, color: colors.textMuted, fontFamily: 'monospace', minWidth: 60 }}>Имя</label>
+            <div style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
+              <label style={{ 'font-size': '10px', color: colors.textMuted, 'font-family': 'monospace', 'min-width': '60px' }}>Имя</label>
               <input
                 type="text"
-                value={selected.label}
-                onChange={(e) => setTree((t) => updateNode(t, selected.id, { label: e.target.value }))}
+                value={selected()!.label}
+                onInput={(e) => setTree((t) => updateNode(t, selected()!.id, { label: e.currentTarget.value }))}
                 style={{
                   ...glassStyle,
-                  flex: 1,
+                  flex: '1',
                   padding: '6px 10px',
-                  fontSize: 12,
-                  fontFamily: 'monospace',
+                  'font-size': '12px',
+                  'font-family': 'monospace',
                   color: colors.text,
                   border: `1px solid ${colors.border}`,
                   outline: 'none',
@@ -525,40 +502,40 @@ export function CellBuilder() {
             </div>
 
             {/* Bits slider */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label style={{ fontSize: 10, color: colors.textMuted, fontFamily: 'monospace', minWidth: 60 }}>Биты</label>
+            <div style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
+              <label style={{ 'font-size': '10px', color: colors.textMuted, 'font-family': 'monospace', 'min-width': '60px' }}>Биты</label>
               <input
                 type="range"
                 min={0}
                 max={MAX_BITS}
-                value={selected.bits}
-                onChange={(e) =>
-                  setTree((t) => updateNode(t, selected.id, { bits: Number(e.target.value) }))
+                value={selected()!.bits}
+                onInput={(e) =>
+                  setTree((t) => updateNode(t, selected()!.id, { bits: Number(e.currentTarget.value) }))
                 }
-                style={{ flex: 1, accentColor: CELL_TYPE_COLORS[selected.cellType] || colors.success }}
+                style={{ flex: '1', 'accent-color': CELL_TYPE_COLORS[selected()!.cellType] || colors.success }}
               />
-              <span style={{ fontSize: 11, fontFamily: 'monospace', color: colors.text, minWidth: 70, textAlign: 'right' }}>
-                {selected.bits} / {MAX_BITS}
+              <span style={{ 'font-size': '11px', 'font-family': 'monospace', color: colors.text, 'min-width': '70px', 'text-align': 'right' }}>
+                {selected()!.bits} / {MAX_BITS}
               </span>
             </div>
 
             {/* Cell type dropdown */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label style={{ fontSize: 10, color: colors.textMuted, fontFamily: 'monospace', minWidth: 60 }}>Тип</label>
+            <div style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
+              <label style={{ 'font-size': '10px', color: colors.textMuted, 'font-family': 'monospace', 'min-width': '60px' }}>Тип</label>
               <select
-                value={selected.cellType}
+                value={selected()!.cellType}
                 onChange={(e) =>
                   setTree((t) =>
-                    updateNode(t, selected.id, {
-                      cellType: e.target.value as CellNode['cellType'],
+                    updateNode(t, selected()!.id, {
+                      cellType: e.currentTarget.value as CellNode['cellType'],
                     }),
                   )
                 }
                 style={{
                   ...glassStyle,
                   padding: '6px 10px',
-                  fontSize: 12,
-                  fontFamily: 'monospace',
+                  'font-size': '12px',
+                  'font-family': 'monospace',
                   color: colors.text,
                   border: `1px solid ${colors.border}`,
                   outline: 'none',
@@ -573,46 +550,46 @@ export function CellBuilder() {
             </div>
 
             {/* Constraints summary */}
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '12px', 'flex-wrap': 'wrap' }}>
               <div
                 style={{
                   ...glassStyle,
                   padding: '6px 10px',
-                  fontSize: 10,
-                  fontFamily: 'monospace',
-                  color: selected.bits >= MAX_BITS ? colors.danger : colors.textMuted,
-                  border: `1px solid ${selected.bits >= MAX_BITS ? colors.danger + '40' : colors.border}`,
+                  'font-size': '10px',
+                  'font-family': 'monospace',
+                  color: selected()!.bits >= MAX_BITS ? colors.danger : colors.textMuted,
+                  border: `1px solid ${selected()!.bits >= MAX_BITS ? colors.danger + '40' : colors.border}`,
                 }}
               >
-                Биты: {selected.bits}/{MAX_BITS} {selected.bits >= MAX_BITS ? '(макс!)' : ''}
+                Биты: {selected()!.bits}/{MAX_BITS} {selected()!.bits >= MAX_BITS ? '(макс!)' : ''}
               </div>
               <div
                 style={{
                   ...glassStyle,
                   padding: '6px 10px',
-                  fontSize: 10,
-                  fontFamily: 'monospace',
-                  color: selected.children.length >= MAX_REFS ? colors.danger : colors.textMuted,
-                  border: `1px solid ${selected.children.length >= MAX_REFS ? colors.danger + '40' : colors.border}`,
+                  'font-size': '10px',
+                  'font-family': 'monospace',
+                  color: selected()!.children.length >= MAX_REFS ? colors.danger : colors.textMuted,
+                  border: `1px solid ${selected()!.children.length >= MAX_REFS ? colors.danger + '40' : colors.border}`,
                 }}
               >
-                Ссылки: {selected.children.length}/{MAX_REFS}{' '}
-                {selected.children.length >= MAX_REFS ? '(макс!)' : ''}
+                Ссылки: {selected()!.children.length}/{MAX_REFS}{' '}
+                {selected()!.children.length >= MAX_REFS ? '(макс!)' : ''}
               </div>
             </div>
           </div>
         )}
 
         {/* Empty state / hint */}
-        {!selected && (
+        {!selected() && (
           <div
             style={{
               ...glassStyle,
               padding: '12px 14px',
-              fontSize: 11,
+              'font-size': '11px',
               color: colors.textMuted,
-              textAlign: 'center',
-              lineHeight: 1.6,
+              'text-align': 'center',
+              'line-height': '1.6',
               border: `1px solid ${colors.border}`,
             }}
           >
@@ -624,10 +601,10 @@ export function CellBuilder() {
         {/* Key insight */}
         <div
           style={{
-            fontSize: 11,
+            'font-size': '11px',
             color: colors.accent,
-            textAlign: 'center',
-            lineHeight: 1.5,
+            'text-align': 'center',
+            'line-height': '1.5',
             padding: '8px 12px',
             ...glassStyle,
             border: `1px solid ${colors.accent}20`,

@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * WalletMessageFlowDiagram - Wallet contract message processing
  *
@@ -16,23 +17,23 @@ export function WalletMessageFlowDiagram() {
       <FlowColumn gap={16}>
         <FlowRow gap={24}>
           <FlowNode variant="app" size="md">
-            <div style={{ fontWeight: 600 }}>Пользователь</div>
-            <div style={{ fontSize: 11, opacity: 0.7 }}>(приложение)</div>
+            <div style={{ 'font-weight': '600' }}>Пользователь</div>
+            <div style={{ 'font-size': '11px', opacity: '0.7' }}>(приложение)</div>
           </FlowNode>
 
           <Arrow direction="right" label="Внешнее сообщение (подписанное)" />
 
           <FlowNode variant="security" size="lg">
-            <div style={{ fontWeight: 600, marginBottom: 6 }}>Кошелёк-контракт</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>1. Проверить подпись</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>2. Проверить seqno</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>3. Проверить valid_until</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>4. Увеличить seqno</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>5. Отправить внутренние сообщения</div>
+            <div style={{ 'font-weight': '600', 'margin-bottom': '6px' }}>Кошелёк-контракт</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>1. Проверить подпись</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>2. Проверить seqno</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>3. Проверить valid_until</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>4. Увеличить seqno</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>5. Отправить внутренние сообщения</div>
           </FlowNode>
         </FlowRow>
 
-        <div style={{ textAlign: 'center', fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
+        <div style={{ 'text-align': 'center', 'font-size': '12px', color: 'rgba(255,255,255,0.5)' }}>
           Внутренние сообщения (до 4 или 255)
         </div>
         <Arrow direction="down" />

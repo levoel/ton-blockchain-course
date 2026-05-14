@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * JettonArchitectureDiagram - Jetton 2.0 multi-contract architecture
  *
@@ -16,13 +17,13 @@ export function JettonArchitectureDiagram() {
       <FlowColumn gap={16}>
         <FlowRow>
           <FlowNode variant="cluster" size="lg">
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>Jetton Master</div>
-            <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>total_supply: 1000</div>
-            <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>{'metadata: {...}'}</div>
+            <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>Jetton Master</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>total_supply: 1000</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>{'metadata: {...}'}</div>
           </FlowNode>
         </FlowRow>
 
-        <div style={{ textAlign: 'center', fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>
+        <div style={{ 'text-align': 'center', 'font-size': '11px', color: 'rgba(255,255,255,0.4)' }}>
           deploys
         </div>
         <Arrow direction="down" />
@@ -33,14 +34,14 @@ export function JettonArchitectureDiagram() {
             { name: 'Bob', balance: 300 },
             { name: 'Carol', balance: 200 },
           ].map((user) => (
-            <FlowColumn key={user.name} gap={4}>
+            <FlowColumn gap={4}>
               <FlowNode variant="database" size="md">
-                <div style={{ fontWeight: 600, fontSize: 12 }}>Jetton Wallet {user.name}</div>
-                <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace', marginTop: 4 }}>balance: {user.balance}</div>
-                <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>owner: {user.name}</div>
-                <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace' }}>master: 0x..</div>
+                <div style={{ 'font-weight': '600', 'font-size': '12px' }}>Jetton Wallet {user.name}</div>
+                <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace', 'margin-top': '4px' }}>balance: {user.balance}</div>
+                <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>owner: {user.name}</div>
+                <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace' }}>master: 0x..</div>
               </FlowNode>
-              <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', textAlign: 'center' }}>
+              <div style={{ 'font-size': '10px', color: 'rgba(255,255,255,0.4)', 'text-align': 'center' }}>
                 шардчейн {user.name}
               </div>
             </FlowColumn>

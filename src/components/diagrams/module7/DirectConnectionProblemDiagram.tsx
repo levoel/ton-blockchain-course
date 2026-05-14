@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * DirectConnectionProblemDiagram - Problem of no direct dApp-wallet connection
  */
@@ -11,29 +12,29 @@ export function DirectConnectionProblemDiagram() {
     <DiagramContainer title="Проблема прямого соединения" color="rose">
       <FlowRow gap={24}>
         <FlowNode variant="app" size="lg">
-          <div style={{ fontWeight: 600 }}>dApp</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>(браузер)</div>
-          <div style={{ fontSize: 11, opacity: 0.5, marginTop: 2 }}>desktop</div>
+          <div style={{ 'font-weight': '600' }}>dApp</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>(браузер)</div>
+          <div style={{ 'font-size': '11px', opacity: '0.5', 'margin-top': '2px' }}>desktop</div>
         </FlowNode>
 
         <div style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: 8,
+          'align-items': 'center',
+          gap: '8px',
           color: 'rgba(244, 63, 94, 0.7)',
-          fontSize: 12,
-          fontFamily: 'monospace',
+          'font-size': '12px',
+          'font-family': 'monospace',
         }}>
           ◄── ??? ──►
-          <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)' }}>
+          <div style={{ 'font-size': '10px', color: 'rgba(255,255,255,0.4)' }}>
             нет прямого соединения
           </div>
         </div>
 
         <FlowNode variant="security" size="lg">
-          <div style={{ fontWeight: 600 }}>Кошелёк</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>(телефон)</div>
-          <div style={{ fontSize: 11, opacity: 0.5, marginTop: 2 }}>mobile</div>
+          <div style={{ 'font-weight': '600' }}>Кошелёк</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>(телефон)</div>
+          <div style={{ 'font-size': '11px', opacity: '0.5', 'margin-top': '2px' }}>mobile</div>
         </FlowNode>
       </FlowRow>
     </DiagramContainer>

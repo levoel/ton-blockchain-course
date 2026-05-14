@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * MiniAppBackendDiagram - Mini App ↔ Backend ↔ Telegram API architecture
  */
@@ -14,28 +15,28 @@ export function MiniAppBackendDiagram() {
       <FlowRow gap={16} align="start">
         <FlowColumn gap={8}>
           <FlowNode variant="app" size="md">
-            <div style={{ fontWeight: 600 }}>Telegram Client</div>
+            <div style={{ 'font-weight': '600' }}>Telegram Client</div>
           </FlowNode>
           <Arrow direction="down" label="Bot API" />
           <FlowNode variant="service" size="md">
-            <div style={{ fontWeight: 600 }}>Telegram API</div>
+            <div style={{ 'font-weight': '600' }}>Telegram API</div>
           </FlowNode>
         </FlowColumn>
 
         <FlowColumn gap={8}>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', textAlign: 'center' }}>WebView</div>
+          <div style={{ 'font-size': '11px', color: 'rgba(255,255,255,0.4)', 'text-align': 'center' }}>WebView</div>
           <Arrow direction="right" />
         </FlowColumn>
 
         <FlowColumn gap={8}>
           <FlowNode variant="compute" size="md">
-            <div style={{ fontWeight: 600 }}>Mini App</div>
-            <div style={{ fontSize: 11, opacity: 0.7 }}>(frontend)</div>
+            <div style={{ 'font-weight': '600' }}>Mini App</div>
+            <div style={{ 'font-size': '11px', opacity: '0.7' }}>(frontend)</div>
           </FlowNode>
           <Arrow direction="down" label="HTTPS" />
           <FlowNode variant="security" size="md">
-            <div style={{ fontWeight: 600 }}>Ваш Backend</div>
-            <div style={{ fontSize: 11, opacity: 0.7 }}>(валидация initData)</div>
+            <div style={{ 'font-weight': '600' }}>Ваш Backend</div>
+            <div style={{ 'font-size': '11px', opacity: '0.7' }}>(валидация initData)</div>
           </FlowNode>
         </FlowColumn>
       </FlowRow>

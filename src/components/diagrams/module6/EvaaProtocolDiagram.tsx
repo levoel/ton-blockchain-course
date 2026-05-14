@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * EvaaProtocolDiagram - EVAA lending protocol flow
  */
@@ -24,11 +25,11 @@ export function EvaaProtocolDiagram() {
         </FlowRow>
 
         <FlowNode variant="cluster" size="lg" style={{ width: '100%' }}>
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>EVAA Protocol</div>
-          <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace', textAlign: 'left' }}>
+          <div style={{ 'font-weight': '600', 'margin-bottom': '6px' }}>EVAA Protocol</div>
+          <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace', 'text-align': 'left' }}>
             <div>Pool USDT: reserve = 100,000 USDT</div>
             <div>Pool TON:  reserve = 50,000 TON</div>
-            <div style={{ marginTop: 4 }}>Utilization USDT: 65%</div>
+            <div style={{ 'margin-top': '4px' }}>Utilization USDT: 65%</div>
             <div>Borrow rate: зависит от utilization</div>
           </div>
         </FlowNode>
@@ -37,15 +38,15 @@ export function EvaaProtocolDiagram() {
           <FlowColumn gap={4}>
             <Arrow direction="down" label="aUSDT (receipt)" />
             <FlowNode variant="connector" size="sm">
-              <div style={{ fontSize: 11 }}>Supplier получает</div>
-              <div style={{ fontSize: 11 }}>процентный доход</div>
+              <div style={{ 'font-size': '11px' }}>Supplier получает</div>
+              <div style={{ 'font-size': '11px' }}>процентный доход</div>
             </FlowNode>
           </FlowColumn>
           <FlowColumn gap={4}>
             <Arrow direction="down" label="borrow USDT" />
             <FlowNode variant="connector" size="sm">
-              <div style={{ fontSize: 11 }}>Borrower получает</div>
-              <div style={{ fontSize: 11 }}>USDT, не продавая TON</div>
+              <div style={{ 'font-size': '11px' }}>Borrower получает</div>
+              <div style={{ 'font-size': '11px' }}>USDT, не продавая TON</div>
             </FlowNode>
           </FlowColumn>
         </FlowRow>

@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * ContractVerificationDiagram - Verification process flow
  */
@@ -13,7 +14,7 @@ export function ContractVerificationDiagram() {
     <DiagramContainer title="Процесс верификации контракта" color="emerald">
       <FlowColumn gap={10}>
         <FlowNode variant="compute" size="md">
-          <div style={{ fontWeight: 600 }}>Исходный код + Версия компилятора + Настройки</div>
+          <div style={{ 'font-weight': '600' }}>Исходный код + Версия компилятора + Настройки</div>
         </FlowNode>
         <Arrow direction="down" />
         <FlowNode variant="connector" size="sm">Компиляция</FlowNode>
@@ -21,7 +22,7 @@ export function ContractVerificationDiagram() {
         <FlowNode variant="storage" size="sm">Code Cell Hash (результат)</FlowNode>
         <Arrow direction="down" />
         <FlowNode variant="service" size="md">
-          <div style={{ fontWeight: 600 }}>Сравнение с on-chain байткодом контракта</div>
+          <div style={{ 'font-weight': '600' }}>Сравнение с on-chain байткодом контракта</div>
         </FlowNode>
         <Arrow direction="down" />
         <FlowRow gap={16}>
@@ -54,7 +55,7 @@ export function DeployVerifyFlowDiagram() {
     <DiagramContainer title="Пайплайн: деплой → верификация" color="blue">
       <FlowColumn gap={8}>
         {steps.map((step, i) => (
-          <FlowColumn key={step.label} gap={8}>
+          <FlowColumn gap={8}>
             <FlowNode variant={step.variant} size="sm" style={{ width: '100%' }}>
               {step.label}
             </FlowNode>

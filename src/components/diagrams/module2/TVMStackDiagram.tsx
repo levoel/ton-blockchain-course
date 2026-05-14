@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * TVMStackDiagram - Interactive TVM stack execution step-through
  *
@@ -5,7 +6,7 @@
  * rendering the stack bottom-to-top with highlighted current element.
  */
 
-import { useState } from 'react';
+import { createSignal } from 'solid-js';
 import { DiagramContainer } from '@primitives/DiagramContainer';
 import { DiagramTooltip } from '@primitives/Tooltip';
 import { DataBox } from '@primitives/DataBox';
@@ -86,72 +87,71 @@ const STEPS: TVMStep[] = [
 ];
 
 export function TVMStackDiagram() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = createSignal(0);
 
-  const current = STEPS[step];
+  const current = () => STEPS[step()];
 
   return (
     <DiagramContainer title="TVM Stack Machine" color="purple">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '14px' }}>
         {/* Program title */}
         <div style={{
-          fontSize: 11,
+          'font-size': '11px',
           color: colors.textMuted,
-          textAlign: 'center',
-          textTransform: 'uppercase',
-          letterSpacing: '0.05em',
+          'text-align': 'center',
+          'text-transform': 'uppercase',
+          'letter-spacing': '0.05em',
         }}>
           Программа: Отправка TON с контракта
         </div>
 
         {/* Main layout: instruction + stack side by side */}
-        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '14px', 'flex-wrap': 'wrap' }}>
           {/* Instruction panel */}
-          <div style={{ flex: '1 1 200px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <DiagramTooltip content={current.tooltip}>
+          <div style={{ flex: '1 1 200px', display: 'flex', 'flex-direction': 'column', gap: '10px' }}>
+            <DiagramTooltip content={current().tooltip}>
               <DataBox
                 label="Инструкция"
-                value={current.instruction}
+                value={current().instruction}
                 variant="highlight"
               />
             </DiagramTooltip>
             <div style={{
               ...glassStyle,
-              padding: 12,
-              fontSize: 12,
+              padding: '12px',
+              'font-size': '12px',
               color: colors.text,
-              lineHeight: 1.6,
+              'line-height': '1.6',
             }}>
-              {current.description}
+              {current().description}
             </div>
 
             {/* All instructions list */}
-            <div style={{ ...glassStyle, padding: 10 }}>
+            <div style={{ ...glassStyle, padding: '10px' }}>
               <div style={{
-                fontSize: 10,
+                'font-size': '10px',
                 color: colors.textMuted,
-                marginBottom: 6,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
+                'margin-bottom': '6px',
+                'text-transform': 'uppercase',
+                'letter-spacing': '0.05em',
               }}>
                 Все инструкции
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <div style={{ display: 'flex', 'flex-direction': 'column', gap: '2px' }}>
                 {STEPS.map((s, i) => (
                   <div
-                    key={i}
                     onClick={() => setStep(i)}
                     style={{
-                      fontSize: 11,
-                      fontFamily: 'monospace',
+                      'font-size': '11px',
+                      'font-family': 'monospace',
                       padding: '3px 6px',
-                      borderRadius: 4,
+                      'border-radius': '4px',
                       cursor: 'pointer',
-                      color: i === step ? colors.secondary : i < step ? colors.textMuted : colors.text,
-                      background: i === step ? `${colors.secondary}15` : 'transparent',
-                      border: `1px solid ${i === step ? colors.secondary + '40' : 'transparent'}`,
-                      textDecoration: i < step ? 'line-through' : 'none',
-                      opacity: i < step ? 0.5 : 1,
+                      color: i === step() ? colors.secondary : i < step() ? colors.textMuted : colors.text,
+                      background: i === step() ? `${colors.secondary}15` : 'transparent',
+                      border: `1px solid ${i === step() ? colors.secondary + '40' : 'transparent'}`,
+                      'text-decoration': i < step() ? 'line-through' : 'none',
+                      opacity: i < step() ? '0.5' : '1',
                       transition: 'all 150ms ease',
                     }}
                   >
@@ -163,55 +163,54 @@ export function TVMStackDiagram() {
           </div>
 
           {/* Stack visualization - bottom to top */}
-          <div style={{ flex: '1 1 160px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+          <div style={{ flex: '1 1 160px', display: 'flex', 'flex-direction': 'column', 'justify-content': 'flex-end' }}>
             <div style={{
-              fontSize: 10,
+              'font-size': '10px',
               color: colors.textMuted,
-              textAlign: 'center',
-              marginBottom: 6,
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
+              'text-align': 'center',
+              'margin-bottom': '6px',
+              'text-transform': 'uppercase',
+              'letter-spacing': '0.05em',
             }}>
-              Стек ({current.stack.length} {current.stack.length === 1 ? 'элемент' : current.stack.length < 5 ? 'элемента' : 'элементов'})
+              Стек ({current().stack.length} {current().stack.length === 1 ? 'элемент' : current().stack.length < 5 ? 'элемента' : 'элементов'})
             </div>
 
             <div style={{
               ...glassStyle,
-              padding: 10,
-              minHeight: 180,
+              padding: '10px',
+              'min-height': '180px',
               display: 'flex',
-              flexDirection: 'column-reverse',
-              gap: 4,
-              justifyContent: 'flex-start',
+              'flex-direction': 'column-reverse',
+              gap: '4px',
+              'justify-content': 'flex-start',
             }}>
-              {current.stack.length === 0 ? (
+              {current().stack.length === 0 ? (
                 <div style={{
-                  textAlign: 'center',
-                  fontSize: 12,
+                  'text-align': 'center',
+                  'font-size': '12px',
                   color: colors.textMuted,
-                  padding: 20,
-                  fontStyle: 'italic',
+                  padding: '20px',
+                  'font-style': 'italic',
                 }}>
                   Стек пуст
                 </div>
               ) : (
-                current.stack.map((val, i) => (
+                current().stack.map((val, i) => (
                   <div
-                    key={`${step}-${i}`}
                     style={{
                       ...glassStyle,
                       padding: '8px 12px',
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                      color: i === current.highlightIndex ? colors.secondary : colors.text,
-                      border: `1px solid ${i === current.highlightIndex ? colors.secondary + '80' : colors.border}`,
-                      background: i === current.highlightIndex ? `${colors.secondary}15` : 'rgba(255, 255, 255, 0.03)',
-                      textAlign: 'center',
+                      'font-family': 'monospace',
+                      'font-size': '12px',
+                      color: i === current().highlightIndex ? colors.secondary : colors.text,
+                      border: `1px solid ${i === current().highlightIndex ? colors.secondary + '80' : colors.border}`,
+                      background: i === current().highlightIndex ? `${colors.secondary}15` : 'rgba(255, 255, 255, 0.03)',
+                      'text-align': 'center',
                       transition: 'all 200ms ease',
                     }}
                   >
-                    <div style={{ fontSize: 9, color: colors.textMuted, marginBottom: 2 }}>
-                      s{current.stack.length - 1 - i}
+                    <div style={{ 'font-size': '9px', color: colors.textMuted, 'margin-bottom': '2px' }}>
+                      s{current().stack.length - 1 - i}
                     </div>
                     {val}
                   </div>
@@ -222,10 +221,10 @@ export function TVMStackDiagram() {
             {/* Stack direction indicator */}
             <div style={{
               display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: 9,
+              'justify-content': 'space-between',
+              'font-size': '9px',
               color: colors.textMuted,
-              marginTop: 4,
+              'margin-top': '4px',
               padding: '0 4px',
             }}>
               <span>bottom</span>
@@ -235,35 +234,35 @@ export function TVMStackDiagram() {
         </div>
 
         {/* Step controls */}
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', 'justify-content': 'center', 'align-items': 'center', gap: '12px' }}>
           <button
-            onClick={() => setStep(Math.max(0, step - 1))}
-            disabled={step === 0}
+            onClick={() => setStep(Math.max(0, step() - 1))}
+            disabled={step() === 0}
             style={{
               ...glassStyle,
               padding: '8px 20px',
-              cursor: step === 0 ? 'not-allowed' : 'pointer',
-              fontSize: 13,
-              color: step === 0 ? colors.textMuted : colors.text,
-              opacity: step === 0 ? 0.5 : 1,
+              cursor: step() === 0 ? 'not-allowed' : 'pointer',
+              'font-size': '13px',
+              color: step() === 0 ? colors.textMuted : colors.text,
+              opacity: step() === 0 ? '0.5' : '1',
               border: `1px solid ${colors.border}`,
             }}
           >
             Назад
           </button>
-          <span style={{ fontSize: 12, color: colors.textMuted, fontFamily: 'monospace' }}>
-            Шаг {step + 1} / {STEPS.length}
+          <span style={{ 'font-size': '12px', color: colors.textMuted, 'font-family': 'monospace' }}>
+            Шаг {step() + 1} / {STEPS.length}
           </span>
           <button
-            onClick={() => setStep(Math.min(STEPS.length - 1, step + 1))}
-            disabled={step === STEPS.length - 1}
+            onClick={() => setStep(Math.min(STEPS.length - 1, step() + 1))}
+            disabled={step() === STEPS.length - 1}
             style={{
               ...glassStyle,
               padding: '8px 20px',
-              cursor: step === STEPS.length - 1 ? 'not-allowed' : 'pointer',
-              fontSize: 13,
-              color: step === STEPS.length - 1 ? colors.textMuted : colors.text,
-              opacity: step === STEPS.length - 1 ? 0.5 : 1,
+              cursor: step() === STEPS.length - 1 ? 'not-allowed' : 'pointer',
+              'font-size': '13px',
+              color: step() === STEPS.length - 1 ? colors.textMuted : colors.text,
+              opacity: step() === STEPS.length - 1 ? '0.5' : '1',
               border: `1px solid ${colors.border}`,
             }}
           >

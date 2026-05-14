@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * UpgradePhasesDiagram - set_code vs set_data execution phases
  *
@@ -16,27 +17,27 @@ export function UpgradePhasesDiagram() {
       <FlowColumn gap={12}>
         <FlowRow gap={16}>
           <FlowNode variant="compute" size="lg">
-            <div style={{ fontWeight: 600, marginBottom: 6 }}>Compute Phase</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>1. Проверить отправителя</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>2. set_data(новые_данные) ← немедленно</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>3. set_code(новый_код) →</div>
+            <div style={{ 'font-weight': '600', 'margin-bottom': '6px' }}>Compute Phase</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>1. Проверить отправителя</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>2. set_data(новые_данные) ← немедленно</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>3. set_code(новый_код) →</div>
           </FlowNode>
 
           <Arrow direction="right" label="отложено" />
 
           <FlowNode variant="connector" size="lg">
-            <div style={{ fontWeight: 600, marginBottom: 6 }}>Action Phase</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>4. Применить новый код</div>
+            <div style={{ 'font-weight': '600', 'margin-bottom': '6px' }}>Action Phase</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>4. Применить новый код</div>
           </FlowNode>
         </FlowRow>
 
         <div style={{
-          fontSize: 11,
+          'font-size': '11px',
           color: 'rgba(255,255,255,0.5)',
-          textAlign: 'center',
+          'text-align': 'center',
           padding: '8px 12px',
           background: 'rgba(255,255,255,0.03)',
-          borderRadius: 8,
+          'border-radius': '8px',
           border: '1px solid rgba(255,255,255,0.06)',
         }}>
           После транзакции: контракт имеет новый код И новые данные

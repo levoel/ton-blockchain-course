@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * JettonTransferChainDiagram - 3-message Jetton transfer sequence
  */

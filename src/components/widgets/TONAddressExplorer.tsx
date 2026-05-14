@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * TONAddressExplorer - Interactive TON address decoder widget
  *
@@ -9,7 +10,7 @@
  * Wrapped in DiagramContainer for visual consistency with course diagrams.
  */
 
-import { useState, useCallback } from 'react';
+import { createSignal } from 'solid-js';
 import { DiagramContainer } from '@primitives/DiagramContainer';
 import { DataBox } from '@primitives/DataBox';
 import { colors, glassStyle } from '@primitives/shared';
@@ -92,15 +93,15 @@ function decodeAddress(input: string): DecodeResult {
   }
 }
 
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
+function CopyButton(props: { text: string }) {
+  const [copied, setCopied] = createSignal(false);
 
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(text).then(() => {
+  const handleCopy = () => {
+    navigator.clipboard.writeText(props.text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     });
-  }, [text]);
+  };
 
   return (
     <button
@@ -108,21 +109,21 @@ function CopyButton({ text }: { text: string }) {
       style={{
         ...glassStyle,
         padding: '2px 8px',
-        fontSize: 10,
+        'font-size': '10px',
         cursor: 'pointer',
-        color: copied ? colors.success : colors.textMuted,
-        border: `1px solid ${copied ? colors.success + '40' : colors.border}`,
+        color: copied() ? colors.success : colors.textMuted,
+        border: `1px solid ${copied() ? colors.success + '40' : colors.border}`,
         transition: 'all 200ms ease',
-        marginLeft: 6,
-        whiteSpace: 'nowrap',
+        'margin-left': '6px',
+        'white-space': 'nowrap',
       }}
     >
-      {copied ? 'Скопировано' : 'Копировать'}
+      {copied() ? 'Скопировано' : 'Копировать'}
     </button>
   );
 }
 
-function AddressField({ label, value }: { label: string; value: string }) {
+function AddressField(props: { label: string; value: string }) {
   return (
     <div
       style={{
@@ -130,35 +131,35 @@ function AddressField({ label, value }: { label: string; value: string }) {
         padding: '8px 12px',
         border: `1px solid ${colors.border}`,
         display: 'flex',
-        alignItems: 'center',
-        gap: 8,
+        'align-items': 'center',
+        gap: '8px',
       }}
     >
-      <div style={{ fontSize: 10, color: colors.textMuted, minWidth: 110, flexShrink: 0 }}>
-        {label}
+      <div style={{ 'font-size': '10px', color: colors.textMuted, 'min-width': '110px', 'flex-shrink': '0' }}>
+        {props.label}
       </div>
       <div
         style={{
-          fontSize: 11,
-          fontFamily: 'monospace',
+          'font-size': '11px',
+          'font-family': 'monospace',
           color: colors.text,
           overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          flex: 1,
+          'text-overflow': 'ellipsis',
+          'white-space': 'nowrap',
+          flex: '1',
         }}
       >
-        {value}
+        {props.value}
       </div>
-      <CopyButton text={value} />
+      <CopyButton text={props.value} />
     </div>
   );
 }
 
 export function TONAddressExplorer() {
-  const [input, setInput] = useState('');
+  const [input, setInput] = createSignal('');
 
-  const result = decodeAddress(input);
+  const result = () => decodeAddress(input());
 
   const handleExample = () => {
     setInput(EXAMPLE_ADDRESS);
@@ -166,23 +167,23 @@ export function TONAddressExplorer() {
 
   return (
     <DiagramContainer title="TON Address Explorer" color="purple">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '14px' }}>
         {/* Input field */}
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '8px', 'align-items': 'center' }}>
           <input
             type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
+            value={input()}
+            onInput={(e) => setInput(e.currentTarget.value)}
             placeholder="EQA... / UQA... / 0:ca6e..."
             style={{
               ...glassStyle,
-              flex: 1,
+              flex: '1',
               padding: '10px 14px',
-              fontSize: 13,
-              fontFamily: 'monospace',
+              'font-size': '13px',
+              'font-family': 'monospace',
               color: colors.text,
               border: `1px solid ${
-                !result.valid && result.error ? colors.danger + '60' : colors.border
+                !result().valid && (result() as InvalidAddress).error ? colors.danger + '60' : colors.border
               }`,
               outline: 'none',
               background: 'rgba(255, 255, 255, 0.03)',
@@ -194,11 +195,11 @@ export function TONAddressExplorer() {
             style={{
               ...glassStyle,
               padding: '10px 14px',
-              fontSize: 12,
+              'font-size': '12px',
               cursor: 'pointer',
               color: colors.textMuted,
               border: `1px solid ${colors.border}`,
-              whiteSpace: 'nowrap',
+              'white-space': 'nowrap',
               transition: 'all 200ms ease',
             }}
           >
@@ -207,89 +208,89 @@ export function TONAddressExplorer() {
         </div>
 
         {/* Error state */}
-        {!result.valid && result.error && (
+        {!result().valid && (result() as InvalidAddress).error && (
           <div
             style={{
               ...glassStyle,
               padding: '10px 14px',
-              fontSize: 12,
+              'font-size': '12px',
               color: colors.danger,
               border: `1px solid ${colors.danger}30`,
-              textAlign: 'center',
+              'text-align': 'center',
             }}
           >
-            {result.error}
+            {(result() as InvalidAddress).error}
           </div>
         )}
 
         {/* Decoded fields */}
-        {result.valid && (
+        {result().valid && (
           <>
             {/* Flag and format info */}
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
               <DataBox
                 label="Формат"
                 value={
-                  result.isBounceable
+                  (result() as DecodedAddress).isBounceable
                     ? 'User-friendly (bounceable)'
                     : 'User-friendly (non-bounceable)'
                 }
               />
               <DataBox
                 label="Workchain"
-                value={`${result.workchain} (${result.workchain === 0 ? 'basechain' : 'masterchain'})`}
+                value={`${(result() as DecodedAddress).workchain} (${(result() as DecodedAddress).workchain === 0 ? 'basechain' : 'masterchain'})`}
               />
               <DataBox
                 label="Флаг"
-                value={`${result.flagByte} -- ${result.flagMeaning}`}
+                value={`${(result() as DecodedAddress).flagByte} -- ${(result() as DecodedAddress).flagMeaning}`}
                 variant="highlight"
               />
             </div>
 
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
               <DataBox
                 label="Тестовая сеть"
-                value={result.isTestOnly ? 'Да' : 'Нет'}
-                variant={result.isTestOnly ? 'highlight' : 'default'}
+                value={(result() as DecodedAddress).isTestOnly ? 'Да' : 'Нет'}
+                variant={(result() as DecodedAddress).isTestOnly ? 'highlight' : 'default'}
               />
               <DataBox label="CRC16" value="Валиден" />
             </div>
 
             {/* Account hash */}
-            <AddressField label="Hash аккаунта" value={result.hash} />
+            <AddressField label="Hash аккаунта" value={(result() as DecodedAddress).hash} />
 
             {/* Format conversions */}
             <div
               style={{
-                fontSize: 11,
+                'font-size': '11px',
                 color: colors.textMuted,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                fontWeight: 600,
-                marginTop: 4,
+                'text-transform': 'uppercase',
+                'letter-spacing': '0.05em',
+                'font-weight': '600',
+                'margin-top': '4px',
               }}
             >
               Конвертация форматов
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <AddressField label="Bounceable" value={result.bounceable} />
-              <AddressField label="Non-bounceable" value={result.nonBounceable} />
-              <AddressField label="Raw" value={result.raw} />
+            <div style={{ display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
+              <AddressField label="Bounceable" value={(result() as DecodedAddress).bounceable} />
+              <AddressField label="Non-bounceable" value={(result() as DecodedAddress).nonBounceable} />
+              <AddressField label="Raw" value={(result() as DecodedAddress).raw} />
             </div>
           </>
         )}
 
         {/* Empty state hint */}
-        {!result.valid && !result.error && (
+        {!result().valid && !(result() as InvalidAddress).error && (
           <div
             style={{
               ...glassStyle,
               padding: '14px',
-              fontSize: 12,
+              'font-size': '12px',
               color: colors.textMuted,
-              textAlign: 'center',
-              lineHeight: 1.6,
+              'text-align': 'center',
+              'line-height': '1.6',
               border: `1px solid ${colors.border}`,
             }}
           >
@@ -301,10 +302,10 @@ export function TONAddressExplorer() {
         {/* Key insight */}
         <div
           style={{
-            fontSize: 11,
+            'font-size': '11px',
             color: colors.accent,
-            textAlign: 'center',
-            lineHeight: 1.5,
+            'text-align': 'center',
+            'line-height': '1.5',
             padding: '8px 12px',
             ...glassStyle,
             border: `1px solid ${colors.accent}20`,

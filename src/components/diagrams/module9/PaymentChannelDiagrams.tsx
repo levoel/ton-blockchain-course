@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * Payment channel diagrams
  */
@@ -12,14 +13,14 @@ export function OnchainVsChannelDiagram() {
   return (
     <DiagramContainer title="Обычные транзакции vs Платёжный канал" color="amber">
       <FlowRow gap={24} align="start">
-        <FlowColumn gap={6} style={{ flex: 1 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'rgba(244, 63, 94, 0.8)', textAlign: 'center' }}>
+        <FlowColumn gap={6} style={{ flex: '1' }}>
+          <div style={{ 'font-size': '12px', 'font-weight': '600', color: 'rgba(244, 63, 94, 0.8)', 'text-align': 'center' }}>
             Обычные (5 транзакций = 5x газ)
           </div>
           <div style={{
-            fontFamily: 'monospace', fontSize: 11, lineHeight: 1.6,
+            'font-family': 'monospace', 'font-size': '11px', 'line-height': '1.6',
             color: 'rgba(255,255,255,0.6)', padding: '8px 12px',
-            background: 'rgba(255,255,255,0.03)', borderRadius: 8,
+            background: 'rgba(255,255,255,0.03)', 'border-radius': '8px',
             border: '1px solid rgba(255,255,255,0.08)',
           }}>
             <div>Алиса ──tx1──► Боб (on-chain)</div>
@@ -30,14 +31,14 @@ export function OnchainVsChannelDiagram() {
           </div>
         </FlowColumn>
 
-        <FlowColumn gap={6} style={{ flex: 1 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'rgba(52, 211, 153, 0.8)', textAlign: 'center' }}>
+        <FlowColumn gap={6} style={{ flex: '1' }}>
+          <div style={{ 'font-size': '12px', 'font-weight': '600', color: 'rgba(52, 211, 153, 0.8)', 'text-align': 'center' }}>
             Канал (2 транзакции = 2x газ)
           </div>
           <div style={{
-            fontFamily: 'monospace', fontSize: 11, lineHeight: 1.6,
+            'font-family': 'monospace', 'font-size': '11px', 'line-height': '1.6',
             color: 'rgba(255,255,255,0.6)', padding: '8px 12px',
-            background: 'rgba(255,255,255,0.03)', borderRadius: 8,
+            background: 'rgba(255,255,255,0.03)', 'border-radius': '8px',
             border: '1px solid rgba(255,255,255,0.08)',
           }}>
             <div style={{ color: 'rgba(245, 158, 11, 0.8)' }}>открытие канала (on-chain)</div>
@@ -57,19 +58,19 @@ export function SemiChannelDiagram() {
   return (
     <DiagramContainer title="Структура платёжного канала" color="blue">
       <FlowNode variant="cluster" size="lg" style={{ width: '100%' }}>
-        <div style={{ fontWeight: 600, marginBottom: 10 }}>Payment Channel</div>
+        <div style={{ 'font-weight': '600', 'margin-bottom': '10px' }}>Payment Channel</div>
         <FlowColumn gap={8}>
           <FlowNode variant="connector" size="md" style={{ width: '100%' }}>
-            <div style={{ fontWeight: 600, fontSize: 12 }}>Semi-channel A → B</div>
-            <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace', textAlign: 'left', marginTop: 4 }}>
+            <div style={{ 'font-weight': '600', 'font-size': '12px' }}>Semi-channel A → B</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace', 'text-align': 'left', 'margin-top': '4px' }}>
               <div>seqno: 5</div>
               <div>sent: 15 TON</div>
               <div>{'conditional: {...}'}</div>
             </div>
           </FlowNode>
           <FlowNode variant="connector" size="md" style={{ width: '100%' }}>
-            <div style={{ fontWeight: 600, fontSize: 12 }}>Semi-channel B → A</div>
-            <div style={{ fontSize: 11, opacity: 0.8, fontFamily: 'monospace', textAlign: 'left', marginTop: 4 }}>
+            <div style={{ 'font-weight': '600', 'font-size': '12px' }}>Semi-channel B → A</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'font-family': 'monospace', 'text-align': 'left', 'margin-top': '4px' }}>
               <div>seqno: 3</div>
               <div>sent: 8 TON</div>
               <div>{'conditional: {...}'}</div>
@@ -77,9 +78,9 @@ export function SemiChannelDiagram() {
           </FlowNode>
         </FlowColumn>
         <div style={{
-          marginTop: 8, paddingTop: 8,
-          borderTop: '1px solid rgba(255,255,255,0.15)',
-          fontSize: 11, color: 'rgba(255,255,255,0.6)', fontFamily: 'monospace',
+          'margin-top': '8px', 'padding-top': '8px',
+          'border-top': '1px solid rgba(255,255,255,0.15)',
+          'font-size': '11px', color: 'rgba(255,255,255,0.6)', 'font-family': 'monospace',
         }}>
           Итог: Алиса отправила 15, получила 8<br />
           Нетто: Алиса → Боб = 7 TON
@@ -101,11 +102,11 @@ export function ChannelLifecycleDiagram() {
     <DiagramContainer title="Жизненный цикл платёжного канала" color="emerald">
       <FlowRow gap={8}>
         {phases.map((phase, i) => (
-          <FlowRow key={phase.label} gap={6}>
+          <FlowRow gap={6}>
             <FlowNode variant={phase.variant} size="sm">
-              <div style={{ fontWeight: 600, fontSize: 11 }}>{phase.label}</div>
-              <div style={{ fontSize: 10, opacity: 0.7, lineHeight: 1.4, marginTop: 2 }}>{phase.desc}</div>
-              <div style={{ fontSize: 9, opacity: 0.5, marginTop: 2 }}>{phase.note}</div>
+              <div style={{ 'font-weight': '600', 'font-size': '11px' }}>{phase.label}</div>
+              <div style={{ 'font-size': '10px', opacity: '0.7', 'line-height': '1.4', 'margin-top': '2px' }}>{phase.desc}</div>
+              <div style={{ 'font-size': '9px', opacity: '0.5', 'margin-top': '2px' }}>{phase.note}</div>
             </FlowNode>
             {i < phases.length - 1 && <Arrow direction="right" />}
           </FlowRow>
@@ -124,14 +125,14 @@ export function CooperativeCloseDiagram() {
           <FlowNode variant="app" size="sm">Боб</FlowNode>
         </FlowRow>
         <div style={{
-          fontFamily: 'monospace', fontSize: 11, lineHeight: 1.8,
+          'font-family': 'monospace', 'font-size': '11px', 'line-height': '1.8',
           color: 'rgba(255,255,255,0.6)', padding: '8px 12px',
-          background: 'rgba(255,255,255,0.03)', borderRadius: 8,
-          border: '1px solid rgba(255,255,255,0.08)', textAlign: 'center',
+          background: 'rgba(255,255,255,0.03)', 'border-radius': '8px',
+          border: '1px solid rgba(255,255,255,0.08)', 'text-align': 'center',
         }}>
           <div>"Давай закроем: тебе 57, мне 43" →</div>
           <div>← "Согласен"</div>
-          <div style={{ marginTop: 4, color: 'rgba(52, 211, 153, 0.8)' }}>
+          <div style={{ 'margin-top': '4px', color: 'rgba(52, 211, 153, 0.8)' }}>
             cooperative_close (подписан обоими)
           </div>
         </div>
@@ -155,16 +156,16 @@ export function UncooperativeCloseDiagram() {
           <FlowNode variant="app" size="sm">Боб</FlowNode>
         </FlowRow>
         <div style={{
-          fontFamily: 'monospace', fontSize: 11, lineHeight: 1.8,
+          'font-family': 'monospace', 'font-size': '11px', 'line-height': '1.8',
           color: 'rgba(255,255,255,0.6)', padding: '8px 12px',
-          background: 'rgba(255,255,255,0.03)', borderRadius: 8,
+          background: 'rgba(255,255,255,0.03)', 'border-radius': '8px',
           border: '1px solid rgba(255,255,255,0.08)',
         }}>
           <div>Алиса → start_uncooperative_close (states A5, B3)</div>
           <div style={{ color: 'rgba(245, 158, 11, 0.7)' }}>Карантин (grace period)...</div>
           <div>Боб → challenge: state B4 (более свежий!)</div>
           <div style={{ color: 'rgba(255,255,255,0.5)' }}>Обновление состояния → Таймаут → settle_conditionals</div>
-          <div style={{ marginTop: 4, color: 'rgba(52, 211, 153, 0.8)' }}>
+          <div style={{ 'margin-top': '4px', color: 'rgba(52, 211, 153, 0.8)' }}>
             Финальное распределение: Алиса ← 41 TON | Боб ← 59 TON
           </div>
         </div>

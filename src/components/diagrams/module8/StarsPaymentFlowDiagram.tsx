@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * StarsPaymentFlowDiagram - Telegram Stars payment sequence
  */

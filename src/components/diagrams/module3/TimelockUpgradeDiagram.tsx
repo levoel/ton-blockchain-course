@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * TimelockUpgradeDiagram - Two-phase timelocked upgrade
  */
@@ -16,19 +17,19 @@ export function TimelockUpgradeDiagram() {
           <FlowNode variant="app" size="sm">Администратор</FlowNode>
           <Arrow direction="right" label="Этап 1" />
           <FlowNode variant="service" size="md">
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>Запрос обновления</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>Сохранить pending_code</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>pending_until = now() + DELAY</div>
+            <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>Запрос обновления</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>Сохранить pending_code</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>pending_until = now() + DELAY</div>
           </FlowNode>
         </FlowRow>
 
         <div style={{
-          textAlign: 'center',
-          fontSize: 12,
+          'text-align': 'center',
+          'font-size': '12px',
           color: 'rgba(255,255,255,0.5)',
           padding: '8px 16px',
           background: 'rgba(255,255,255,0.03)',
-          borderRadius: 8,
+          'border-radius': '8px',
           border: '1px dashed rgba(255,255,255,0.15)',
         }}>
           ⏳ DELAY (например, 24 часа) ⏳
@@ -38,10 +39,10 @@ export function TimelockUpgradeDiagram() {
           <FlowNode variant="app" size="sm">Администратор</FlowNode>
           <Arrow direction="right" label="Этап 2" />
           <FlowNode variant="connector" size="md">
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>Подтверждение</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>Проверить: now() ≥ pending_until?</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>set_code(pending_code)</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>OK: код обновлён</div>
+            <div style={{ 'font-weight': '600', 'margin-bottom': '4px' }}>Подтверждение</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>Проверить: now() ≥ pending_until?</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>set_code(pending_code)</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>OK: код обновлён</div>
           </FlowNode>
         </FlowRow>
       </FlowColumn>

@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * MainButtonDiagram - MainButton UI position in Mini App
  */
@@ -9,27 +10,27 @@ import { FlowColumn } from '@primitives/FlowColumn';
 export function MainButtonDiagram() {
   return (
     <DiagramContainer title="MainButton в Mini App" color="blue">
-      <FlowNode variant="cluster" size="lg" style={{ width: '100%', maxWidth: 320, margin: '0 auto' }}>
+      <FlowNode variant="cluster" size="lg" style={{ width: '100%', 'max-width': '320px', margin: '0 auto' }}>
         <FlowColumn gap={8}>
           <div style={{
             padding: '24px 16px',
-            textAlign: 'center',
+            'text-align': 'center',
             color: 'rgba(255,255,255,0.5)',
-            fontSize: 12,
+            'font-size': '12px',
           }}>
             Содержимое Mini App
           </div>
           <div style={{
-            borderTop: '1px solid rgba(255,255,255,0.15)',
-            paddingTop: 8,
+            'border-top': '1px solid rgba(255,255,255,0.15)',
+            'padding-top': '8px',
             display: 'flex',
-            alignItems: 'center',
-            gap: 8,
+            'align-items': 'center',
+            gap: '8px',
           }}>
-            <FlowNode variant="connector" size="md" style={{ width: '100%', textAlign: 'center' }}>
+            <FlowNode variant="connector" size="md" style={{ width: '100%', 'text-align': 'center' }}>
               Оформить заказ
             </FlowNode>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', whiteSpace: 'nowrap' }}>← MainButton</span>
+            <span style={{ 'font-size': '10px', color: 'rgba(255,255,255,0.4)', 'white-space': 'nowrap' }}>← MainButton</span>
           </div>
         </FlowColumn>
       </FlowNode>
@@ -44,24 +45,24 @@ export function MainButtonDiagram() {
 export function BackButtonDiagram() {
   return (
     <DiagramContainer title="BackButton в Mini App" color="blue">
-      <FlowNode variant="cluster" size="lg" style={{ width: '100%', maxWidth: 320, margin: '0 auto' }}>
+      <FlowNode variant="cluster" size="lg" style={{ width: '100%', 'max-width': '320px', margin: '0 auto' }}>
         <FlowColumn gap={8}>
           <div style={{
             display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            borderBottom: '1px solid rgba(255,255,255,0.15)',
-            paddingBottom: 8,
+            'align-items': 'center',
+            gap: '8px',
+            'border-bottom': '1px solid rgba(255,255,255,0.15)',
+            'padding-bottom': '8px',
           }}>
-            <span style={{ color: 'rgba(96, 165, 250, 0.8)', fontSize: 14 }}>←</span>
-            <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12, fontWeight: 600 }}>Детали товара</span>
-            <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', marginLeft: 'auto', whiteSpace: 'nowrap' }}>← BackButton</span>
+            <span style={{ color: 'rgba(96, 165, 250, 0.8)', 'font-size': '14px' }}>←</span>
+            <span style={{ color: 'rgba(255,255,255,0.7)', 'font-size': '12px', 'font-weight': '600' }}>Детали товара</span>
+            <span style={{ 'font-size': '10px', color: 'rgba(255,255,255,0.4)', 'margin-left': 'auto', 'white-space': 'nowrap' }}>← BackButton</span>
           </div>
           <div style={{
             padding: '24px 16px',
-            textAlign: 'center',
+            'text-align': 'center',
             color: 'rgba(255,255,255,0.5)',
-            fontSize: 12,
+            'font-size': '12px',
           }}>
             Содержимое экрана
           </div>

@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * RedStoneArchDiagram - RedStone pull-model oracle architecture
  */
@@ -12,22 +13,22 @@ export function RedStoneArchDiagram() {
     <DiagramContainer title="Архитектура RedStone (pull-модель)" color="emerald">
       <FlowColumn gap={12}>
         <FlowNode variant="monitoring" size="md">
-          <div style={{ fontWeight: 600 }}>Data Sources (биржи, API)</div>
+          <div style={{ 'font-weight': '600' }}>Data Sources (биржи, API)</div>
         </FlowNode>
         <Arrow direction="down" label="подписанные данные" />
         <FlowNode variant="storage" size="md">
-          <div style={{ fontWeight: 600 }}>Decentralized Cache Layer</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>(off-chain)</div>
+          <div style={{ 'font-weight': '600' }}>Decentralized Cache Layer</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>(off-chain)</div>
         </FlowNode>
         <Arrow direction="down" label="dApp запрашивает через SDK" />
         <FlowNode variant="app" size="md">
-          <div style={{ fontWeight: 600 }}>Пользователь</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>прикрепляет данные к вызову</div>
+          <div style={{ 'font-weight': '600' }}>Пользователь</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>прикрепляет данные к вызову</div>
         </FlowNode>
         <Arrow direction="down" />
         <FlowNode variant="service" size="md">
-          <div style={{ fontWeight: 600 }}>Smart Contract</div>
-          <div style={{ fontSize: 11, opacity: 0.7 }}>проверяет подпись и использует данные</div>
+          <div style={{ 'font-weight': '600' }}>Smart Contract</div>
+          <div style={{ 'font-size': '11px', opacity: '0.7' }}>проверяет подпись и использует данные</div>
         </FlowNode>
       </FlowColumn>
     </DiagramContainer>

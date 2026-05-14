@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * BasicUpgradeDiagram - Basic contract upgrade flow
  */
@@ -16,11 +17,11 @@ export function BasicUpgradeDiagram() {
         <Arrow direction="right" />
         <FlowColumn gap={4}>
           <FlowNode variant="service" size="lg">
-            <div style={{ fontWeight: 600, marginBottom: 6 }}>Контракт</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>├── Проверить: sender == admin?</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>├── set_code(новый_код)</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>├── set_data(новые_данные)</div>
-            <div style={{ fontSize: 11, opacity: 0.8, textAlign: 'left' }}>└── OK: код обновлён</div>
+            <div style={{ 'font-weight': '600', 'margin-bottom': '6px' }}>Контракт</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>├── Проверить: sender == admin?</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>├── set_code(новый_код)</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>├── set_data(новые_данные)</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'text-align': 'left' }}>└── OK: код обновлён</div>
           </FlowNode>
         </FlowColumn>
       </FlowRow>

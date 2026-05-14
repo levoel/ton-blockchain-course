@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * ActorIsolationDiagram - State isolation between two contract actors
  *
@@ -16,10 +17,10 @@ export function ActorIsolationDiagram() {
       <FlowRow gap={24}>
         <FlowColumn gap={4}>
           <FlowNode variant="app" size="lg">
-            <div style={{ fontWeight: 600 }}>Контракт A</div>
-            <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4 }}>state_A</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>code_A</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>balance_A</div>
+            <div style={{ 'font-weight': '600' }}>Контракт A</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'margin-top': '4px' }}>state_A</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>code_A</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>balance_A</div>
           </FlowNode>
         </FlowColumn>
 
@@ -29,10 +30,10 @@ export function ActorIsolationDiagram() {
 
         <FlowColumn gap={4}>
           <FlowNode variant="service" size="lg">
-            <div style={{ fontWeight: 600 }}>Контракт B</div>
-            <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4 }}>state_B</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>code_B</div>
-            <div style={{ fontSize: 11, opacity: 0.8 }}>balance_B</div>
+            <div style={{ 'font-weight': '600' }}>Контракт B</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8', 'margin-top': '4px' }}>state_B</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>code_B</div>
+            <div style={{ 'font-size': '11px', opacity: '0.8' }}>balance_B</div>
           </FlowNode>
         </FlowColumn>
       </FlowRow>

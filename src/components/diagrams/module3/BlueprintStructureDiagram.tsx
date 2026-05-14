@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * BlueprintStructureDiagram - Blueprint project directory structure
  *
@@ -5,7 +6,6 @@
  */
 
 import { DiagramContainer } from '@primitives/DiagramContainer';
-import { FlowColumn } from '@primitives/FlowColumn';
 
 const lines = [
   { text: 'my-contract/', indent: 0, bold: true },
@@ -27,25 +27,25 @@ export function BlueprintStructureDiagram() {
   return (
     <DiagramContainer title="Структура проекта Blueprint" color="emerald">
       <div style={{
-        fontFamily: 'monospace',
-        fontSize: 13,
-        lineHeight: 1.8,
+        'font-family': 'monospace',
+        'font-size': '13px',
+        'line-height': '1.8',
         padding: '12px 16px',
         background: 'rgba(255,255,255,0.03)',
-        borderRadius: 8,
+        'border-radius': '8px',
         border: '1px solid rgba(255,255,255,0.08)',
       }}>
         {lines.map((line, i) => (
-          <div key={i} style={{ paddingLeft: line.indent * 20, display: 'flex', gap: 12 }}>
+          <div style={{ 'padding-left': `${line.indent * 20}px`, display: 'flex', gap: '12px' }}>
             <span style={{
               color: line.bold ? 'rgba(129, 230, 217, 0.9)' : 'rgba(255,255,255,0.75)',
-              fontWeight: line.bold ? 600 : 400,
+              'font-weight': line.bold ? '600' : '400',
             }}>
               {line.indent > 0 ? (i < lines.length - 1 && lines[i + 1]?.indent >= line.indent ? '├── ' : '└── ') : ''}
               {line.text}
             </span>
             {line.comment && (
-              <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>
+              <span style={{ color: 'rgba(255,255,255,0.35)', 'font-size': '11px' }}>
                 # {line.comment}
               </span>
             )}

@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * StarsMiniAppFlowDiagram - Stars payment flow from Mini App via backend
  */

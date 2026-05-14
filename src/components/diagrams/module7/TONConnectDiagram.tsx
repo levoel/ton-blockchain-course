@@ -1,3 +1,4 @@
+/** @jsxImportSource solid-js */
 /**
  * TONConnectDiagram - Bridge protocol handshake visualization
  *
@@ -9,7 +10,7 @@
  * Follows MessageRoutingDiagram.tsx pattern exactly.
  */
 
-import { useState } from 'react';
+import { createSignal, type JSX } from 'solid-js';
 import { DiagramContainer } from '@primitives/DiagramContainer';
 import { DiagramTooltip } from '@primitives/Tooltip';
 import { Arrow } from '@primitives/Arrow';
@@ -98,20 +99,20 @@ const STEPS: Step[] = [
 ];
 
 export function TONConnectDiagram() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = createSignal(0);
 
-  const current = STEPS[step];
+  const current = () => STEPS[step()];
 
-  const actorStyle = (index: number): React.CSSProperties => {
-    const isFrom = current.from === index;
-    const isTo = current.to === index;
+  const actorStyle = (index: number): JSX.CSSProperties => {
+    const isFrom = current().from === index;
+    const isTo = current().to === index;
     const isActive = isFrom || isTo;
 
     return {
       ...glassStyle,
       padding: '16px 20px',
-      textAlign: 'center' as const,
-      minWidth: '120px',
+      'text-align': 'center',
+      'min-width': '120px',
       flex: '1 1 0',
       border: `1px solid ${isActive ? colors.accent + '80' : colors.border}`,
       background: isActive ? `${colors.accent}15` : 'rgba(255, 255, 255, 0.03)',
@@ -120,8 +121,8 @@ export function TONConnectDiagram() {
   };
 
   const getArrowOpacity = (arrowIndex: number): number => {
-    if (arrowIndex === step) return 1;
-    if (arrowIndex < step) return 0.3;
+    if (arrowIndex === step()) return 1;
+    if (arrowIndex < step()) return 0.3;
     return 0.1;
   };
 
@@ -137,16 +138,16 @@ export function TONConnectDiagram() {
 
   return (
     <DiagramContainer title="TON Connect 2.0: bridge handshake" color="blue">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '16px' }}>
         {/* Actor nodes */}
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: '12px', 'flex-wrap': 'wrap', 'justify-content': 'center' }}>
           {ACTORS.map((actor, i) => (
-            <DiagramTooltip key={actor.name} content={actor.role}>
+            <DiagramTooltip content={actor.role}>
               <div style={actorStyle(i)}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: colors.text }}>
+                <div style={{ 'font-size': '13px', 'font-weight': '600', color: colors.text }}>
                   {actor.name}
                 </div>
-                <div style={{ fontSize: 10, color: colors.textMuted, marginTop: 4 }}>
+                <div style={{ 'font-size': '10px', color: colors.textMuted, 'margin-top': '4px' }}>
                   {actor.subtitle}
                 </div>
               </div>
@@ -155,61 +156,60 @@ export function TONConnectDiagram() {
         </div>
 
         {/* Message flow arrows */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', 'flex-direction': 'column', gap: '8px' }}>
           {STEPS.map((s, i) => (
             <div
-              key={s.id}
               style={{
                 ...glassStyle,
                 padding: '10px 14px',
                 display: 'flex',
-                alignItems: 'center',
-                gap: 10,
+                'align-items': 'center',
+                gap: '10px',
                 opacity: getArrowOpacity(i),
-                border: `1px solid ${i === step ? colors.accent + '60' : colors.border}`,
-                background: i === step ? `${colors.accent}10` : 'rgba(255, 255, 255, 0.02)',
+                border: `1px solid ${i === step() ? colors.accent + '60' : colors.border}`,
+                background: i === step() ? `${colors.accent}10` : 'rgba(255, 255, 255, 0.02)',
                 transition: 'all 300ms ease',
               }}
             >
               <div
                 style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: i === step ? colors.accent : colors.textMuted,
-                  minWidth: 20,
+                  'font-size': '11px',
+                  'font-weight': '700',
+                  color: i === step() ? colors.accent : colors.textMuted,
+                  'min-width': '20px',
                 }}
               >
                 {s.id}
               </div>
               <div
                 style={{
-                  fontSize: 11,
+                  'font-size': '11px',
                   color: colors.textMuted,
-                  minWidth: 80,
+                  'min-width': '80px',
                 }}
               >
                 {getFromLabel(s.from)}
               </div>
               <Arrow
                 direction="right"
-                style={{ opacity: i === step ? 1 : 0.4 }}
-                color={i === step ? colors.accent : undefined}
+                style={{ opacity: i === step() ? 1 : 0.4 }}
+                color={i === step() ? colors.accent : undefined}
               />
               <div
                 style={{
-                  fontSize: 11,
+                  'font-size': '11px',
                   color: colors.textMuted,
-                  minWidth: 80,
+                  'min-width': '80px',
                 }}
               >
                 {getToLabel(s.to)}
               </div>
               <div
                 style={{
-                  fontSize: 11,
-                  fontFamily: 'monospace',
-                  color: i === step ? colors.text : colors.textMuted,
-                  flex: 1,
+                  'font-size': '11px',
+                  'font-family': 'monospace',
+                  color: i === step() ? colors.text : colors.textMuted,
+                  flex: '1',
                 }}
               >
                 {s.label}
@@ -222,44 +222,44 @@ export function TONConnectDiagram() {
         <div
           style={{
             ...glassStyle,
-            padding: 14,
+            padding: '14px',
             border: `1px solid ${colors.accent}30`,
           }}
         >
           <div
             style={{
-              fontSize: 11,
+              'font-size': '11px',
               color: colors.accent,
-              marginBottom: 8,
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              fontWeight: 600,
+              'margin-bottom': '8px',
+              'text-transform': 'uppercase',
+              'letter-spacing': '0.05em',
+              'font-weight': '600',
             }}
           >
-            Handshake -- Шаг {step + 1} / {STEPS.length}
+            Handshake -- Шаг {step() + 1} / {STEPS.length}
           </div>
-          <div style={{ fontSize: 13, color: colors.text, lineHeight: 1.6, marginBottom: 12 }}>
-            {current.description}
+          <div style={{ 'font-size': '13px', color: colors.text, 'line-height': '1.6', 'margin-bottom': '12px' }}>
+            {current().description}
           </div>
 
           {/* Message properties */}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', 'flex-wrap': 'wrap' }}>
             <DataBox
               label="Тип"
-              value={current.messageType}
-              variant={current.messageType === 'encrypted' ? 'highlight' : 'default'}
+              value={current().messageType}
+              variant={current().messageType === 'encrypted' ? 'highlight' : 'default'}
             />
-            <DataBox label="Шифрование" value={current.encryption} />
+            <DataBox label="Шифрование" value={current().encryption} />
           </div>
         </div>
 
         {/* Key insight */}
         <div
           style={{
-            fontSize: 11,
+            'font-size': '11px',
             color: colors.accent,
-            textAlign: 'center',
-            lineHeight: 1.5,
+            'text-align': 'center',
+            'line-height': '1.5',
             padding: '8px 12px',
             ...glassStyle,
             border: `1px solid ${colors.accent}20`,
@@ -270,35 +270,35 @@ export function TONConnectDiagram() {
         </div>
 
         {/* Step controls */}
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', 'justify-content': 'center', 'align-items': 'center', gap: '12px' }}>
           <button
-            onClick={() => setStep(Math.max(0, step - 1))}
-            disabled={step === 0}
+            onClick={() => setStep(Math.max(0, step() - 1))}
+            disabled={step() === 0}
             style={{
               ...glassStyle,
               padding: '8px 20px',
-              cursor: step === 0 ? 'not-allowed' : 'pointer',
-              fontSize: 13,
-              color: step === 0 ? colors.textMuted : colors.text,
-              opacity: step === 0 ? 0.5 : 1,
+              cursor: step() === 0 ? 'not-allowed' : 'pointer',
+              'font-size': '13px',
+              color: step() === 0 ? colors.textMuted : colors.text,
+              opacity: step() === 0 ? '0.5' : '1',
               border: `1px solid ${colors.border}`,
             }}
           >
             Назад
           </button>
-          <span style={{ fontSize: 12, color: colors.textMuted, fontFamily: 'monospace' }}>
-            Шаг {step + 1} / {STEPS.length}
+          <span style={{ 'font-size': '12px', color: colors.textMuted, 'font-family': 'monospace' }}>
+            Шаг {step() + 1} / {STEPS.length}
           </span>
           <button
-            onClick={() => setStep(Math.min(STEPS.length - 1, step + 1))}
-            disabled={step === STEPS.length - 1}
+            onClick={() => setStep(Math.min(STEPS.length - 1, step() + 1))}
+            disabled={step() === STEPS.length - 1}
             style={{
               ...glassStyle,
               padding: '8px 20px',
-              cursor: step === STEPS.length - 1 ? 'not-allowed' : 'pointer',
-              fontSize: 13,
-              color: step === STEPS.length - 1 ? colors.textMuted : colors.text,
-              opacity: step === STEPS.length - 1 ? 0.5 : 1,
+              cursor: step() === STEPS.length - 1 ? 'not-allowed' : 'pointer',
+              'font-size': '13px',
+              color: step() === STEPS.length - 1 ? colors.textMuted : colors.text,
+              opacity: step() === STEPS.length - 1 ? '0.5' : '1',
               border: `1px solid ${colors.border}`,
             }}
           >
